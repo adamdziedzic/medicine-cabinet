@@ -4,6 +4,8 @@ import info.adamdziedzic.pillstack.domain.model.Medication
 import info.adamdziedzic.pillstack.domain.model.MedicationId
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 
 /**
@@ -14,7 +16,7 @@ import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
  */
 class MedicationManagementService(
     private val medicationRepository: MedicationRepository
-) : CreateMedicationUseCase {
+) : CreateMedicationUseCase, TakeDoseBatchUseCase {
 
     override fun createMedication(command: CreateMedicationCommand): Medication {
         val medication = Medication(
@@ -26,5 +28,32 @@ class MedicationManagementService(
         )
         
         return medicationRepository.save(medication)
+    }
+
+    override fun takeDoseBatch(command: TakeDoseBatchCommand): List<Medication> {
+        val allMedications = medicationRepository.findAllByUserId(command.userId)
+        
+        // Filter medications that have a dosage for the specified time slot
+        val medicationsToProcess = allMedications.filter { medication ->
+            medication.dosageSchedule.containsKey(command.timeSlot)
+        }
+        
+        // Validate all medications have sufficient stock BEFORE making any changes
+        medicationsToProcess.forEach { medication ->
+            val dosage = medication.dosageSchedule[command.timeSlot]!!
+            if (medication.stock < dosage.quantity) {
+                throw IllegalArgumentException(
+                    "Insufficient stock for ${medication.name}. " +
+                    "Required: ${dosage.quantity}, Available: ${medication.stock}"
+                )
+            }
+        }
+        
+        // All validations passed, now decrease stock and save
+        return medicationsToProcess.map { medication ->
+            val dosage = medication.dosageSchedule[command.timeSlot]!!
+            val updatedMedication = medication.decreaseStock(dosage.quantity)
+            medicationRepository.save(updatedMedication)
+        }
     }
 }
