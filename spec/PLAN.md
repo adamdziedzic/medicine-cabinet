@@ -1,0 +1,292 @@
+# Plan Implementacji PillStack - TDD & Architektura Heksagonalna
+
+## Architektura Pakietów
+
+Struktura pakietów dla `info.adamdziedzic.pillstack`:
+
+```
+info.adamdziedzic.pillstack/
+  ├── domain/                 # Czysta logika biznesowa (niezależna od Springa)
+  │   ├── model/              # Agregaty, Value Objects (Medication, Dosage)
+  │   └── port/               # Interfejsy (Ports)
+  │       ├── in/             # Input Ports (Use Cases np. TakeDoseUseCase)
+  │       └── out/            # Output Ports (Repository interfaces)
+  ├── application/            # Implementacja Input Ports (Serwisy aplikacyjne)
+  └── infrastructure/         # Adaptery (technologia)
+      ├── adapter/
+      │   ├── persistence/    # Adapter bazy danych (JPA, Mappery)
+      │   └── web/            # Adapter REST API (Kontrolery, DTO)
+      └── configuration/      # Konfiguracja Springa (Beany)
+```
+
+## Faza 1: Domenowy Rdzeń (Inside-Out TDD)
+
+*Zaczynamy od czystej domeny, bez frameworków. Testy definiują zachowanie logiki biznesowej.*
+
+### 1.1. Setup Pakietów i ArchUnit
+- **TDD/Test:** Napisz test `ArchitectureTest` w `backend/src/test/java/info/adamdziedzic/pillstack/`, który definiuje reguły heksagonalne:
+  - Pakiet `domain` nie może zależeć od `infrastructure` ani `application`
+  - Pakiet `application` może zależeć tylko od `domain`
+  - Pakiet `infrastructure` może zależeć od `domain` i `application`
+- **Impl:** Utwórz strukturę katalogów `info/adamdziedzic/pillstack/{domain,application,infrastructure}`
+- **Weryfikacja:** Test ArchUnit przechodzi (nawet dla pustych pakietów)
+
+### 1.2. Model Domenowy: Medication (Stan)
+- **TDD/Test:** Utwórz `MedicationTest` (Unit test w `backend/src/test/`)
+  - Test: `shouldInitializeWithStock` - sprawdza tworzenie leku z nazwą i początkowym stanem
+  - Test: `shouldRequirePositiveStock` - sprawdza walidację ujemnego stanu
+- **Impl:** Stwórz klasę `Medication` w `domain/model` (preferowany `record` lub klasa z prywatnymi polami)
+- **Weryfikacja:** Testy przechodzą
+
+### 1.3. Model Domenowy: Logika Zmniejszania Stanu
+- **TDD/Test:** Rozszerz `MedicationTest`:
+  - Test: `shouldReduceStockWhenTakingDose` - sprawdza zmniejszanie stanu
+  - Test: `shouldThrowExceptionWhenStockWouldBeNegative` - sprawdza rzucanie wyjątku przy próbie przekroczenia stanu
+- **Impl:** Dodaj metodę biznesową `decreaseStock(int amount)` do `Medication`
+- **Weryfikacja:** Wszystkie testy logiki biznesowej przechodzą
+
+### 1.4. Model Domenowy: TimeSlot & Dosage (Value Objects)
+- **TDD/Test:** Utwórz `TimeSlotTest` i `DosageTest`:
+  - Test: `shouldCreateValidTimeSlot` - sprawdza tworzenie slotu z nazwą i godziną
+  - Test: `shouldRejectInvalidHour` - walidacja godzin (0-23)
+  - Test: `shouldCreateDosageWithQuantity` - sprawdza tworzenie dawki
+- **Impl:** Stwórz Value Objects `TimeSlot` i `Dosage` w `domain/model`
+- **Weryfikacja:** Testy niezmienności (immutability) i walidacji przechodzą
+
+### 1.5. Model Domenowy: Mapowanie Dawkowania
+- **TDD/Test:** Rozszerz `MedicationTest`:
+  - Test: `shouldStoreDosagePerTimeSlot` - sprawdza przechowywanie mapy dawkowania
+  - Test: `shouldCalculateDailyConsumption` - sprawdza sumowanie dawek dziennych
+- **Impl:** Dodaj do `Medication` mapę `Map<TimeSlotId, Dosage>` i metodę `calculateDailyConsumption()`
+- **Weryfikacja:** Testy przechodzą
+
+## Faza 2: Porty i Aplikacja (Mockist TDD)
+
+*Implementujemy warstwę Use Case, mockując porty wyjściowe.*
+
+### 2.1. Porty Wyjściowe (Output Ports)
+- **Impl:** Zdefiniuj interfejs `MedicationRepository` w `domain/port/out`:
+  - Metody: `save(Medication)`, `findById(MedicationId)`, `findAll()`, `findAllByUserId(UserId)`
+- **Weryfikacja:** Kod kompiluje się (brak testów dla samych interfejsów)
+
+### 2.2. Use Case: Tworzenie Leku
+- **TDD/Test:** Utwórz `CreateMedicationUseCaseTest` (używając Mockito):
+  - Test: `shouldSaveMedicationToRepository` - mockuje repozytorium, weryfikuje wywołanie `save()`
+  - Test: `shouldReturnCreatedMedication` - sprawdza zwracany obiekt
+- **Impl:**
+  - Stwórz interfejs `CreateMedicationUseCase` w `domain/port/in`
+  - Stwórz implementację `MedicationManagementService` w `application/`
+- **Weryfikacja:** Testy jednostkowe serwisu przechodzą
+
+### 2.3. Use Case: Przyjmowanie Dawek (Batch Action)
+- **TDD/Test:** Utwórz `TakeDoseBatchUseCaseTest`:
+  - Test: `shouldDecreasStockForAllMedicationsInSlot` - mockuje repo, sprawdza logikę batch
+  - Test: `shouldThrowExceptionWhenInsufficientStock` - obsługa błędów
+- **Impl:**
+  - Stwórz interfejs `TakeDoseBatchUseCase` w `domain/port/in`
+  - Dodaj implementację w `MedicationManagementService`
+- **Weryfikacja:** Testy przechodzą
+
+### 2.4. Use Case: Dodawanie Zapasu
+- **TDD/Test:** Utwórz `AddStockUseCaseTest`:
+  - Test: `shouldIncreaseStockBySpecifiedAmount` - sprawdza dodawanie zapasu
+  - Test: `shouldRecordPurchaseInAuditLog` - sprawdza zapis w dzienniku (jeśli już istnieje)
+- **Impl:**
+  - Stwórz interfejs `AddStockUseCase` w `domain/port/in`
+  - Dodaj implementację w `MedicationManagementService`
+- **Weryfikacja:** Testy przechodzą
+
+## Faza 3: Adapter Persystencji (Integration TDD)
+
+*Implementujemy prawą stronę heksagonu (Driven Adapter).*
+
+### 3.1. Test Integracyjny Repozytorium
+- **TDD/Test:** Utwórz `MedicationPersistenceAdapterTest` z `@DataJpaTest`:
+  - Test: `shouldSaveAndLoadMedication` - zapisuje i odczytuje encję
+  - Test: `shouldFindAllMedicationsForUser` - filtrowanie po użytkowniku
+  - Test: `shouldMapDomainEntityCorrectly` - sprawdza mapper
+- **Impl:**
+  - Stwórz `MedicationEntity` (JPA) w `infrastructure/adapter/persistence`
+  - Stwórz `SpringDataMedicationRepository` (interface extends JpaRepository)
+  - Stwórz `MedicationPersistenceAdapter` implementujący port `MedicationRepository`
+  - Zaimplementuj mapper (Entity <-> Domain)
+- **Weryfikacja:** Test integracyjny z bazą H2 przechodzi
+
+### 3.2. Encja TimeSlotConfiguration
+- **TDD/Test:** Utwórz `TimeSlotConfigurationPersistenceTest`:
+  - Test: `shouldSaveAndLoadTimeSlotConfiguration` - sprawdza persystencję konfiguracji
+- **Impl:**
+  - Stwórz `TimeSlotConfigurationEntity` i odpowiedni adapter
+  - Stwórz port `TimeSlotConfigurationRepository`
+- **Weryfikacja:** Testy integracyjne przechodzą
+
+## Faza 4: Adapter Webowy (Outside-In TDD)
+
+*Implementujemy lewą stronę heksagonu (Driving Adapter).*
+
+### 4.1. Test Akceptacyjny: Lista Leków
+- **TDD/Test:** Utwórz `MedicationControllerTest` (`@WebMvcTest`):
+  - Test: `GET_medications_shouldReturnEmptyList` - zwraca 200 OK z pustą listą
+  - Test: `GET_medications_shouldReturnAllUserMedications` - zwraca leki użytkownika
+- **Impl:**
+  - Stwórz `MedicationController` w `infrastructure/adapter/web`
+  - Stwórz DTO: `MedicationResponse`
+  - Wstrzyknij (zmockowany w teście) Use Case
+- **Weryfikacja:** Test kontrolera przechodzi
+
+### 4.2. Test Akceptacyjny: Tworzenie Leku
+- **TDD/Test:** Rozszerz `MedicationControllerTest`:
+  - Test: `POST_medications_shouldCreateMedication` - zwraca 201 Created
+  - Test: `POST_medications_shouldValidateRequest` - zwraca 400 dla nieprawidłowych danych
+- **Impl:**
+  - Stwórz DTO: `CreateMedicationRequest`
+  - Dodaj endpoint POST w kontrolerze
+  - Dodaj walidację Jakarta Validation
+- **Weryfikacja:** Testy API przechodzą
+
+### 4.3. Test Akceptacyjny: Akcja "Wziąłem Wszystkie"
+- **TDD/Test:** Utwórz `DoseActionControllerTest`:
+  - Test: `POST_actions_takeBatch_shouldReturn200` - sukces akcji
+  - Test: `POST_actions_takeBatch_shouldReturn409OnInsufficientStock` - konflikt stanu
+- **Impl:**
+  - Stwórz `DoseActionController`
+  - Stwórz DTO: `TakeDoseBatchRequest`
+  - Endpoint: `POST /api/actions/take-batch`
+- **Weryfikacja:** Testy przechodzą
+
+### 4.4. Konfiguracja i Wiring (E2E Smoke Test)
+- **TDD/Test:** Utwórz `PillStackApplicationSmokeTest` (`@SpringBootTest`):
+  - Test: `contextLoads` - sprawdza, czy kontekst wstaje
+  - Test: `fullFlowIntegrationTest` - pełny przepływ: create -> take -> verify stock
+- **Impl:**
+  - Utwórz klasę konfiguracyjną `PillStackConfiguration` w `infrastructure/configuration`
+  - Zdefiniuj beany domenowe (np. `@Bean MedicationManagementService`)
+- **Weryfikacja:** Aplikacja uruchamia się, pełny przepływ działa
+
+### 4.5. Aktualizacja ArchUnit
+- **Test:** Rozszerz `ArchitectureTest` o reguły specyficzne dla PillStack:
+  - Kontrolery muszą być w pakiecie `..infrastructure.adapter.web..`
+  - Kontrolery muszą być package-private
+  - Serwisy aplikacyjne muszą implementować porty z `domain.port.in`
+- **Weryfikacja:** Testy architektoniczne przechodzą
+
+## Faza 5: Frontend (Test-Driven UI)
+
+### 5.1. Generowanie Typów API
+- **Zadanie:** Uruchomienie `npm run generate-types` w `frontend/`
+- **Weryfikacja:** Plik `api-types.ts` zawiera typy dla Medication
+
+### 5.2. Dashboard UI - Lista Leków
+- **TDD/Test:** Utwórz `MedicationList.test.tsx`:
+  - Test: `shouldDisplayEmptyState` - wyświetla komunikat, gdy brak leków
+  - Test: `shouldDisplayMedicationList` - wyświetla listę z danymi
+- **Impl:**
+  - Stwórz komponent `MedicationList.tsx`
+  - Użyj React Query do pobrania danych
+- **Weryfikacja:** Testy komponentów przechodzą
+
+### 5.3. Dashboard UI - Akcja "Wziąłem Wszystkie"
+- **TDD/Test:** Rozszerz testy:
+  - Test: `shouldCallTakeBatchOnButtonClick` - sprawdza wywołanie mutation
+  - Test: `shouldUpdateUIOptimistically` - sprawdza optimistic update
+- **Impl:**
+  - Dodaj przycisk i logikę React Query mutation
+  - Zaimplementuj optimistic update z rollback
+- **Weryfikacja:** Testy e2e (Playwright) przechodzą
+
+### 5.4. Formularz Dodawania Leku
+- **TDD/Test:** Utwórz `AddMedicationForm.test.tsx`:
+  - Test: `shouldValidateRequiredFields` - walidacja formularza
+  - Test: `shouldSubmitValidForm` - wysyłka danych
+- **Impl:**
+  - Stwórz komponent z React Hook Form + Zod
+  - Podpięcie do mutation
+- **Weryfikacja:** Testy przechodzą
+
+## Faza 6: Audit Log (Historia Zdarzeń)
+
+### 6.1. Model Domenowy: AuditLog
+- **TDD/Test:** Utwórz `AuditLogTest`:
+  - Test: `shouldCreateLogEntryWithTimestamp` - tworzenie wpisu
+  - Test: `shouldCategorizeEventType` - kategorie zdarzeń (TAKE, SKIP, PURCHASE, EDIT)
+- **Impl:** Stwórz agregat `AuditLogEntry` w `domain/model`
+- **Weryfikacja:** Testy przechodzą
+
+### 6.2. Port i Adapter AuditLog
+- **TDD/Test:** Testy repozytorium i use case analogiczne do Medication
+- **Impl:**
+  - Port wyjściowy `AuditLogRepository`
+  - Adapter persystencji `AuditLogPersistenceAdapter`
+  - Use Case `RecordEventUseCase`
+- **Weryfikacja:** Testy integracyjne przechodzą
+
+### 6.3. Frontend: Widok Historii
+- **TDD/Test:** Utwórz `AuditLogView.test.tsx`:
+  - Test: `shouldDisplayEventsInChronologicalOrder` - sortowanie
+  - Test: `shouldFormatTimestamps` - formatowanie dat (dayjs)
+- **Impl:** Komponent listy zdarzeń
+- **Weryfikacja:** Testy przechodzą
+
+## Faza 7: Powiadomienia (MVP)
+
+### 7.1. Service Worker (PWA)
+- **Zadanie:** Konfiguracja Service Workera dla powiadomień Push
+- **Weryfikacja:** Manualne testowanie zgody na powiadomienia
+
+### 7.2. Backend: Scheduler Powiadomień
+- **TDD/Test:** Utwórz `NotificationSchedulerTest`:
+  - Test: `shouldSendNotificationAtConfiguredTime` - sprawdza logikę harmonogramu
+- **Impl:**
+  - Use Case `SendDoseReminderUseCase`
+  - Spring `@Scheduled` lub zewnętrzny scheduler
+- **Weryfikacja:** Testy jednostkowe przechodzą
+
+### 7.3. Backend: Alert Niskiego Stanu
+- **TDD/Test:** Utwórz `LowStockAlertTest`:
+  - Test: `shouldCalculateDaysRemaining` - przewidywanie wyczerpania
+  - Test: `shouldTriggerAlertAt14Days` - wysyłka alertu
+- **Impl:**
+  - Use Case `CheckLowStockUseCase`
+  - Codzienne zadanie w tle
+- **Weryfikacja:** Testy logiki biznesowej przechodzą
+
+## Faza 8: Autentykacja (Magic Link)
+
+### 8.1. Backend: Generowanie Magic Link
+- **TDD/Test:** Utwórz `MagicLinkServiceTest`:
+  - Test: `shouldGenerateTokenForEmail` - generowanie tokenu
+  - Test: `shouldExpireTokenAfter15Minutes` - TTL tokenu
+- **Impl:**
+  - Use Case `GenerateMagicLinkUseCase`
+  - Integracja z mailingiem (może być mock w MVP)
+- **Weryfikacja:** Testy przechodzą
+
+### 8.2. Backend: Walidacja Magic Link
+- **TDD/Test:** Rozszerz testy:
+  - Test: `shouldAuthenticateValidToken` - sukces autentykacji
+  - Test: `shouldRejectExpiredToken` - odrzucenie wygasłego tokenu
+- **Impl:**
+  - Use Case `ValidateMagicLinkUseCase`
+  - Integracja ze Spring Security
+- **Weryfikacja:** Testy integracyjne przechodzą
+
+### 8.3. Frontend: Ekran Logowania
+- **TDD/Test:** Utwórz `LoginPage.test.tsx`:
+  - Test: `shouldSubmitEmailForMagicLink` - wysyłka formularza
+  - Test: `shouldDisplaySuccessMessage` - feedback użytkownika
+- **Impl:** Komponent logowania
+- **Weryfikacja:** Testy e2e przechodzą
+
+## Wyjaśnienia Wymagań
+
+1. **Audit Log:** Każda akcja (take, skip, purchase) automatycznie tworzy wpis w logu.
+
+2. **Obsługa błędów w batch action:** Gdy użytkownik kliknie "Wziąłem wszystkie", a jeden z leków ma za mały stan – system przyjmuje te, które są dostępne, a dla pozostałych pokazuje ostrzeżenie (graceful degradation).
+
+3. **Strefa czasowa:** Godziny powiadomień są przechowywane i przetwarzane w UTC.
+
+4. **Wielokrotne urządzenia:** Użytkownik może być zalogowany na wielu urządzeniach. Powiadomienia Push idą na wszystkie urządzenia. **Kluczowe:** System musi zapewnić idempotencję – dwa kliknięcia "Wziąłem wszystkie" na ten sam slot powinny zdjąć tylko jedną dawkę ze stanu, nie dwie.
+
+5. **Minimalny stan magazynowy:** System ostrzega tylko przy 14 dniach do wyczerpania zapasu.
+
+6. **Edycja dawkowania:** Zmiana dawkowania działa jedynie "w przód" (forward-only) – nie przelicza historii ani przeszłych alertów.
