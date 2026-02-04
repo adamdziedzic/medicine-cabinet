@@ -56,13 +56,14 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Wszystkie testy logiki biznesowej przechodzą
 - **Commit:** a62a836
 
-### 1.4. Model Domenowy: TimeSlot & Dosage (Value Objects)
+### 1.4. Model Domenowy: TimeSlot & Dosage (Value Objects) ✅ DONE
 - **TDD/Test:** Utwórz `TimeSlotTest` i `DosageTest`:
   - Test: `shouldCreateValidTimeSlot` - sprawdza tworzenie slotu z nazwą i godziną
   - Test: `shouldRejectInvalidHour` - walidacja godzin (0-23)
   - Test: `shouldCreateDosageWithQuantity` - sprawdza tworzenie dawki
 - **Impl:** Stwórz Value Objects `TimeSlot` i `Dosage` w `domain/model`
 - **Weryfikacja:** Testy niezmienności (immutability) i walidacji przechodzą
+- **Commit:** bc35077
 
 ### 1.5. Model Domenowy: Mapowanie Dawkowania
 - **TDD/Test:** Rozszerz `MedicationTest`:
