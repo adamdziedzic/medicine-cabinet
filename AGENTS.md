@@ -149,6 +149,50 @@ public record IssueCreationRequest(
 - Use `@WithMockUser` for authenticated endpoints
 - Update ArchUnit tests if adding new architectural patterns
 
+##### Test Conciseness Guidelines (Kotlin)
+- **Keep tests under 10 lines** whenever possible (excluding exceptional cases)
+- **Use Test Data Builders** (Object Mother pattern) for fixture creation
+- **Extract Given sections** into helper methods with default parameters
+- **No comments in test body** - test should be self-explanatory through method names
+
+**Test Data Builder Pattern Example:**
+```kotlin
+// Helper methods in test class
+private fun aMedication(
+    userId: UserId = UserId.random(),
+    name: String = "Aspirin",
+    stock: Int = 100,
+    schedule: Map<TimeSlot, Dosage> = mapOf(TimeSlot("Morning", 8) to Dosage(2))
+) = Medication(MedicationId.random(), userId, name, stock, schedule)
+
+private fun morningSlot() = TimeSlot("Morning", 8)
+private fun eveningSlot() = TimeSlot("Evening", 20)
+
+// Concise test (7 lines)
+@Test
+fun `should save and load medication with full round-trip`() {
+    val medication = aMedication(schedule = mapOf(morningSlot() to Dosage(2), eveningSlot() to Dosage(1)))
+    
+    val saved = medicationRepository.save(medication)
+    val loaded = medicationRepository.findById(medication.id)
+    
+    assertThat(loaded).isEqualTo(medication)
+}
+```
+
+**Additional Helper Patterns:**
+```kotlin
+// Extension function for common operations
+private fun MedicationPersistenceAdapter.saveAndReload(medication: Medication): Medication? {
+    save(medication)
+    return findById(medication.id)
+}
+
+// Factory method for multiple related objects
+private fun medications(vararg names: String, userId: UserId) = 
+    names.map { aMedication(userId = userId, name = it) }
+```
+
 #### Database
 - H2 in-memory for local development
 - Production uses external JDBC database
