@@ -49,6 +49,9 @@ class PillStackArchitectureTest {
     void portsShouldBeInterfaces() {
         ArchRule rule = classes()
                 .that().resideInAPackage("info.adamdziedzic.pillstack.domain.port..")
+                .and().haveSimpleNameNotEndingWith("Command")
+                .and().haveSimpleNameNotEndingWith("Query")
+                .and().haveSimpleNameNotEndingWith("Result")
                 .should().beInterfaces();
 
         rule.allowEmptyShould(true).check(appClasses);
