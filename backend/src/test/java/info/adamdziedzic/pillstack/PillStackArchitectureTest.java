@@ -1,5 +1,7 @@
 package info.adamdziedzic.pillstack;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -28,7 +30,17 @@ class PillStackArchitectureTest {
                 
                 .whereLayer("Domain").mayNotAccessAnyLayer()
                 .whereLayer("Application").mayOnlyAccessLayers("Domain")
-                .whereLayer("Infrastructure").mayOnlyAccessLayers("Domain", "Application");
+                .whereLayer("Infrastructure").mayOnlyAccessLayers("Domain", "Application")
+                
+                .ignoreDependency(
+                    DescribedPredicate.alwaysTrue(),
+                    new DescribedPredicate<JavaClass>("java standard library") {
+                        @Override
+                        public boolean test(JavaClass javaClass) {
+                            return javaClass.getPackageName().startsWith("java.");
+                        }
+                    }
+                );
 
         rule.check(appClasses);
     }
