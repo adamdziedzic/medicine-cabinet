@@ -1,8 +1,11 @@
 [versions]
 spring-boot = "3.5.6"
+kotlin = "2.1.0"
 
 [libraries]
 archunit = { group = "com.tngtech.archunit", name = "archunit", version = "1.4.1" }
+kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
+kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin" }
 spring-boot-dependencies = { group = "org.springframework.boot", name = "spring-boot-dependencies", version.ref = "spring-boot" }
 spring-boot-starter-actuator = { group = "org.springframework.boot", name = "spring-boot-starter-actuator" }
 spring-boot-starter-security = { group = "org.springframework.boot", name = "spring-boot-starter-security" }
@@ -23,3 +26,6 @@ h2 = { group = "com.h2database", name = "h2" }
 integration-test = { id = "com.coditory.integration-test", version = "2.2.5" }
 test-logger = { id = "com.adarshr.test-logger", version = "4.0.0" }
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+kotlin-jpa = { id = "org.jetbrains.kotlin.plugin.jpa", version.ref = "kotlin" }

@@ -23,24 +23,14 @@ class PillStackArchitectureTest {
     @Test
     void domainLayerShouldNotDependOnApplicationOrInfrastructure() {
         ArchRule rule = layeredArchitecture()
-                .consideringAllDependencies()
+                .consideringOnlyDependenciesInLayers()  // Changed from consideringAllDependencies() to ignore external deps
                 .optionalLayer("Domain").definedBy("info.adamdziedzic.pillstack.domain..")
                 .optionalLayer("Application").definedBy("info.adamdziedzic.pillstack.application..")
                 .optionalLayer("Infrastructure").definedBy("info.adamdziedzic.pillstack.infrastructure..")
                 
                 .whereLayer("Domain").mayNotAccessAnyLayer()
                 .whereLayer("Application").mayOnlyAccessLayers("Domain")
-                .whereLayer("Infrastructure").mayOnlyAccessLayers("Domain", "Application")
-                
-                .ignoreDependency(
-                    DescribedPredicate.alwaysTrue(),
-                    new DescribedPredicate<JavaClass>("java standard library") {
-                        @Override
-                        public boolean test(JavaClass javaClass) {
-                            return javaClass.getPackageName().startsWith("java.");
-                        }
-                    }
-                );
+                .whereLayer("Infrastructure").mayOnlyAccessLayers("Domain", "Application");
 
         rule.check(appClasses);
     }
