@@ -1,5 +1,13 @@
 # Plan Implementacji PillStack - TDD & Architektura Heksagonalna
 
+## Status Migracji
+
+**Migracja Java → Kotlin (✅ DONE - Commit: 7aece8a)**
+- Zmigrowaniu wszystkich komponentów z Java do Kotlin
+- Przełączenie z Java 25 na Java 21 (ze względu na kompatybilność z Kotlin 2.1.0)
+- Użycie Kotlin data classes zamiast Java records
+- Zaktualizowano testy architektoniczne do obsługi zależności Kotlina
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

@@ -5,7 +5,7 @@ Always reference these instructions first before searching or exploring the code
 
 ## Project Overview
 
-Full-stack monorepo with React 19 frontend and Spring Boot 3.5.6 backend (Java 25).
+Full-stack monorepo with React 19 frontend and Spring Boot 3.5.6 backend (Java 21, Kotlin 2.1.0).
 Feature-based modular architecture with strict visibility rules enforced by ArchUnit.
 
 ## Development Process
