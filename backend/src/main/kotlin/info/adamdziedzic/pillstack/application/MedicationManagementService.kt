@@ -35,14 +35,16 @@ class MedicationManagementService(
     override fun takeDoseBatch(command: TakeDoseBatchCommand): List<Medication> {
         val allMedications = medicationRepository.findAllByUserId(command.userId)
         
-        // Filter medications that have a dosage for the specified time slot
-        val medicationsToProcess = allMedications.filter { medication ->
-            medication.dosageSchedule.containsKey(command.timeSlot)
+        // Map medications to (Medication, Dosage) pairs for those that have dosage for the time slot
+        // This eliminates the need for double map lookup and avoids !! operator
+        val medicationsWithDosage = allMedications.mapNotNull { medication ->
+            medication.dosageSchedule[command.timeSlot]?.let { dosage ->
+                medication to dosage
+            }
         }
         
         // Validate all medications have sufficient stock BEFORE making any changes
-        medicationsToProcess.forEach { medication ->
-            val dosage = medication.dosageSchedule[command.timeSlot]!!
+        medicationsWithDosage.forEach { (medication, dosage) ->
             if (medication.stock < dosage.quantity) {
                 throw IllegalArgumentException(
                     "Insufficient stock for ${medication.name}. " +
@@ -52,8 +54,7 @@ class MedicationManagementService(
         }
         
         // All validations passed, now decrease stock and save
-        return medicationsToProcess.map { medication ->
-            val dosage = medication.dosageSchedule[command.timeSlot]!!
+        return medicationsWithDosage.map { (medication, dosage) ->
             val updatedMedication = medication.decreaseStock(dosage.quantity)
             medicationRepository.save(updatedMedication)
         }
