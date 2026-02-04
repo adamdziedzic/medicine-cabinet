@@ -105,14 +105,18 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy przechodzą
 - **Commit:** 1998d1a
 
-### 2.4. Use Case: Dodawanie Zapasu
+### 2.4. Use Case: Dodawanie Zapasu ✅ DONE
 - **TDD/Test:** Utwórz `AddStockUseCaseTest`:
   - Test: `shouldIncreaseStockBySpecifiedAmount` - sprawdza dodawanie zapasu
-  - Test: `shouldRecordPurchaseInAuditLog` - sprawdza zapis w dzienniku (jeśli już istnieje)
+  - Test: `shouldThrowExceptionWhenMedicationNotFound` - obsługa braku leku
+  - Test: `shouldHandleAddingZeroStock` - przypadek brzegowy (0)
+  - Test: `shouldRejectNegativeStockAddition` - walidacja ujemnej wartości
 - **Impl:**
   - Stwórz interfejs `AddStockUseCase` w `domain/port/in`
+  - Dodaj metodę `increaseStock` do modelu Medication
   - Dodaj implementację w `MedicationManagementService`
 - **Weryfikacja:** Testy przechodzą
+- **Commit:** 6c9ab75
 
 ## Faza 3: Adapter Persystencji (Integration TDD)
 
