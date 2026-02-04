@@ -77,12 +77,13 @@ info.adamdziedzic.pillstack/
 
 *Implementujemy warstwę Use Case, mockując porty wyjściowe.*
 
-### 2.1. Porty Wyjściowe (Output Ports)
+### 2.1. Porty Wyjściowe (Output Ports) ✅ DONE
 - **Impl:** Zdefiniuj interfejs `MedicationRepository` w `domain/port/out`:
   - Metody: `save(Medication)`, `findById(MedicationId)`, `findAll()`, `findAllByUserId(UserId)`
 - **Weryfikacja:** Kod kompiluje się (brak testów dla samych interfejsów)
+- **Commit:** 78105c3
 
-### 2.2. Use Case: Tworzenie Leku
+### 2.2. Use Case: Tworzenie Leku ✅ DONE
 - **TDD/Test:** Utwórz `CreateMedicationUseCaseTest` (używając Mockito):
   - Test: `shouldSaveMedicationToRepository` - mockuje repozytorium, weryfikuje wywołanie `save()`
   - Test: `shouldReturnCreatedMedication` - sprawdza zwracany obiekt
@@ -90,6 +91,7 @@ info.adamdziedzic.pillstack/
   - Stwórz interfejs `CreateMedicationUseCase` w `domain/port/in`
   - Stwórz implementację `MedicationManagementService` w `application/`
 - **Weryfikacja:** Testy jednostkowe serwisu przechodzą
+- **Commit:** 7e008f0
 
 ### 2.3. Use Case: Przyjmowanie Dawek (Batch Action)
 - **TDD/Test:** Utwórz `TakeDoseBatchUseCaseTest`:
