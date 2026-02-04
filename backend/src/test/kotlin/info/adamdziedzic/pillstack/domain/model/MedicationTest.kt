@@ -83,4 +83,64 @@ class MedicationTest {
         // then
         assertEquals(0, updatedMedication.stock)
     }
+
+    @Test
+    fun `should store dosage per time slot`() {
+        // given
+        val morning = TimeSlot("Morning", 8)
+        val evening = TimeSlot("Evening", 20)
+        val dosageSchedule = mapOf(
+            morning to Dosage(1),
+            evening to Dosage(2)
+        )
+
+        // when
+        val medication = Medication("Aspirin", 30, dosageSchedule)
+
+        // then
+        assertEquals(2, medication.dosageSchedule.size)
+        assertEquals(Dosage(1), medication.dosageSchedule[morning])
+        assertEquals(Dosage(2), medication.dosageSchedule[evening])
+    }
+
+    @Test
+    fun `should allow medication without dosage schedule`() {
+        // given & when
+        val medication = Medication("Aspirin", 30)
+
+        // then
+        assertTrue(medication.dosageSchedule.isEmpty())
+    }
+
+    @Test
+    fun `should calculate daily consumption from dosage schedule`() {
+        // given
+        val morning = TimeSlot("Morning", 8)
+        val noon = TimeSlot("Noon", 12)
+        val evening = TimeSlot("Evening", 20)
+        val dosageSchedule = mapOf(
+            morning to Dosage(1),
+            noon to Dosage(2),
+            evening to Dosage(1)
+        )
+        val medication = Medication("Aspirin", 30, dosageSchedule)
+
+        // when
+        val dailyConsumption = medication.calculateDailyConsumption()
+
+        // then
+        assertEquals(4, dailyConsumption) // 1 + 2 + 1 = 4
+    }
+
+    @Test
+    fun `should return zero daily consumption for empty schedule`() {
+        // given
+        val medication = Medication("Aspirin", 30)
+
+        // when
+        val dailyConsumption = medication.calculateDailyConsumption()
+
+        // then
+        assertEquals(0, dailyConsumption)
+    }
 }

@@ -1,10 +1,18 @@
 package info.adamdziedzic.pillstack.domain.model
 
 /**
- * Domain model representing a medication with its current stock level.
+ * Domain model representing a medication with its current stock level and dosage schedule.
  * This is a pure domain object with no framework dependencies.
+ *
+ * @property name The name of the medication
+ * @property stock Current stock level (number of pills available)
+ * @property dosageSchedule Map of time slots to dosages defining when and how much to take
  */
-data class Medication(val name: String, val stock: Int) {
+data class Medication(
+    val name: String,
+    val stock: Int,
+    val dosageSchedule: Map<TimeSlot, Dosage> = emptyMap()
+) {
 
     init {
         require(name.isNotBlank()) { "Medication name cannot be blank" }
@@ -26,5 +34,15 @@ data class Medication(val name: String, val stock: Int) {
             "Cannot decrease stock by $amount. Current stock: ${this.stock}"
         }
         return copy(stock = newStock)
+    }
+
+    /**
+     * Calculates the total daily consumption based on the dosage schedule.
+     * Sums up all dosage quantities from the schedule.
+     *
+     * @return total number of pills consumed per day
+     */
+    fun calculateDailyConsumption(): Int {
+        return dosageSchedule.values.sumOf { it.quantity }
     }
 }
