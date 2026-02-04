@@ -4,11 +4,15 @@ package info.adamdziedzic.pillstack.domain.model
  * Domain model representing a medication with its current stock level and dosage schedule.
  * This is a pure domain object with no framework dependencies.
  *
+ * @property id Unique identifier for the medication
+ * @property userId Identifier of the user who owns this medication
  * @property name The name of the medication
  * @property stock Current stock level (number of pills available)
  * @property dosageSchedule Map of time slots to dosages defining when and how much to take
  */
 data class Medication(
+    val id: MedicationId,
+    val userId: UserId,
     val name: String,
     val stock: Int,
     val dosageSchedule: Map<TimeSlot, Dosage> = emptyMap()

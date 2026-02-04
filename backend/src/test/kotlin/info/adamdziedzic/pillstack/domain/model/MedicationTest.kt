@@ -6,6 +6,9 @@ import org.junit.jupiter.api.assertThrows
 
 class MedicationTest {
 
+    private val testId = MedicationId.random()
+    private val testUserId = UserId.random()
+
     @Test
     fun `should initialize with stock`() {
         // given
@@ -13,7 +16,7 @@ class MedicationTest {
         val initialStock = 30
 
         // when
-        val medication = Medication(name, initialStock)
+        val medication = Medication(testId, testUserId, name, initialStock)
 
         // then
         assertEquals(name, medication.name)
@@ -28,7 +31,7 @@ class MedicationTest {
 
         // when & then
         assertThrows<IllegalArgumentException> {
-            Medication(name, negativeStock)
+            Medication(testId, testUserId, name, negativeStock)
         }
     }
 
@@ -40,14 +43,14 @@ class MedicationTest {
 
         // when & then
         assertThrows<IllegalArgumentException> {
-            Medication(blankName, stock)
+            Medication(testId, testUserId, blankName, stock)
         }
     }
 
     @Test
     fun `should reduce stock when taking dose`() {
         // given
-        val medication = Medication("Aspirin", 30)
+        val medication = Medication(testId, testUserId, "Aspirin", 30)
         val doseAmount = 2
 
         // when
@@ -63,7 +66,7 @@ class MedicationTest {
     @Test
     fun `should throw exception when stock would be negative`() {
         // given
-        val medication = Medication("Aspirin", 5)
+        val medication = Medication(testId, testUserId, "Aspirin", 5)
         val excessiveDose = 10
 
         // when & then
@@ -75,7 +78,7 @@ class MedicationTest {
     @Test
     fun `should allow decreasing stock to zero`() {
         // given
-        val medication = Medication("Aspirin", 5)
+        val medication = Medication(testId, testUserId, "Aspirin", 5)
 
         // when
         val updatedMedication = medication.decreaseStock(5)
@@ -95,7 +98,7 @@ class MedicationTest {
         )
 
         // when
-        val medication = Medication("Aspirin", 30, dosageSchedule)
+        val medication = Medication(testId, testUserId, "Aspirin", 30, dosageSchedule)
 
         // then
         assertEquals(2, medication.dosageSchedule.size)
@@ -106,7 +109,7 @@ class MedicationTest {
     @Test
     fun `should allow medication without dosage schedule`() {
         // given & when
-        val medication = Medication("Aspirin", 30)
+        val medication = Medication(testId, testUserId, "Aspirin", 30)
 
         // then
         assertTrue(medication.dosageSchedule.isEmpty())
@@ -123,7 +126,7 @@ class MedicationTest {
             noon to Dosage(2),
             evening to Dosage(1)
         )
-        val medication = Medication("Aspirin", 30, dosageSchedule)
+        val medication = Medication(testId, testUserId, "Aspirin", 30, dosageSchedule)
 
         // when
         val dailyConsumption = medication.calculateDailyConsumption()
@@ -135,7 +138,7 @@ class MedicationTest {
     @Test
     fun `should return zero daily consumption for empty schedule`() {
         // given
-        val medication = Medication("Aspirin", 30)
+        val medication = Medication(testId, testUserId, "Aspirin", 30)
 
         // when
         val dailyConsumption = medication.calculateDailyConsumption()
