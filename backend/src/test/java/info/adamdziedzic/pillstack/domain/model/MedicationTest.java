@@ -43,4 +43,44 @@ class MedicationTest {
             new Medication(blankName, stock);
         });
     }
+
+    @Test
+    void shouldReduceStockWhenTakingDose() {
+        // given
+        Medication medication = new Medication("Aspirin", 30);
+        int doseAmount = 2;
+
+        // when
+        Medication updatedMedication = medication.decreaseStock(doseAmount);
+
+        // then
+        assertEquals(28, updatedMedication.stock());
+        assertEquals("Aspirin", updatedMedication.name());
+        // Original should remain unchanged (immutability)
+        assertEquals(30, medication.stock());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenStockWouldBeNegative() {
+        // given
+        Medication medication = new Medication("Aspirin", 5);
+        int excessiveDose = 10;
+
+        // when & then
+        assertThrows(IllegalArgumentException.class, () -> {
+            medication.decreaseStock(excessiveDose);
+        });
+    }
+
+    @Test
+    void shouldAllowDecreasingStockToZero() {
+        // given
+        Medication medication = new Medication("Aspirin", 5);
+
+        // when
+        Medication updatedMedication = medication.decreaseStock(5);
+
+        // then
+        assertEquals(0, updatedMedication.stock());
+    }
 }
