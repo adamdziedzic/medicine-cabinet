@@ -146,4 +146,44 @@ class MedicationTest {
         // then
         assertEquals(0, dailyConsumption)
     }
+
+    @Test
+    fun `should increase stock by specified amount`() {
+        // given
+        val medication = Medication(testId, testUserId, "Aspirin", 30)
+        val addAmount = 20
+
+        // when
+        val updatedMedication = medication.increaseStock(addAmount)
+
+        // then
+        assertEquals(50, updatedMedication.stock)
+        assertEquals("Aspirin", updatedMedication.name)
+        // Original should remain unchanged (immutability)
+        assertEquals(30, medication.stock)
+    }
+
+    @Test
+    fun `should reject negative increase amount`() {
+        // given
+        val medication = Medication(testId, testUserId, "Aspirin", 30)
+        val negativeAmount = -5
+
+        // when & then
+        assertThrows<IllegalArgumentException> {
+            medication.increaseStock(negativeAmount)
+        }
+    }
+
+    @Test
+    fun `should allow increasing stock by zero`() {
+        // given
+        val medication = Medication(testId, testUserId, "Aspirin", 30)
+
+        // when
+        val updatedMedication = medication.increaseStock(0)
+
+        // then
+        assertEquals(30, updatedMedication.stock)
+    }
 }

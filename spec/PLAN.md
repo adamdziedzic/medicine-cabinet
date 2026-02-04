@@ -93,14 +93,17 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy jednostkowe serwisu przechodzą
 - **Commit:** 7e008f0
 
-### 2.3. Use Case: Przyjmowanie Dawek (Batch Action)
+### 2.3. Use Case: Przyjmowanie Dawek (Batch Action) ✅ DONE
 - **TDD/Test:** Utwórz `TakeDoseBatchUseCaseTest`:
-  - Test: `shouldDecreasStockForAllMedicationsInSlot` - mockuje repo, sprawdza logikę batch
+  - Test: `shouldDecreaseStockForAllMedicationsInSlot` - mockuje repo, sprawdza logikę batch
   - Test: `shouldThrowExceptionWhenInsufficientStock` - obsługa błędów
+  - Test: `shouldOnlyProcessMedicationsWithDosageForGivenTimeSlot` - filtrowanie leków
+  - Test: `shouldReturnEmptyListWhenNoMedicationsForTimeSlot` - przypadek brzegowy
 - **Impl:**
   - Stwórz interfejs `TakeDoseBatchUseCase` w `domain/port/in`
   - Dodaj implementację w `MedicationManagementService`
 - **Weryfikacja:** Testy przechodzą
+- **Commit:** 1998d1a
 
 ### 2.4. Use Case: Dodawanie Zapasu
 - **TDD/Test:** Utwórz `AddStockUseCaseTest`:

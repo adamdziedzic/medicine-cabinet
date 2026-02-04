@@ -49,4 +49,18 @@ data class Medication(
     fun calculateDailyConsumption(): Int {
         return dosageSchedule.values.sumOf { it.quantity }
     }
+
+    /**
+     * Increases the stock by the specified amount and returns a new Medication instance.
+     * This method preserves immutability by returning a new object.
+     *
+     * @param amount the amount to increase the stock by
+     * @return new Medication instance with increased stock
+     * @throws IllegalArgumentException if amount is negative
+     */
+    fun increaseStock(amount: Int): Medication {
+        require(amount >= 0) { "Increase amount cannot be negative, but was: $amount" }
+        val newStock = this.stock + amount
+        return copy(stock = newStock)
+    }
 }

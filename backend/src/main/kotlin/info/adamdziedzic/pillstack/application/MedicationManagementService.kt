@@ -2,6 +2,8 @@ package info.adamdziedzic.pillstack.application
 
 import info.adamdziedzic.pillstack.domain.model.Medication
 import info.adamdziedzic.pillstack.domain.model.MedicationId
+import info.adamdziedzic.pillstack.domain.port.`in`.AddStockCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
@@ -16,7 +18,7 @@ import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
  */
 class MedicationManagementService(
     private val medicationRepository: MedicationRepository
-) : CreateMedicationUseCase, TakeDoseBatchUseCase {
+) : CreateMedicationUseCase, TakeDoseBatchUseCase, AddStockUseCase {
 
     override fun createMedication(command: CreateMedicationCommand): Medication {
         val medication = Medication(
@@ -55,5 +57,13 @@ class MedicationManagementService(
             val updatedMedication = medication.decreaseStock(dosage.quantity)
             medicationRepository.save(updatedMedication)
         }
+    }
+
+    override fun addStock(command: AddStockCommand): Medication {
+        val medication = medicationRepository.findById(command.medicationId)
+            ?: throw IllegalArgumentException("Medication not found with ID: ${command.medicationId.value}")
+        
+        val updatedMedication = medication.increaseStock(command.amount)
+        return medicationRepository.save(updatedMedication)
     }
 }
