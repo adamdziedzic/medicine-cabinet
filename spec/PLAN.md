@@ -23,27 +23,30 @@ info.adamdziedzic.pillstack/
 
 *Zaczynamy od czystej domeny, bez frameworków. Testy definiują zachowanie logiki biznesowej.*
 
-### 1.1. Setup Pakietów i ArchUnit
+### 1.1. Setup Pakietów i ArchUnit ✅ DONE
 - **TDD/Test:** Napisz test `ArchitectureTest` w `backend/src/test/java/info/adamdziedzic/pillstack/`, który definiuje reguły heksagonalne:
   - Pakiet `domain` nie może zależeć od `infrastructure` ani `application`
   - Pakiet `application` może zależeć tylko od `domain`
   - Pakiet `infrastructure` może zależeć od `domain` i `application`
 - **Impl:** Utwórz strukturę katalogów `info/adamdziedzic/pillstack/{domain,application,infrastructure}`
 - **Weryfikacja:** Test ArchUnit przechodzi (nawet dla pustych pakietów)
+- **Commit:** d6f8f2a
 
-### 1.2. Model Domenowy: Medication (Stan)
+### 1.2. Model Domenowy: Medication (Stan) ✅ DONE
 - **TDD/Test:** Utwórz `MedicationTest` (Unit test w `backend/src/test/`)
   - Test: `shouldInitializeWithStock` - sprawdza tworzenie leku z nazwą i początkowym stanem
   - Test: `shouldRequirePositiveStock` - sprawdza walidację ujemnego stanu
 - **Impl:** Stwórz klasę `Medication` w `domain/model` (preferowany `record` lub klasa z prywatnymi polami)
 - **Weryfikacja:** Testy przechodzą
+- **Commit:** c976dbd
 
-### 1.3. Model Domenowy: Logika Zmniejszania Stanu
+### 1.3. Model Domenowy: Logika Zmniejszania Stanu ✅ DONE
 - **TDD/Test:** Rozszerz `MedicationTest`:
   - Test: `shouldReduceStockWhenTakingDose` - sprawdza zmniejszanie stanu
   - Test: `shouldThrowExceptionWhenStockWouldBeNegative` - sprawdza rzucanie wyjątku przy próbie przekroczenia stanu
 - **Impl:** Dodaj metodę biznesową `decreaseStock(int amount)` do `Medication`
 - **Weryfikacja:** Wszystkie testy logiki biznesowej przechodzą
+- **Commit:** a62a836
 
 ### 1.4. Model Domenowy: TimeSlot & Dosage (Value Objects)
 - **TDD/Test:** Utwórz `TimeSlotTest` i `DosageTest`:
