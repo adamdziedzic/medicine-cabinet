@@ -65,12 +65,13 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy niezmienności (immutability) i walidacji przechodzą
 - **Commit:** bc35077
 
-### 1.5. Model Domenowy: Mapowanie Dawkowania
+### 1.5. Model Domenowy: Mapowanie Dawkowania ✅ DONE
 - **TDD/Test:** Rozszerz `MedicationTest`:
   - Test: `shouldStoreDosagePerTimeSlot` - sprawdza przechowywanie mapy dawkowania
   - Test: `shouldCalculateDailyConsumption` - sprawdza sumowanie dawek dziennych
-- **Impl:** Dodaj do `Medication` mapę `Map<TimeSlotId, Dosage>` i metodę `calculateDailyConsumption()`
+- **Impl:** Dodaj do `Medication` mapę `Map<TimeSlot, Dosage>` i metodę `calculateDailyConsumption()`
 - **Weryfikacja:** Testy przechodzą
+- **Commit:** abad5da
 
 ## Faza 2: Porty i Aplikacja (Mockist TDD)
 
