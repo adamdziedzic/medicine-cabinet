@@ -28,11 +28,14 @@ class MedicationPersistenceAdapterTest {
 
     private fun morningSlot() = TimeSlot("Morning", 8)
     private fun eveningSlot() = TimeSlot("Evening", 20)
-    private fun noonSlot() = TimeSlot("Noon", 12)
 
     private fun MedicationPersistenceAdapter.saveAndReload(medication: Medication): Medication? {
         save(medication)
         return findById(medication.id)
+    }
+
+    private fun MedicationPersistenceAdapter.saveAll(vararg medications: Medication) {
+        medications.forEach { save(it) }
     }
 
     private fun medications(vararg names: String, userId: UserId) =
@@ -54,12 +57,10 @@ class MedicationPersistenceAdapterTest {
     fun `should find all medications for specific user`() {
         val user1 = UserId.random()
         val user2 = UserId.random()
-        medications("Aspirin", "Ibuprofen", userId = user1).forEach { medicationRepository.save(it) }
-        medications("Paracetamol", userId = user2).forEach { medicationRepository.save(it) }
-
+        medicationRepository.saveAll(*medications("Aspirin", "Ibuprofen", userId = user1).toTypedArray())
+        medicationRepository.saveAll(*medications("Paracetamol", userId = user2).toTypedArray())
         val user1Meds = medicationRepository.findAllByUserId(user1)
         val user2Meds = medicationRepository.findAllByUserId(user2)
-
         assertThat(user1Meds.map { it.name }).containsExactlyInAnyOrder("Aspirin", "Ibuprofen")
         assertThat(user2Meds).hasSize(1).first().extracting { it.name }.isEqualTo("Paracetamol")
     }
@@ -96,12 +97,9 @@ class MedicationPersistenceAdapterTest {
 
     @Test
     fun `should map domain entity to JPA entity correctly`() {
-        val medication = aMedication(name = "Test Med", stock = 50, 
-            schedule = mapOf(morningSlot() to Dosage(1), eveningSlot() to Dosage(2)))
+        val medication = aMedication(name = "Test Med", stock = 50, schedule = mapOf(morningSlot() to Dosage(1), eveningSlot() to Dosage(2)))
         medicationRepository.save(medication)
-
         val entity = springDataRepository.findAll().first()
-
         assertThat(entity.id).isEqualTo(medication.id.value)
         assertThat(entity.userId).isEqualTo(medication.userId.value)
         assertThat(entity.name).isEqualTo("Test Med")

@@ -54,3 +54,23 @@ information that does not match the info here.
   `spring.session.jdbc.schema=classpath:org/springframework/session/jdbc/schema-mysql.sql`
 - Update archiunit tests if new architecture pattern in code layout will is needed
 - `issues` package is an example pacakge that can be used as a template for new modules, can be safely deleted
+
+## Kotlin Test Conciseness
+
+- Keep tests under 10 lines whenever possible (exceptions allowed when necessary).
+- Use Test Data Builders (Object Mother) with default parameters to reduce Given noise.
+- Extract Given sections into helper methods; avoid comments in test bodies.
+- Prefer helper factories and extension functions to keep tests self-documenting.
+
+Example pattern:
+```kotlin
+private fun aMedication(
+    userId: UserId = UserId.random(),
+    name: String = "Aspirin",
+    stock: Int = 100,
+    schedule: Map<TimeSlot, Dosage> = mapOf(TimeSlot("Morning", 8) to Dosage(2))
+) = Medication(MedicationId.random(), userId, name, stock, schedule)
+
+private fun morningSlot() = TimeSlot("Morning", 8)
+private fun eveningSlot() = TimeSlot("Evening", 20)
+```
