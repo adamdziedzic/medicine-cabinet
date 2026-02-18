@@ -2,10 +2,12 @@ package info.adamdziedzic.pillstack.application
 
 import info.adamdziedzic.pillstack.domain.model.Medication
 import info.adamdziedzic.pillstack.domain.model.MedicationId
+import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
@@ -18,7 +20,7 @@ import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
  */
 class MedicationManagementService(
     private val medicationRepository: MedicationRepository
-) : CreateMedicationUseCase, TakeDoseBatchUseCase, AddStockUseCase {
+) : CreateMedicationUseCase, TakeDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase {
 
     override fun createMedication(command: CreateMedicationCommand): Medication {
         val medication = Medication(
@@ -66,5 +68,9 @@ class MedicationManagementService(
         
         val updatedMedication = medication.increaseStock(command.amount)
         return medicationRepository.save(updatedMedication)
+    }
+
+    override fun listMedications(userId: UserId): List<Medication> {
+        return medicationRepository.findAllByUserId(userId)
     }
 }
