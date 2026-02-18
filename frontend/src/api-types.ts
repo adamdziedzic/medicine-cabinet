@@ -10,6 +10,16 @@
  * ---------------------------------------------------------------
  */
 
+export interface CreateMedicationRequest {
+  /** @minLength 1 */
+  name: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  stock?: number;
+}
+
 export interface IssueCreationRequest {
   /** @minLength 1 */
   title: string;
@@ -18,4 +28,22 @@ export interface IssueCreationRequest {
 export interface IssueResponse {
   id?: string;
   title?: string;
+}
+
+export interface MedicationResponse {
+  id?: string;
+  name?: string;
+  /** @format int32 */
+  stock?: number;
+}
+
+export interface TakeDoseBatchRequest {
+  /**
+   * @format int32
+   * @min 0
+   * @max 23
+   */
+  hour?: number;
+  /** @minLength 1 */
+  slotName: string;
 }
