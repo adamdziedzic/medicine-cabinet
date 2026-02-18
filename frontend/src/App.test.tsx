@@ -1,27 +1,26 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import App from "./App";
+import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import App from "./App.tsx";
 
-describe("App button", () => {
-  it("increments the counter when clicking the Increment button", async () => {
-    const user = userEvent.setup();
+vi.stubGlobal(
+  "fetch",
+  vi.fn().mockResolvedValue({
+    ok: true,
+    json: () => Promise.resolve([]),
+  } as Response),
+);
 
+describe("App", () => {
+  it("renders the PillStack heading", () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={queryClient}>
         <App />
       </QueryClientProvider>,
     );
-
-    // initial state
-    expect(screen.getByText(/0\s*times/i)).toBeTruthy();
-
-    // click the button
-    const button = screen.getByRole("button", { name: /increment/i });
-    await user.click(button);
-
-    // updated state
-    expect(screen.getByText(/1\s*times/i)).toBeTruthy();
+    expect(screen.getByText("PillStack")).toBeTruthy();
   });
 });

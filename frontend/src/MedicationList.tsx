@@ -1,17 +1,18 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import wretch from "wretch";
+import api from "./api.ts";
 import type { MedicationResponse, TakeDoseBatchRequest } from "./api-types.ts";
 
 export default function MedicationList() {
   const medicationsQuery = useQuery({
     queryKey: ["medications"],
     queryFn: () =>
-      wretch("/api/medications").get().json<MedicationResponse[]>(),
+      api.url("/api/medications").get().json<MedicationResponse[]>(),
   });
 
   const takeBatchMutation = useMutation({
     mutationFn: (request: TakeDoseBatchRequest) =>
-      wretch("/api/actions/take-batch")
+      api
+        .url("/api/actions/take-batch")
         .post(request)
         .json<MedicationResponse[]>(),
     onMutate: async (_, context) => {
