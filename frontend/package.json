@@ -14,12 +14,15 @@
     "generate-types": "node generate-types.mjs"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-query": "^5.90.16",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
+    "react-hook-form": "^7.71.1",
     "tailwindcss": "^4.1.13",
-    "wretch": "^3.0.6"
+    "wretch": "^3.0.6",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
