@@ -142,7 +142,7 @@ info.adamdziedzic.pillstack/
   - Stwórz port `TimeSlotConfigurationRepository`
 - **Weryfikacja:** Testy integracyjne przechodzą
 
-## Faza 4: Adapter Webowy (Outside-In TDD)
+## Faza 4: Adapter Webowy (Outside-In TDD) ✅ DONE
 
 *Implementujemy lewą stronę heksagonu (Driving Adapter).*
 
