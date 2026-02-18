@@ -56,4 +56,30 @@ class PillStackArchitectureTest {
 
         rule.allowEmptyShould(true).check(appClasses);
     }
+
+    @Test
+    void controllersShouldResideInWebPackage() {
+        ArchRule rule = classes()
+                .that().haveSimpleNameEndingWith("Controller")
+                .should().resideInAPackage("info.adamdziedzic.pillstack.infrastructure.adapter.web..");
+
+        rule.allowEmptyShould(true).check(appClasses);
+    }
+
+    @Test
+    void applicationServicesShouldImplementInputPorts() {
+        ArchRule rule = classes()
+                .that().resideInAPackage("info.adamdziedzic.pillstack.application..")
+                .and().haveSimpleNameEndingWith("Service")
+                .should().implement(
+                    new DescribedPredicate<JavaClass>("an input port from domain.port.in") {
+                        @Override
+                        public boolean test(JavaClass javaClass) {
+                            return javaClass.getPackageName().contains("domain.port.in");
+                        }
+                    }
+                );
+
+        rule.allowEmptyShould(true).check(appClasses);
+    }
 }
