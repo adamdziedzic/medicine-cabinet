@@ -65,6 +65,8 @@ class MedicationControllerTest {
         mockMvc.perform(get("/api/medications").header("X-User-Id", userId.value.toString()).contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(medication.id.value.toString()))
             .andExpect(jsonPath("$[0].name").value("Aspirin")).andExpect(jsonPath("$[0].stock").value(100))
+            .andExpect(jsonPath("$[0].dosageSchedule.Morning.quantity").value(1))
+            .andExpect(jsonPath("$[0].dosageSchedule.Morning.hour").value(8))
     }
 
     @Test
