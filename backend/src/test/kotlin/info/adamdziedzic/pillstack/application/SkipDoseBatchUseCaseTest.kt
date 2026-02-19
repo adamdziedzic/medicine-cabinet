@@ -3,6 +3,7 @@ package info.adamdziedzic.pillstack.application
 import info.adamdziedzic.pillstack.domain.model.*
 import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
+import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -17,6 +18,9 @@ class SkipDoseBatchUseCaseTest {
 
     @Mock
     private lateinit var medicationRepository: MedicationRepository
+
+    @Mock
+    private lateinit var timeSlotConfigurationRepository: TimeSlotConfigurationRepository
 
     @InjectMocks
     private lateinit var medicationManagementService: MedicationManagementService

@@ -334,7 +334,7 @@ info.adamdziedzic.pillstack/
   - Zaktualizuj `MedicationEntity` serializację JSON
 - **Weryfikacja:** Testy integracyjne przechodzą
 
-#### 5.6.4d. Web: Uproszczenie DTO i nowy endpoint /api/slots
+#### 5.6.4d. Web: Uproszczenie DTO i nowy endpoint /api/slots ✅ DONE
 - **TDD/Test:** Zaktualizuj `MedicationControllerTest`:
   - `CreateMedicationRequest.dosageSchedule` zmienia się na `Map<String, Int>` (slot name → quantity, bez `DosageSlotRequest`)
   - Nowy test: `GET /api/slots` zwraca konfigurację slotów użytkownika

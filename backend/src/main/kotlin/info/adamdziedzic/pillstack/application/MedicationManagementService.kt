@@ -2,27 +2,31 @@ package info.adamdziedzic.pillstack.application
 
 import info.adamdziedzic.pillstack.domain.model.Medication
 import info.adamdziedzic.pillstack.domain.model.MedicationId
+import info.adamdziedzic.pillstack.domain.model.TimeSlotConfiguration
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.GetSlotsUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
+import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
 
 /**
  * Application service implementing medication-related use cases.
- * This service orchestrates domain logic and repository interactions.
  *
  * @property medicationRepository Repository for medication persistence
+ * @property timeSlotConfigurationRepository Repository for time slot configuration persistence
  */
 class MedicationManagementService(
-    private val medicationRepository: MedicationRepository
-) : CreateMedicationUseCase, TakeDoseBatchUseCase, SkipDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase {
+    private val medicationRepository: MedicationRepository,
+    private val timeSlotConfigurationRepository: TimeSlotConfigurationRepository
+) : CreateMedicationUseCase, TakeDoseBatchUseCase, SkipDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase, GetSlotsUseCase {
 
     override fun createMedication(command: CreateMedicationCommand): Medication {
         val medication = Medication(
@@ -73,5 +77,9 @@ class MedicationManagementService(
         return allMedications.filter { medication ->
             medication.dosageSchedule.containsKey(command.slotName)
         }
+    }
+
+    override fun getSlots(userId: UserId): TimeSlotConfiguration? {
+        return timeSlotConfigurationRepository.findByUserId(userId)
     }
 }
