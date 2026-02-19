@@ -7,8 +7,8 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **Użytkownik indywidualny:** Osoba przyjmująca stałe zestawy leków (ok. 10-15 pozycji), potrzebująca prostego narzędzia do monitorowania zapasów i szybkich potwierdzeń przyjęcia dawki bez zbędnej konfiguracji.
 
 ## 3. Key Features
-* **Batch Reminders:** Powiadomienia dwa razy dziennie grupujące wszystkie leki przypisane do danego slotu czasowego.
-* **One-Tap Action:** Możliwość zatwierdzenia ("Wziąłem wszystkie") lub pominięcia całej grupy leków jednym kliknięciem.
+* **Slot-Based Reminders:** Powiadomienia dwa razy dziennie (Rano / Wieczór) grupujące leki przypisane do danego slotu czasowego.
+* **Per-Medication Actions:** Każdy lek w slocie ma indywidualne przyciski "Weź" (Take) i "Pomiń" (Skip). Użytkownik potwierdza przyjęcie dawki osobno dla każdego leku — nie ma scenariusza "Wziąłem wszystkie".
 * **Dynamic Stock Tracking:** Automatyczne odejmowanie leków ze stanu po potwierdzeniu przyjęcia dawki.
 * **Predictive Alerts:** Powiadomienie Push o kończącym się zapasie, wysyłane na 14 dni przed przewidywanym wyczerpaniem leku.
 * **Simple Inventory Management:** Szybkie dodawanie zakupionych opakowań (predefiniowane wielkości + opcja niestandardowa).
@@ -29,9 +29,10 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 
 ### 4.3. Obsługa Dawek i Powiadomień
 * **FR-7:** System (serwer) musi generować powiadomienia Push dokładnie o godzinach zdefiniowanych w FR-4.
-* **FR-8:** Ekran potwierdzenia (wywoływany z powiadomienia) musi wyświetlać listę leków w danym slocie i oferować dwie główne akcje:
-    * **Wziąłem wszystkie:** Odejmuje zadeklarowane dawki wszystkich leków w grupie od ich stanów magazynowych.
-    * **Pomiń dawkę:** Nie zmienia stanów magazynowych, odnotowuje pominięcie w logu.
+* **FR-8:** Ekran slotu (Rano / Wieczór) musi wyświetlać listę leków przypisanych do danego slotu, z dwoma akcjami dla każdego leku:
+    * **Weź (Take):** Odejmuje zadeklarowaną dawkę danego leku od jego stanu magazynowego.
+    * **Pomiń (Skip):** Nie zmienia stanu magazynowego, odnotowuje pominięcie w logu.
+  Użytkownik potwierdza przyjęcie dawki osobno dla każdego leku — nie ma przycisku "Wziąłem wszystkie".
 * **FR-9:** System musi umożliwiać ręczną edycję stanu magazynowego leku w dowolnym momencie (korekta błędu).
 
 ### 4.4. Zarządzanie Zapasami i Alerty
@@ -52,12 +53,19 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 ## 6. Mockups (Propozycja)
 
 ### 6.1. Dashboard (Ekran Główny)
-* Stan najbliższej dawki (np. "Wieczór 20:00").
-* Przycisk [Wziąłem wszystkie].
+* Nawigacja do slotów: Rano / Wieczór.
 * Lista leków z informacją o pozostałym zapasie (dni/sztuki).
+* Szybki dostęp do dodawania nowego leku.
 
-### 6.2. Widok Historii (Audit Log)
+### 6.2. Ekran Slotu (Rano / Wieczór)
+* Lista leków przypisanych do danego slotu.
+* Każdy lek ma dwa przyciski: [Weź] i [Pomiń].
+* Po kliknięciu [Weź] — stan magazynowy jest zmniejszany, lek jest oznaczany jako wzięty.
+* Po kliknięciu [Pomiń] — lek jest oznaczany jako pominięty, stan nie zmienia się.
+
+### 6.3. Widok Historii (Audit Log)
 * Prosta, przewijalna lista:
-    * *Dzisiaj, 08:05 - Przyjęto grupę Rano*
-    * *Wczoraj, 21:10 - Pominięto grupę Wieczór*
+    * *Dzisiaj, 08:05 - Przyjęto: Aspirin (Rano)*
+    * *Dzisiaj, 08:05 - Pominięto: Ibuprofen (Rano)*
+    * *Wczoraj, 21:10 - Przyjęto: Vitamin D (Wieczór)*
     * *01.02, 12:00 - Dodano zakup: Lek ABC (+60 szt.)*
