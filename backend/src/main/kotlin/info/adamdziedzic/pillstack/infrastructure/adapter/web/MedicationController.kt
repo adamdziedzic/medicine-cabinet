@@ -1,7 +1,10 @@
 package info.adamdziedzic.pillstack.infrastructure.adapter.web
 
 import info.adamdziedzic.pillstack.domain.model.Dosage
+import info.adamdziedzic.pillstack.domain.model.MedicationId
 import info.adamdziedzic.pillstack.domain.model.UserId
+import info.adamdziedzic.pillstack.domain.port.`in`.AddStockCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
@@ -10,6 +13,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
@@ -26,7 +30,8 @@ import org.springframework.validation.FieldError
 @RequestMapping("/api/medications")
 class MedicationController(
     private val listMedicationsUseCase: ListMedicationsUseCase,
-    private val createMedicationUseCase: CreateMedicationUseCase
+    private val createMedicationUseCase: CreateMedicationUseCase,
+    private val addStockUseCase: AddStockUseCase
 ) {
 
     @GetMapping
@@ -47,6 +52,21 @@ class MedicationController(
             CreateMedicationCommand(UserId(userId), request.name, request.stock, dosageSchedule)
         )
         return ResponseEntity.created(URI.create("/api/medications/${medication.id.value}")).build()
+    }
+
+    @PostMapping("/{id}/stock")
+    fun addStock(
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: AddStockRequest
+    ): ResponseEntity<Void> {
+        addStockUseCase.addStock(AddStockCommand(MedicationId(id), request.amount))
+        return ResponseEntity.ok().build()
+    }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler(IllegalArgumentException::class)
+    fun handleNotFound(ex: IllegalArgumentException): Map<String, String> {
+        return mapOf("error" to (ex.message ?: "Not found"))
     }
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)

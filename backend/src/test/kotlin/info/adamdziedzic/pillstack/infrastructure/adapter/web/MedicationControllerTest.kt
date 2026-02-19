@@ -4,6 +4,8 @@ import info.adamdziedzic.pillstack.domain.model.Dosage
 import info.adamdziedzic.pillstack.domain.model.Medication
 import info.adamdziedzic.pillstack.domain.model.MedicationId
 import info.adamdziedzic.pillstack.domain.model.UserId
+import info.adamdziedzic.pillstack.domain.port.`in`.AddStockCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
 import info.adamdziedzic.pillstack.PillStackWebTestApplication
@@ -38,6 +40,9 @@ class MedicationControllerTest {
 
     @MockitoBean
     private lateinit var createMedicationUseCase: CreateMedicationUseCase
+
+    @MockitoBean
+    private lateinit var addStockUseCase: AddStockUseCase
 
     private fun aMedication(userId: UserId, name: String, stock: Int) = Medication(
         id = MedicationId.random(), userId = userId, name = name, stock = stock,
@@ -94,5 +99,25 @@ class MedicationControllerTest {
         verify(createMedicationUseCase).createMedication(argThat {
             dosageSchedule.size == 2 && dosageSchedule["Morning"]?.quantity == 2 && dosageSchedule["Evening"]?.quantity == 1
         })
+    }
+
+    @Test
+    @WithMockUser(value = "some.user")
+    fun `should add stock to medication`() {
+        val userId = UserId.random(); val medId = MedicationId.random()
+        val updated = Medication(medId, userId, "Aspirin", 130, mapOf("Morning" to Dosage(1)))
+        whenever(addStockUseCase.addStock(any())).thenReturn(updated)
+        mockMvc.perform(post("/api/medications/${medId.value}/stock").with(csrf()).header("X-User-Id", userId.value.toString())
+            .contentType(MediaType.APPLICATION_JSON).content("""{"amount":30}""")).andExpect(status().isOk())
+        verify(addStockUseCase).addStock(argThat { medicationId == medId && amount == 30 })
+    }
+
+    @Test
+    @WithMockUser(value = "some.user")
+    fun `should return 404 when adding stock to non-existent medication`() {
+        val userId = UserId.random(); val medId = MedicationId.random()
+        whenever(addStockUseCase.addStock(any())).thenThrow(IllegalArgumentException("Medication not found"))
+        mockMvc.perform(post("/api/medications/${medId.value}/stock").with(csrf()).header("X-User-Id", userId.value.toString())
+            .contentType(MediaType.APPLICATION_JSON).content("""{"amount":30}""")).andExpect(status().isNotFound())
     }
 }
