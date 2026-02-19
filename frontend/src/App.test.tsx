@@ -1,7 +1,16 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import App from "./App.tsx";
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+} from "@tanstack/react-router";
+import Dashboard from "./Dashboard.tsx";
+import SlotPage from "./SlotPage.tsx";
 
 vi.stubGlobal(
   "fetch",
@@ -11,16 +20,55 @@ vi.stubGlobal(
   } as Response),
 );
 
+afterEach(() => {
+  cleanup();
+});
+
+function createTestRouter(initialPath = "/") {
+  const rootRoute = createRootRoute({ component: () => <Outlet /> });
+  const indexRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/",
+    component: Dashboard,
+  });
+  const slotRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/slot/$slotName",
+    component: SlotPage,
+  });
+  const routeTree = rootRoute.addChildren([indexRoute, slotRoute]);
+  return createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: [initialPath] }),
+  });
+}
+
+function renderApp(initialPath = "/") {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const testRouter = createTestRouter(initialPath);
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={testRouter} />
+    </QueryClientProvider>,
+  );
+}
+
 describe("App", () => {
-  it("renders the PillStack heading", () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    render(
-      <QueryClientProvider client={queryClient}>
-        <App />
-      </QueryClientProvider>,
-    );
-    expect(screen.getByText("PillStack")).toBeTruthy();
+  it("renders Morning and Evening slot navigation on dashboard", async () => {
+    renderApp();
+    expect(await screen.findByText("Morning")).toBeTruthy();
+    expect(screen.getByText("Evening")).toBeTruthy();
+  });
+
+  it("navigates to morning slot page", async () => {
+    renderApp("/slot/morning");
+    expect(await screen.findByText("Morning Slot")).toBeTruthy();
+  });
+
+  it("navigates to evening slot page", async () => {
+    renderApp("/slot/evening");
+    expect(await screen.findByText("Evening Slot")).toBeTruthy();
   });
 });
