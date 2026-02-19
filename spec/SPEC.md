@@ -23,9 +23,9 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-3:** Aplikacja musi być dostępna jako PWA (iOS 16.4+ / Android) z możliwością wysyłania powiadomień Push.
 
 ### 4.2. Konfiguracja Slotów i Dawkowania
-* **FR-4:** Użytkownik musi mieć możliwość zdefiniowania własnych godzin dla dwóch slotów przypomnień (np. Rano: 07:30, Wieczór: 21:00).
-* **FR-5:** Konfiguracja leku musi zawierać mapę dawkowania: przypisanie liczby jednostek (tabletki/kapsułki) do zdefiniowanych slotów czasowych. Dawkowanie jest definiowane podczas tworzenia leku w formularzu dodawania — użytkownik podaje nazwę slotu, godzinę i liczbę jednostek dla każdego slotu.
-* **FR-5a:** Formularz dodawania leku musi umożliwiać opcjonalne zdefiniowanie harmonogramu dawkowania (slot name + hour + quantity) dla jednego lub wielu slotów. Jeśli harmonogram nie jest podany, lek jest tworzony bez przypisania do slotów.
+* **FR-4:** Użytkownik musi mieć możliwość zdefiniowania własnych godzin dla dwóch slotów przypomnień (np. Rano: 08:00, Wieczór: 20:00). Godziny slotów są konfigurowane JEDNORAZOWO per użytkownik poprzez `TimeSlotConfiguration` (predeclared slots) i udostępniane przez endpoint `GET /api/slots`.
+* **FR-5:** Konfiguracja leku musi zawierać mapę dawkowania: przypisanie liczby jednostek (tabletki/kapsułki) do nazw slotów (np. "Morning" → 2, "Evening" → 1). Godziny slotów NIE są definiowane per lek — pochodzą z konfiguracji użytkownika (`TimeSlotConfiguration`).
+* **FR-5a:** Formularz dodawania leku musi umożliwiać opcjonalne zdefiniowanie harmonogramu dawkowania (slot name + quantity, BEZ godziny) dla jednego lub wielu slotów. Jeśli harmonogram nie jest podany, lek jest tworzony bez przypisania do slotów.
 * **FR-6:** System musi pozwalać na pozostawienie slotu pustego (dawka = 0) dla leków przyjmowanych tylko raz dziennie.
 * **FR-6a:** Nazwy leków muszą być unikalne w obrębie jednego użytkownika. System musi odrzucać próbę utworzenia leku o nazwie, która już istnieje dla danego użytkownika.
 

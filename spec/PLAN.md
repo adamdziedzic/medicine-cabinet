@@ -302,6 +302,65 @@ info.adamdziedzic.pillstack/
   - Mapuj do `dosageSchedule` w request body
 - **Weryfikacja:** Testy przechodzą
 
+### 5.6.4. Refaktor: Predeclared Slots (Godziny slotów konfigurowane per użytkownik, nie per lek)
+*Slot hours are configured ONCE per user via `TimeSlotConfiguration`, NOT per medication. A medication only declares which slot names it belongs to and the quantity per slot. The form should NOT have hour fields per medication.*
+
+#### 5.6.4a. Domain: Zmiana modelu dawkowania
+- **TDD/Test:** Zaktualizuj `MedicationTest`:
+  - Zmień `dosageSchedule` z `Map<TimeSlot, Dosage>` na `Map<String, Dosage>` (slot name → dosage)
+  - Zaktualizuj `calculateDailyConsumption()` testy
+- **Impl:**
+  - Zmień `Medication.dosageSchedule` na `Map<String, Dosage>`
+  - Zaktualizuj `calculateDailyConsumption()`
+  - `TimeSlot` przestaje być kluczem mapy (ale value object zostaje jako część `TimeSlotConfiguration`)
+- **Weryfikacja:** Testy domenowe przechodzą
+
+#### 5.6.4b. Application: Aktualizacja Use Case'ów
+- **TDD/Test:** Zaktualizuj testy use case'ów:
+  - `CreateMedicationUseCaseTest` — command używa `Map<String, Dosage>`
+  - `TakeDoseBatchUseCaseTest` — command używa `slotName` (bez `hour`), service pobiera hour z `TimeSlotConfigurationRepository`
+  - `SkipDoseBatchUseCaseTest` — analogicznie
+- **Impl:**
+  - Zmień `CreateMedicationCommand` na `Map<String, Dosage>`
+  - Zmień `TakeDoseBatchCommand`/`SkipDoseBatchCommand` — usuń `hour`, service pobiera z `TimeSlotConfigurationRepository`
+  - Wstrzyknij `TimeSlotConfigurationRepository` do `MedicationManagementService`
+- **Weryfikacja:** Testy aplikacyjne przechodzą
+
+#### 5.6.4c. Persistence: Aktualizacja formatu JSON dosageSchedule
+- **TDD/Test:** Zaktualizuj `MedicationPersistenceAdapterTest`:
+  - Sprawdź round-trip z nowym formatem `Map<String, Dosage>`
+- **Impl:**
+  - Zaktualizuj `MedicationMapper` dla nowego formatu
+  - Zaktualizuj `MedicationEntity` serializację JSON
+- **Weryfikacja:** Testy integracyjne przechodzą
+
+#### 5.6.4d. Web: Uproszczenie DTO i nowy endpoint /api/slots
+- **TDD/Test:** Zaktualizuj `MedicationControllerTest`:
+  - `CreateMedicationRequest.dosageSchedule` zmienia się na `Map<String, Int>` (slot name → quantity, bez `DosageSlotRequest`)
+  - Nowy test: `GET /api/slots` zwraca konfigurację slotów użytkownika
+- **Impl:**
+  - Uprość `CreateMedicationRequest` — `dosageSchedule: Map<String, Int>?` zamiast `Map<String, DosageSlotRequest>?`
+  - Usuń `DosageSlotRequest` DTO
+  - Zaktualizuj `MedicationResponse` — `dosageSchedule: Map<String, DosageSlotResponse>` gdzie `DosageSlotResponse` ma `quantity` (bez `hour`) LUB uprość do `Map<String, Int>`
+  - Dodaj `GET /api/slots` endpoint zwracający `TimeSlotConfiguration` użytkownika
+- **Weryfikacja:** Testy WebMvc przechodzą
+
+#### 5.6.4e. Seed: Domyślna konfiguracja slotów
+- **Impl:**
+  - Dodaj seedowanie `TimeSlotConfiguration` (Morning=8, Evening=20) w `PillStackDataSeeder`
+  - Zaktualizuj istniejące seedowanie leków do nowego formatu
+- **Weryfikacja:** Aplikacja uruchamia się poprawnie z dev profilem
+
+#### 5.6.4f. Frontend: Usunięcie pól godzin z formularza, użycie GET /api/slots
+- **TDD/Test:** Zaktualizuj `AddMedicationForm.test.tsx`:
+  - Formularz ma pola slot name + quantity (bez hour)
+  - Zaktualizuj `SlotPage.test.tsx` — używa danych z backendu zamiast hardcoded `SLOT_CONFIG`
+- **Impl:**
+  - Usuń pola godzin z `AddMedicationForm` — tylko checkboxy/quantity per slot
+  - Użyj `GET /api/slots` w `SlotPage` zamiast hardcoded `SLOT_CONFIG`
+  - Regeneruj typy API (`npm run generate-types`)
+- **Weryfikacja:** Testy frontendowe przechodzą
+
 ### 5.7. Dodawanie Zapasu (Add Stock)
 *Endpoint i UI do uzupełniania zapasu leku.*
 
