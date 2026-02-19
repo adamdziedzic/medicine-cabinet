@@ -383,10 +383,10 @@ info.adamdziedzic.pillstack/
   - React Query mutation z optymistyczną aktualizacją
 - **Weryfikacja:** Testy przechodzą
 
-### 5.8. Unikalne Nazwy Leków
+### 5.8. Unikalne Nazwy Leków ✅ DONE
 *Walidacja unikalności nazwy leku w obrębie użytkownika.*
 
-#### 5.8.1. Backend: Walidacja unikalności nazwy
+#### 5.8.1. Backend: Walidacja unikalności nazwy ✅ DONE
 - **TDD/Test:** Rozszerz testy:
   - Test: `shouldRejectDuplicateMedicationName` - 409 Conflict
 - **Impl:**
@@ -394,7 +394,7 @@ info.adamdziedzic.pillstack/
   - Zwrot odpowiedniego błędu HTTP
 - **Weryfikacja:** Testy przechodzą
 
-#### 5.8.2. Frontend: Wyświetlanie błędu duplikatu
+#### 5.8.2. Frontend: Wyświetlanie błędu duplikatu ✅ DONE
 - **TDD/Test:** Rozszerz `AddMedicationForm.test.tsx`:
   - Test: `shouldDisplayDuplicateNameError` - komunikat błędu
 - **Impl:**
