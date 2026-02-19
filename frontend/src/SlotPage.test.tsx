@@ -24,7 +24,7 @@ function mockFetchByUrl(responses: Record<string, unknown>) {
       json: () => Promise.resolve(match ? match[1] : {}),
     } as Response);
   });
-  global.fetch = fn;
+  global.fetch = fn as unknown as typeof global.fetch;
   return fn;
 }
 
@@ -172,7 +172,7 @@ describe("SlotPage", () => {
         json: () => Promise.resolve([]),
       } as Response);
     });
-    global.fetch = fn;
+    global.fetch = fn as unknown as typeof global.fetch;
 
     renderSlotPage("morning");
     expect(await screen.findByText("100")).toBeTruthy();

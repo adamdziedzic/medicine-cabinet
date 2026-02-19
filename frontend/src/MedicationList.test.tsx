@@ -70,10 +70,9 @@ describe("MedicationList", () => {
     await user.type(input, "30");
     await user.click(screen.getByRole("button", { name: /confirm/i }));
     await waitFor(() => {
-      const call = fetchMock.mock.calls.find(
-        (c: [string, RequestInit]) =>
-          typeof c[0] === "string" && c[0].includes("/stock"),
-      ) as [string, RequestInit] | undefined;
+      const call = (fetchMock.mock.calls as [string, RequestInit][]).find(
+        (c) => typeof c[0] === "string" && c[0].includes("/stock"),
+      );
       expect(call).toBeTruthy();
       expect(JSON.parse(call![1].body as string)).toEqual({ amount: 30 });
     });
