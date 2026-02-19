@@ -12,12 +12,16 @@ import {
 import SlotPage from "./SlotPage.tsx";
 import type { MedicationResponse } from "./api-types.ts";
 
-function mockFetchResponses(...responses: unknown[]) {
-  const fn = vi.fn();
-  responses.forEach((data) => {
-    fn.mockResolvedValueOnce({
+const SLOTS_CONFIG = { Morning: "08:00", Evening: "20:00" };
+
+function mockFetchByUrl(responses: Record<string, unknown>) {
+  const fn = vi.fn((url: string) => {
+    const match = Object.entries(responses).find(([pattern]) =>
+      url.toString().includes(pattern),
+    );
+    return Promise.resolve({
       ok: true,
-      json: () => Promise.resolve(data),
+      json: () => Promise.resolve(match ? match[1] : {}),
     } as Response);
   });
   global.fetch = fn;
@@ -51,22 +55,22 @@ const MORNING_MEDS: MedicationResponse[] = [
     id: "med-1",
     name: "Aspirin",
     stock: 100,
-    dosageSchedule: { Morning: { hour: 8, quantity: 2 } },
+    dosageSchedule: { Morning: { quantity: 2 } },
   },
   {
     id: "med-2",
     name: "Vitamin D",
     stock: 50,
     dosageSchedule: {
-      Morning: { hour: 8, quantity: 1 },
-      Evening: { hour: 20, quantity: 1 },
+      Morning: { quantity: 1 },
+      Evening: { quantity: 1 },
     },
   },
   {
     id: "med-3",
     name: "Melatonin",
     stock: 30,
-    dosageSchedule: { Evening: { hour: 20, quantity: 1 } },
+    dosageSchedule: { Evening: { quantity: 1 } },
   },
 ];
 
@@ -77,7 +81,10 @@ afterEach(() => {
 
 describe("SlotPage", () => {
   it("should display only medications for the morning slot", async () => {
-    mockFetchResponses(MORNING_MEDS);
+    mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": MORNING_MEDS,
+    });
     renderSlotPage("morning");
     expect(await screen.findByText("Aspirin")).toBeTruthy();
     expect(screen.getByText("Vitamin D")).toBeTruthy();
@@ -85,7 +92,10 @@ describe("SlotPage", () => {
   });
 
   it("should call take-batch on Take button click", async () => {
-    const fetchMock = mockFetchResponses(MORNING_MEDS, [], []);
+    const fetchMock = mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": MORNING_MEDS,
+    });
     renderSlotPage("morning");
     await screen.findByText("Aspirin");
 
@@ -101,7 +111,10 @@ describe("SlotPage", () => {
   });
 
   it("should call skip-batch on Skip button click", async () => {
-    const fetchMock = mockFetchResponses(MORNING_MEDS, [], []);
+    const fetchMock = mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": MORNING_MEDS,
+    });
     renderSlotPage("morning");
     await screen.findByText("Aspirin");
 
@@ -117,7 +130,50 @@ describe("SlotPage", () => {
   });
 
   it("should update stock optimistically after Take", async () => {
-    mockFetchResponses(MORNING_MEDS, [], []);
+    const updatedMeds: MedicationResponse[] = [
+      {
+        id: "med-1",
+        name: "Aspirin",
+        stock: 98,
+        dosageSchedule: { Morning: { quantity: 2 } },
+      },
+      {
+        id: "med-2",
+        name: "Vitamin D",
+        stock: 49,
+        dosageSchedule: { Morning: { quantity: 1 }, Evening: { quantity: 1 } },
+      },
+      {
+        id: "med-3",
+        name: "Melatonin",
+        stock: 30,
+        dosageSchedule: { Evening: { quantity: 1 } },
+      },
+    ];
+    let medsFetchCount = 0;
+    const fn = vi.fn((url: string) => {
+      const urlStr = url.toString();
+      if (urlStr.includes("/api/slots")) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(SLOTS_CONFIG),
+        } as Response);
+      }
+      if (urlStr.includes("/api/medications")) {
+        medsFetchCount++;
+        const data = medsFetchCount === 1 ? MORNING_MEDS : updatedMeds;
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(data),
+        } as Response);
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([]),
+      } as Response);
+    });
+    global.fetch = fn;
+
     renderSlotPage("morning");
     expect(await screen.findByText("100")).toBeTruthy();
 

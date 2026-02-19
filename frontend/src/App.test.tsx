@@ -14,10 +14,19 @@ import SlotPage from "./SlotPage.tsx";
 
 vi.stubGlobal(
   "fetch",
-  vi.fn().mockResolvedValue({
-    ok: true,
-    json: () => Promise.resolve([]),
-  } as Response),
+  vi.fn((url: string) => {
+    const urlStr = url.toString();
+    if (urlStr.includes("/api/slots")) {
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ Morning: "08:00", Evening: "20:00" }),
+      } as Response);
+    }
+    return Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve([]),
+    } as Response);
+  }),
 );
 
 afterEach(() => {

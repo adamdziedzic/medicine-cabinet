@@ -302,7 +302,7 @@ info.adamdziedzic.pillstack/
   - Mapuj do `dosageSchedule` w request body
 - **Weryfikacja:** Testy przechodzą
 
-### 5.6.4. Refaktor: Predeclared Slots (Godziny slotów konfigurowane per użytkownik, nie per lek)
+### 5.6.4. Refaktor: Predeclared Slots (Godziny slotów konfigurowane per użytkownik, nie per lek) ✅ DONE
 *Slot hours are configured ONCE per user via `TimeSlotConfiguration`, NOT per medication. A medication only declares which slot names it belongs to and the quantity per slot. The form should NOT have hour fields per medication.*
 
 #### 5.6.4a. Domain: Zmiana modelu dawkowania ✅ DONE
@@ -351,7 +351,7 @@ info.adamdziedzic.pillstack/
   - Zaktualizuj istniejące seedowanie leków do nowego formatu
 - **Weryfikacja:** Aplikacja uruchamia się poprawnie z dev profilem
 
-#### 5.6.4f. Frontend: Usunięcie pól godzin z formularza, użycie GET /api/slots
+#### 5.6.4f. Frontend: Usunięcie pól godzin z formularza, użycie GET /api/slots ✅ DONE
 - **TDD/Test:** Zaktualizuj `AddMedicationForm.test.tsx`:
   - Formularz ma pola slot name + quantity (bez hour)
   - Zaktualizuj `SlotPage.test.tsx` — używa danych z backendu zamiast hardcoded `SLOT_CONFIG`

@@ -3,17 +3,18 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import api from "./api.ts";
 import type { MedicationResponse, TakeDoseBatchRequest } from "./api-types.ts";
 
-const SLOT_CONFIG: Record<
-  string,
-  { label: string; slotName: string; hour: number }
-> = {
-  morning: { label: "Morning", slotName: "Morning", hour: 8 },
-  evening: { label: "Evening", slotName: "Evening", hour: 20 },
-};
-
 export default function SlotPage() {
   const { slotName } = useParams({ from: "/slot/$slotName" });
-  const config = SLOT_CONFIG[slotName];
+
+  const slotsQuery = useQuery({
+    queryKey: ["slots"],
+    queryFn: () => api.url("/api/slots").get().json<Record<string, string>>(),
+  });
+
+  const slotConfig = slotsQuery.data;
+  const capitalizedSlotName =
+    slotName.charAt(0).toUpperCase() + slotName.slice(1);
+  const isKnownSlot = slotConfig ? capitalizedSlotName in slotConfig : false;
 
   const medicationsQuery = useQuery({
     queryKey: ["medications"],
@@ -22,8 +23,7 @@ export default function SlotPage() {
   });
 
   const slotMedications = (medicationsQuery.data ?? []).filter(
-    (med) =>
-      med.dosageSchedule && config && config.slotName in med.dosageSchedule,
+    (med) => med.dosageSchedule && capitalizedSlotName in med.dosageSchedule,
   );
 
   const takeBatchMutation = useMutation({
@@ -41,8 +41,7 @@ export default function SlotPage() {
         ["medications"],
         (old: MedicationResponse[] | undefined) =>
           (old ?? []).map((med) => {
-            if (!config) return med;
-            const dosage = med.dosageSchedule?.[config.slotName];
+            const dosage = med.dosageSchedule?.[capitalizedSlotName];
             if (!dosage) return med;
             const newStock = (med.stock ?? 0) - (dosage.quantity ?? 0);
             return { ...med, stock: newStock >= 0 ? newStock : med.stock };
@@ -69,13 +68,16 @@ export default function SlotPage() {
       context.client.invalidateQueries({ queryKey: ["medications"] }),
   });
 
-  if (!config) {
+  if (slotsQuery.isLoading) {
+    return <p className="text-slate-400">Loading slot configuration...</p>;
+  }
+
+  if (!isKnownSlot) {
     return <p className="text-red-400 text-center">Unknown slot: {slotName}</p>;
   }
 
   const batchRequest: TakeDoseBatchRequest = {
-    slotName: config.slotName,
-    hour: config.hour,
+    slotName: capitalizedSlotName,
   };
 
   return (
@@ -88,7 +90,7 @@ export default function SlotPage() {
           &larr; Back
         </Link>
         <h2 className="text-xl font-semibold text-slate-100">
-          {config.label} Slot
+          {capitalizedSlotName} Slot
         </h2>
       </div>
 
@@ -106,7 +108,7 @@ export default function SlotPage() {
         <>
           <ul className="space-y-3">
             {slotMedications.map((med) => {
-              const dosage = med.dosageSchedule?.[config.slotName];
+              const dosage = med.dosageSchedule?.[capitalizedSlotName];
               const lowStock = (med.stock ?? 0) < (dosage?.quantity ?? 0);
               return (
                 <li

@@ -75,8 +75,7 @@ describe("AddMedicationForm", () => {
 
     await user.type(screen.getByLabelText(/name/i), "Aspirin");
     await user.type(screen.getByLabelText(/stock/i), "50");
-    await user.type(screen.getByLabelText(/morning hour/i), "8");
-    await user.type(screen.getByLabelText(/morning quantity/i), "2");
+    await user.type(document.getElementById("morningQuantity")!, "2");
     await user.click(screen.getByRole("button", { name: /add medication/i }));
 
     await waitFor(() => {
@@ -85,7 +84,7 @@ describe("AddMedicationForm", () => {
           call[0]?.toString().includes("/api/medications") &&
           call[1] &&
           JSON.parse((call[1] as RequestInit).body as string).dosageSchedule
-            ?.Morning?.hour === 8,
+            ?.Morning === 2,
       );
       expect(postCall).toBeTruthy();
     });
