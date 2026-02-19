@@ -4,6 +4,8 @@ import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchUseCase
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -19,7 +21,8 @@ import java.util.UUID
 @RestController
 @RequestMapping("/api/actions")
 class DoseActionController(
-    private val takeDoseBatchUseCase: TakeDoseBatchUseCase
+    private val takeDoseBatchUseCase: TakeDoseBatchUseCase,
+    private val skipDoseBatchUseCase: SkipDoseBatchUseCase
 ) {
 
     @PostMapping("/take-batch")
@@ -29,6 +32,17 @@ class DoseActionController(
     ): ResponseEntity<List<MedicationResponse>> {
         val medications = takeDoseBatchUseCase.takeDoseBatch(
             TakeDoseBatchCommand(UserId(userId), TimeSlot(request.slotName, request.hour))
+        )
+        return ResponseEntity.ok(medications.map { MedicationResponse.fromDomain(it) })
+    }
+
+    @PostMapping("/skip-batch")
+    fun skipDoseBatch(
+        @RequestHeader("X-User-Id") userId: UUID,
+        @Valid @RequestBody request: TakeDoseBatchRequest
+    ): ResponseEntity<List<MedicationResponse>> {
+        val medications = skipDoseBatchUseCase.skipDoseBatch(
+            SkipDoseBatchCommand(UserId(userId), TimeSlot(request.slotName, request.hour))
         )
         return ResponseEntity.ok(medications.map { MedicationResponse.fromDomain(it) })
     }

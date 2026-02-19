@@ -6,6 +6,7 @@ import info.adamdziedzic.pillstack.domain.model.MedicationId
 import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchUseCase
 import info.adamdziedzic.pillstack.PillStackWebTestApplication
 import org.mockito.kotlin.any
 import org.mockito.kotlin.whenever
@@ -31,6 +32,9 @@ class DoseActionControllerTest {
     @MockitoBean
     private lateinit var takeDoseBatchUseCase: TakeDoseBatchUseCase
 
+    @MockitoBean
+    private lateinit var skipDoseBatchUseCase: SkipDoseBatchUseCase
+
     private fun aMedication(userId: UserId, name: String = "Aspirin", stock: Int = 100) = Medication(
         id = MedicationId.random(), userId = userId, name = name, stock = stock,
         dosageSchedule = mapOf(TimeSlot("Morning", 8) to Dosage(1))
@@ -53,5 +57,21 @@ class DoseActionControllerTest {
         val userId = UserId.random(); whenever(takeDoseBatchUseCase.takeDoseBatch(any())).thenThrow(IllegalArgumentException("Insufficient stock"))
         mockMvc.perform(post("/api/actions/take-batch").with(csrf()).header("X-User-Id", userId.value.toString())
             .contentType(MediaType.APPLICATION_JSON).content(takeBatchRequest())).andExpect(status().isConflict())
+    }
+
+    @Test
+    @WithMockUser(value = "some.user")
+    fun `should skip dose batch successfully`() {
+        val userId = UserId.random(); whenever(skipDoseBatchUseCase.skipDoseBatch(any())).thenReturn(listOf(aMedication(userId)))
+        mockMvc.perform(post("/api/actions/skip-batch").with(csrf()).header("X-User-Id", userId.value.toString())
+            .contentType(MediaType.APPLICATION_JSON).content(takeBatchRequest())).andExpect(status().isOk())
+    }
+
+    @Test
+    @WithMockUser(value = "some.user")
+    fun `should return 200 with empty list when no medications for slot on skip`() {
+        val userId = UserId.random(); whenever(skipDoseBatchUseCase.skipDoseBatch(any())).thenReturn(emptyList())
+        mockMvc.perform(post("/api/actions/skip-batch").with(csrf()).header("X-User-Id", userId.value.toString())
+            .contentType(MediaType.APPLICATION_JSON).content(takeBatchRequest())).andExpect(status().isOk())
     }
 }
