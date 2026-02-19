@@ -29,6 +29,11 @@ class MedicationManagementService(
 ) : CreateMedicationUseCase, TakeDoseBatchUseCase, SkipDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase, GetSlotsUseCase {
 
     override fun createMedication(command: CreateMedicationCommand): Medication {
+        val existingMedications = medicationRepository.findAllByUserId(command.userId)
+        if (existingMedications.any { it.name.equals(command.name, ignoreCase = true) }) {
+            throw DuplicateMedicationNameException(command.name)
+        }
+
         val medication = Medication(
             id = MedicationId.random(),
             userId = command.userId,

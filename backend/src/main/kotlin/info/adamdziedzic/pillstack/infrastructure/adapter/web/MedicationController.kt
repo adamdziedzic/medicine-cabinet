@@ -1,5 +1,6 @@
 package info.adamdziedzic.pillstack.infrastructure.adapter.web
 
+import info.adamdziedzic.pillstack.application.DuplicateMedicationNameException
 import info.adamdziedzic.pillstack.domain.model.Dosage
 import info.adamdziedzic.pillstack.domain.model.MedicationId
 import info.adamdziedzic.pillstack.domain.model.UserId
@@ -61,6 +62,12 @@ class MedicationController(
     ): ResponseEntity<Void> {
         addStockUseCase.addStock(AddStockCommand(MedicationId(id), request.amount))
         return ResponseEntity.ok().build()
+    }
+
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(DuplicateMedicationNameException::class)
+    fun handleDuplicateName(ex: DuplicateMedicationNameException): Map<String, String> {
+        return mapOf("error" to (ex.message ?: "Duplicate medication name"))
     }
 
     @ResponseStatus(HttpStatus.NOT_FOUND)

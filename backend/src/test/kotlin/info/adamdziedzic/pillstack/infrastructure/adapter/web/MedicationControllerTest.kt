@@ -8,6 +8,7 @@ import info.adamdziedzic.pillstack.domain.port.`in`.AddStockCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
+import info.adamdziedzic.pillstack.application.DuplicateMedicationNameException
 import info.adamdziedzic.pillstack.PillStackWebTestApplication
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argThat
@@ -119,5 +120,16 @@ class MedicationControllerTest {
         whenever(addStockUseCase.addStock(any())).thenThrow(IllegalArgumentException("Medication not found"))
         mockMvc.perform(post("/api/medications/${medId.value}/stock").with(csrf()).header("X-User-Id", userId.value.toString())
             .contentType(MediaType.APPLICATION_JSON).content("""{"amount":30}""")).andExpect(status().isNotFound())
+    }
+
+    @Test
+    @WithMockUser(value = "some.user")
+    fun `should reject duplicate medication name with 409`() {
+        val userId = UserId.random()
+        whenever(createMedicationUseCase.createMedication(any())).thenThrow(DuplicateMedicationNameException("Aspirin"))
+        mockMvc.perform(post("/api/medications").with(csrf()).header("X-User-Id", userId.value.toString())
+            .contentType(MediaType.APPLICATION_JSON).content(createMedicationRequest("Aspirin", 100)))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.error").value("Medication with name 'Aspirin' already exists for this user"))
     }
 }

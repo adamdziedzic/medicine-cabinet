@@ -7,6 +7,7 @@ import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.InjectMocks
 import org.mockito.Mock
@@ -68,5 +69,16 @@ class CreateMedicationUseCaseTest {
         assertEquals(Dosage(1), result.dosageSchedule["Morning"])
         assertEquals(Dosage(2), result.dosageSchedule["Evening"])
         assertEquals(3, result.calculateDailyConsumption())
+    }
+
+    @Test
+    fun `should reject duplicate medication name for same user`() {
+        val userId = UserId.random()
+        val existing = Medication(MedicationId.random(), userId, "Aspirin", 50, emptyMap())
+        `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(existing))
+        val command = CreateMedicationCommand(userId = userId, name = "Aspirin", stock = 30)
+
+        val ex = assertThrows<DuplicateMedicationNameException> { medicationManagementService.createMedication(command) }
+        assertEquals("Aspirin", ex.medicationName)
     }
 }
