@@ -89,4 +89,31 @@ describe("AddMedicationForm", () => {
       expect(postCall).toBeTruthy();
     });
   });
+
+  it("should display duplicate name error on 409", async () => {
+    const body = JSON.stringify({
+      error: "Medication with name 'Aspirin' already exists for this user",
+    });
+    const mockResponse = {
+      ok: false,
+      status: 409,
+      statusText: "Conflict",
+      type: "basic",
+      clone() {
+        return this;
+      },
+      text: () => Promise.resolve(body),
+    };
+    global.fetch = vi
+      .fn()
+      .mockResolvedValueOnce(mockResponse as unknown as Response);
+    renderWithQuery(<AddMedicationForm />);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText(/name/i), "Aspirin");
+    await user.type(screen.getByLabelText(/stock/i), "50");
+    await user.click(screen.getByRole("button", { name: /add medication/i }));
+
+    expect(await screen.findByText(/already exists/i)).toBeTruthy();
+  });
 });

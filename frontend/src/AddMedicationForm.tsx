@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -30,6 +31,7 @@ const optionalNumberRegister = {
 
 export default function AddMedicationForm() {
   const queryClient = useQueryClient();
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
@@ -51,12 +53,26 @@ export default function AddMedicationForm() {
         })
         .res(),
     onSuccess: () => {
+      setServerError(null);
       queryClient.invalidateQueries({ queryKey: ["medications"] });
       reset();
+    },
+    onError: (error: Error) => {
+      try {
+        const body = JSON.parse(error.message) as { error?: string };
+        if (body.error) {
+          setServerError(body.error);
+          return;
+        }
+      } catch {
+        // message is not JSON
+      }
+      setServerError("An unexpected error occurred");
     },
   });
 
   function onSubmit(data: MedicationFormData) {
+    setServerError(null);
     createMutation.mutate(data);
   }
 
@@ -144,6 +160,8 @@ export default function AddMedicationForm() {
           />
         </div>
       </fieldset>
+
+      {serverError && <p className="text-sm text-red-400">{serverError}</p>}
 
       <button
         type="submit"
