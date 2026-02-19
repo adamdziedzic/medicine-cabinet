@@ -1,6 +1,8 @@
 package info.adamdziedzic.pillstack.application
 
 import info.adamdziedzic.pillstack.domain.model.*
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
@@ -12,6 +14,7 @@ import org.mockito.Mock
 import org.mockito.Mockito.*
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
 
 @ExtendWith(MockitoExtension::class)
 class SkipDoseBatchUseCaseTest {
@@ -21,6 +24,9 @@ class SkipDoseBatchUseCaseTest {
 
     @Mock
     private lateinit var timeSlotConfigurationRepository: TimeSlotConfigurationRepository
+
+    @Mock
+    private lateinit var recordEventUseCase: RecordEventUseCase
 
     @InjectMocks
     private lateinit var medicationManagementService: MedicationManagementService
@@ -49,6 +55,30 @@ class SkipDoseBatchUseCaseTest {
         val results = medicationManagementService.skipDoseBatch(SkipDoseBatchCommand(userId, "Morning"))
 
         assertTrue(results.isEmpty())
+    }
+
+    @Test
+    fun `should record audit event when skipping dose batch`() {
+        val userId = UserId.random()
+        val med = aMedication(userId = userId, schedule = mapOf("Morning" to Dosage(1)))
+        `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(med))
+
+        medicationManagementService.skipDoseBatch(SkipDoseBatchCommand(userId, "Morning"))
+
+        val captor = argumentCaptor<RecordEventCommand>()
+        verify(recordEventUseCase).record(captor.capture())
+        assertEquals(EventType.SKIP, captor.firstValue.eventType)
+        assertEquals("Morning", captor.firstValue.slotName)
+    }
+
+    @Test
+    fun `should not record audit event when no medications to skip`() {
+        val userId = UserId.random()
+        `when`(medicationRepository.findAllByUserId(userId)).thenReturn(emptyList())
+
+        medicationManagementService.skipDoseBatch(SkipDoseBatchCommand(userId, "Morning"))
+
+        verify(recordEventUseCase, never()).record(any())
     }
 
     private fun aMedication(

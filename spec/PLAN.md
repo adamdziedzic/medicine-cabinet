@@ -404,20 +404,24 @@ info.adamdziedzic.pillstack/
 
 ## Faza 6: Dziennik Audytu (Historia Zdarzeń)
 
-### 6.1. Model Domenowy: AuditLog
+### 6.1. Model Domenowy: AuditLog ✅ DONE
 - **TDD/Test:** Utwórz `AuditLogTest`:
   - Test: `shouldCreateLogEntryWithTimestamp` - tworzenie wpisu
   - Test: `shouldCategorizeEventType` - kategorie zdarzeń (TAKE, SKIP, PURCHASE, EDIT)
 - **Impl:** Stwórz agregat `AuditLogEntry` w `domain/model`
 - **Weryfikacja:** Testy przechodzą
 
-### 6.2. Port i Adapter AuditLog
+### 6.2. Port i Adapter AuditLog ✅ DONE
 - **TDD/Test:** Testy repozytorium i use case analogiczne do Medication
 - **Impl:**
   - Port wyjściowy `AuditLogRepository`
-  - Adapter persystencji `AuditLogPersistenceAdapter`
-  - Use Case `RecordEventUseCase`
-- **Weryfikacja:** Testy integracyjne przechodzą
+  - Porty wejściowe `RecordEventUseCase`, `ListEventsUseCase`
+  - Serwis aplikacyjny `AuditLogService`
+  - Adapter persystencji `AuditLogPersistenceAdapter` z `AuditLogEntity`, `AuditLogMapper`, `SpringDataAuditLogRepository`
+  - Adapter webowy `AuditLogController` z `GET /api/audit-log` i `AuditLogResponse` DTO
+  - Integracja z `MedicationManagementService` — rejestrowanie zdarzeń TAKE, SKIP, PURCHASE
+  - Rejestracja beana `AuditLogService` w `PillStackConfiguration`
+- **Weryfikacja:** Testy jednostkowe i integracyjne przechodzą
 
 ### 6.3. Frontend: Widok Historii
 - **TDD/Test:** Utwórz `AuditLogView.test.tsx`:

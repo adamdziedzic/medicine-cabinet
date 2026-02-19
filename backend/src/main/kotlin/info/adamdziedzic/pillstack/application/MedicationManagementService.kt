@@ -2,6 +2,7 @@ package info.adamdziedzic.pillstack.application
 
 import info.adamdziedzic.pillstack.domain.model.Medication
 import info.adamdziedzic.pillstack.domain.model.MedicationId
+import info.adamdziedzic.pillstack.domain.model.EventType
 import info.adamdziedzic.pillstack.domain.model.TimeSlotConfiguration
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockCommand
@@ -10,6 +11,8 @@ import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.GetSlotsUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
@@ -25,7 +28,8 @@ import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationReposito
  */
 class MedicationManagementService(
     private val medicationRepository: MedicationRepository,
-    private val timeSlotConfigurationRepository: TimeSlotConfigurationRepository
+    private val timeSlotConfigurationRepository: TimeSlotConfigurationRepository,
+    private val recordEventUseCase: RecordEventUseCase
 ) : CreateMedicationUseCase, TakeDoseBatchUseCase, SkipDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase, GetSlotsUseCase {
 
     override fun createMedication(command: CreateMedicationCommand): Medication {
@@ -58,10 +62,21 @@ class MedicationManagementService(
             medication.stock >= dosage.quantity
         }
         
-        return medicationsWithSufficientStock.map { (medication, dosage) ->
+        val results = medicationsWithSufficientStock.map { (medication, dosage) ->
             val updatedMedication = medication.decreaseStock(dosage.quantity)
             medicationRepository.save(updatedMedication)
         }
+
+        if (results.isNotEmpty()) {
+            recordEventUseCase.record(RecordEventCommand(
+                userId = command.userId,
+                eventType = EventType.TAKE,
+                description = "Przyjęto leki w slocie ${command.slotName}: ${results.joinToString(", ") { it.name }}",
+                slotName = command.slotName
+            ))
+        }
+
+        return results
     }
 
     override fun addStock(command: AddStockCommand): Medication {
@@ -69,7 +84,15 @@ class MedicationManagementService(
             ?: throw IllegalArgumentException("Medication not found with ID: ${command.medicationId.value}")
         
         val updatedMedication = medication.increaseStock(command.amount)
-        return medicationRepository.save(updatedMedication)
+        val saved = medicationRepository.save(updatedMedication)
+
+        recordEventUseCase.record(RecordEventCommand(
+            userId = medication.userId,
+            eventType = EventType.PURCHASE,
+            description = "Dodano ${command.amount} szt. leku ${medication.name}"
+        ))
+
+        return saved
     }
 
     override fun listMedications(userId: UserId): List<Medication> {
@@ -79,9 +102,20 @@ class MedicationManagementService(
     override fun skipDoseBatch(command: SkipDoseBatchCommand): List<Medication> {
         val allMedications = medicationRepository.findAllByUserId(command.userId)
 
-        return allMedications.filter { medication ->
+        val results = allMedications.filter { medication ->
             medication.dosageSchedule.containsKey(command.slotName)
         }
+
+        if (results.isNotEmpty()) {
+            recordEventUseCase.record(RecordEventCommand(
+                userId = command.userId,
+                eventType = EventType.SKIP,
+                description = "Pominięto leki w slocie ${command.slotName}: ${results.joinToString(", ") { it.name }}",
+                slotName = command.slotName
+            ))
+        }
+
+        return results
     }
 
     override fun getSlots(userId: UserId): TimeSlotConfiguration? {

@@ -1,6 +1,8 @@
 package info.adamdziedzic.pillstack.application
 
 import info.adamdziedzic.pillstack.domain.model.*
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
@@ -12,6 +14,7 @@ import org.mockito.Mock
 import org.mockito.Mockito.*
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
 
 @ExtendWith(MockitoExtension::class)
 class TakeDoseBatchUseCaseTest {
@@ -21,6 +24,9 @@ class TakeDoseBatchUseCaseTest {
 
     @Mock
     private lateinit var timeSlotConfigurationRepository: TimeSlotConfigurationRepository
+
+    @Mock
+    private lateinit var recordEventUseCase: RecordEventUseCase
 
     @InjectMocks
     private lateinit var medicationManagementService: MedicationManagementService
@@ -95,6 +101,32 @@ class TakeDoseBatchUseCaseTest {
 
         assertTrue(results.isEmpty())
         verify(medicationRepository, never()).save(any())
+    }
+
+    @Test
+    fun `should record audit event when taking dose batch`() {
+        val userId = UserId.random()
+        val med = aMedication(userId = userId, name = "Aspirin", stock = 30, schedule = mapOf("Morning" to Dosage(2)))
+        `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(med))
+        `when`(medicationRepository.save(any())).thenAnswer { it.getArgument(0) as Medication }
+
+        medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, "Morning"))
+
+        val captor = argumentCaptor<RecordEventCommand>()
+        verify(recordEventUseCase).record(captor.capture())
+        assertEquals(EventType.TAKE, captor.firstValue.eventType)
+        assertEquals("Morning", captor.firstValue.slotName)
+        assertEquals(userId, captor.firstValue.userId)
+    }
+
+    @Test
+    fun `should not record audit event when no medications taken`() {
+        val userId = UserId.random()
+        `when`(medicationRepository.findAllByUserId(userId)).thenReturn(emptyList())
+
+        medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, "Morning"))
+
+        verify(recordEventUseCase, never()).record(any())
     }
 
     private fun aMedication(

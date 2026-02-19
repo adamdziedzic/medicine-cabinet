@@ -3,6 +3,7 @@ package info.adamdziedzic.pillstack.application
 import info.adamdziedzic.pillstack.domain.model.*
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
 import org.junit.jupiter.api.Assertions.*
@@ -24,6 +25,9 @@ class CreateMedicationUseCaseTest {
 
     @Mock
     private lateinit var timeSlotConfigurationRepository: TimeSlotConfigurationRepository
+
+    @Mock
+    private lateinit var recordEventUseCase: RecordEventUseCase
 
     @InjectMocks
     private lateinit var medicationManagementService: MedicationManagementService

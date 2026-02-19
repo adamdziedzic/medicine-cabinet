@@ -3,6 +3,8 @@ package info.adamdziedzic.pillstack.application
 import info.adamdziedzic.pillstack.domain.model.*
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
 import org.junit.jupiter.api.Assertions.*
@@ -14,6 +16,7 @@ import org.mockito.Mock
 import org.mockito.Mockito.*
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argumentCaptor
 
 @ExtendWith(MockitoExtension::class)
 class AddStockUseCaseTest {
@@ -23,6 +26,9 @@ class AddStockUseCaseTest {
 
     @Mock
     private lateinit var timeSlotConfigurationRepository: TimeSlotConfigurationRepository
+
+    @Mock
+    private lateinit var recordEventUseCase: RecordEventUseCase
 
     @InjectMocks
     private lateinit var medicationManagementService: MedicationManagementService
@@ -127,5 +133,22 @@ class AddStockUseCaseTest {
         }
         
         verify(medicationRepository, never()).save(any())
+    }
+
+    @Test
+    fun `should record audit event when adding stock`() {
+        val medicationId = MedicationId.random()
+        val userId = UserId.random()
+        val medication = Medication(id = medicationId, userId = userId, name = "Aspirin", stock = 10)
+        `when`(medicationRepository.findById(medicationId)).thenReturn(medication)
+        `when`(medicationRepository.save(any())).thenAnswer { it.getArgument(0) as Medication }
+
+        medicationManagementService.addStock(AddStockCommand(medicationId, 20))
+
+        val captor = argumentCaptor<RecordEventCommand>()
+        verify(recordEventUseCase).record(captor.capture())
+        assertEquals(EventType.PURCHASE, captor.firstValue.eventType)
+        assertEquals(userId, captor.firstValue.userId)
+        assertNull(captor.firstValue.slotName)
     }
 }
