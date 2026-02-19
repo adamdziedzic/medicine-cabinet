@@ -8,7 +8,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 
 ## 3. Key Features
 * **Slot-Based Reminders:** Powiadomienia dwa razy dziennie (Rano / Wieczór) grupujące leki przypisane do danego slotu czasowego.
-* **Per-Medication Actions:** Każdy lek w slocie ma indywidualne przyciski "Weź" (Take) i "Pomiń" (Skip). Użytkownik potwierdza przyjęcie dawki osobno dla każdego leku — nie ma scenariusza "Wziąłem wszystkie".
+* **Slot-Level Batch Actions:** Każdy slot (Rano / Wieczór) ma oddzielną stronę z listą leków i dwoma przyciskami: "Weź" (Take) — przyjmuje cały batch slotu, oraz "Pomiń" (Skip) — pomija cały batch. Nie ma jednego ekranu ze wszystkimi lekami ani akcji per-medication.
 * **Dynamic Stock Tracking:** Automatyczne odejmowanie leków ze stanu po potwierdzeniu przyjęcia dawki.
 * **Predictive Alerts:** Powiadomienie Push o kończącym się zapasie, wysyłane na 14 dni przed przewidywanym wyczerpaniem leku.
 * **Simple Inventory Management:** Szybkie dodawanie zakupionych opakowań (predefiniowane wielkości + opcja niestandardowa).
@@ -29,10 +29,10 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 
 ### 4.3. Obsługa Dawek i Powiadomień
 * **FR-7:** System (serwer) musi generować powiadomienia Push dokładnie o godzinach zdefiniowanych w FR-4.
-* **FR-8:** Ekran slotu (Rano / Wieczór) musi wyświetlać listę leków przypisanych do danego slotu, z dwoma akcjami dla każdego leku:
-    * **Weź (Take):** Odejmuje zadeklarowaną dawkę danego leku od jego stanu magazynowego.
-    * **Pomiń (Skip):** Nie zmienia stanu magazynowego, odnotowuje pominięcie w logu.
-  Użytkownik potwierdza przyjęcie dawki osobno dla każdego leku — nie ma przycisku "Wziąłem wszystkie".
+* **FR-8:** Każdy slot (Rano / Wieczór) ma oddzielną stronę wyświetlającą listę leków przypisanych do tego slotu, z dwoma akcjami dotyczącymi całego batcha:
+    * **Weź (Take):** Odejmuje zadeklarowane dawki wszystkich leków w slocie od ich stanów magazynowych. Leki z niewystarczającym stanem są pomijane.
+    * **Pomiń (Skip):** Nie zmienia stanów magazynowych, odnotowuje pominięcie w logu.
+  Nie ma jednego ekranu ze wszystkimi lekami — użytkownik nawiguje do konkretnego slotu (Rano / Wieczór).
 * **FR-9:** System musi umożliwiać ręczną edycję stanu magazynowego leku w dowolnym momencie (korekta błędu).
 
 ### 4.4. Zarządzanie Zapasami i Alerty
@@ -42,7 +42,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 
 ### 4.5. Historia i Logi (Audit Log)
 * **FR-13:** System musi rejestrować każde zdarzenie (zażycie, pominięcie, zakup, edycja stanu) w formie tekstowej listy.
-* **FR-14:** Każdy wpis w logu musi zawierać datę, godzinę, nazwę leku/grupy oraz parametr zmiany (np. "Lek X: +30 szt.", "Grupa Rano: przyjęto").
+* **FR-14:** Każdy wpis w logu musi zawierać datę, godzinę, nazwę slotu oraz parametry zmiany (np. "Batch Rano: przyjęto, Aspirin -1, Vitamin D -1", "Lek X: +30 szt.").
 
 ## 5. Non-Functional Requirements
 Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
@@ -58,14 +58,13 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * Szybki dostęp do dodawania nowego leku.
 
 ### 6.2. Ekran Slotu (Rano / Wieczór)
-* Lista leków przypisanych do danego slotu.
-* Każdy lek ma dwa przyciski: [Weź] i [Pomiń].
-* Po kliknięciu [Weź] — stan magazynowy jest zmniejszany, lek jest oznaczany jako wzięty.
-* Po kliknięciu [Pomiń] — lek jest oznaczany jako pominięty, stan nie zmienia się.
+* Lista leków przypisanych do danego slotu z informacją o dawce i stanie magazynowym.
+* Dwa przyciski akcji na dole ekranu: [Weź] i [Pomiń] — dotyczą całego batcha slotu.
+* Po kliknięciu [Weź] — stany magazynowe wszystkich leków w slocie są zmniejszane (leki z niewystarczającym stanem pomijane).
+* Po kliknięciu [Pomiń] — nic się nie zmienia w stanach magazynowych, pominięcie jest logowane.
 
 ### 6.3. Widok Historii (Audit Log)
 * Prosta, przewijalna lista:
-    * *Dzisiaj, 08:05 - Przyjęto: Aspirin (Rano)*
-    * *Dzisiaj, 08:05 - Pominięto: Ibuprofen (Rano)*
-    * *Wczoraj, 21:10 - Przyjęto: Vitamin D (Wieczór)*
+    * *Dzisiaj, 08:05 - Przyjęto batch Rano (Aspirin -1, Ibuprofen -2, Vitamin D -1)*
+    * *Wczoraj, 21:10 - Pominięto batch Wieczór*
     * *01.02, 12:00 - Dodano zakup: Lek ABC (+60 szt.)*

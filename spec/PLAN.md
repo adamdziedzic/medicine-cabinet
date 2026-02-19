@@ -107,7 +107,7 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy przechodzą
 - **Commit:** 1998d1a, 9918f75 (zmiana zachowania: skip zamiast throw)
 
-> **UWAGA:** `TakeDoseBatchUseCase` zostanie zastąpiony przez `TakeSingleDoseUseCase` w Fazie 5.5. Batch action nie jest używany w UI — użytkownik bierze dawkę jednego leku na raz.
+> **UWAGA:** `TakeDoseBatchUseCase` jest podstawą akcji "Take" na stronie slotu. W Fazie 5.5 dodany zostanie `SkipDoseBatchUseCase` dla akcji "Skip".
 
 ### 2.4. Use Case: Dodawanie Zapasu ✅ DONE
 - **TDD/Test:** Utwórz `AddStockUseCaseTest`:
@@ -180,7 +180,7 @@ info.adamdziedzic.pillstack/
   - Endpoint: `POST /api/actions/take-batch`
 - **Weryfikacja:** Testy przechodzą
 
-> **UWAGA:** Endpoint batch zostanie uzupełniony o endpoint per-medication `POST /api/medications/{id}/take` i `POST /api/medications/{id}/skip` w Fazie 5.5.
+> **UWAGA:** Endpoint batch `POST /api/actions/take-batch` jest używany przez frontend. W Fazie 5.5 zostanie dodany `POST /api/actions/skip-batch` dla akcji "Pomiń".
 
 ### 4.4. Konfiguracja i Wiring (E2E Smoke Test)
 - **TDD/Test:** Utwórz `PillStackApplicationSmokeTest` (`@SpringBootTest`):
@@ -226,29 +226,26 @@ info.adamdziedzic.pillstack/
   - Podpięcie do mutation
 - **Weryfikacja:** Testy przechodzą
 
-### 5.5. Przebudowa UX: Per-Medication Take/Skip na Stronach Slotów
-*Zastępuje batch "Take All" indywidualnymi akcjami per-medication na dedykowanych stronach Rano/Wieczór.*
+### 5.5. Przebudowa UX: Slot-Level Batch Take/Skip na Stronach Slotów
+*Zastępuje pojedynczy "Take All" oddzielnymi stronami Rano/Wieczór, każda z dwoma przyciskami batch: "Take" (przyjmij cały slot) i "Skip" (pomiń cały slot).*
 
-#### 5.5.1. Backend: Use Case TakeSingleDose i SkipDose
-- **TDD/Test:** Utwórz `TakeSingleDoseUseCaseTest`:
-  - Test: `shouldDecreaseMedicationStockByDosageForSlot` - odejmuje dawkę jednego leku
-  - Test: `shouldThrowWhenMedicationNotFound` - lek nie istnieje
-  - Test: `shouldThrowWhenInsufficientStock` - brak stanu
-  - Test: `shouldThrowWhenNoDosageForSlot` - lek nie ma dawki w slocie
+#### 5.5.1. Backend: Use Case SkipDoseBatch
+- **TDD/Test:** Utwórz `SkipDoseBatchUseCaseTest`:
+  - Test: `shouldReturnSkippedMedicationsForSlot` - zwraca leki z dawką w danym slocie bez zmiany stanu
+  - Test: `shouldReturnEmptyListWhenNoMedicationsForSlot` - przypadek brzegowy
 - **Impl:**
-  - Stwórz interfejs `TakeSingleDoseUseCase` w `domain/port/in`
-  - Stwórz interfejs `SkipDoseUseCase` w `domain/port/in` (na potrzeby audit log)
-  - Dodaj implementację w `MedicationManagementService`
+  - Stwórz interfejs `SkipDoseBatchUseCase` w `domain/port/in`
+  - Stwórz komendę `SkipDoseBatchCommand` (userId, slotName, hour)
+  - Dodaj implementację w `MedicationManagementService` — zwraca listę leków w slocie bez modyfikacji stanu
 - **Weryfikacja:** Testy przechodzą
 
-#### 5.5.2. Backend: Endpointy per-medication
-- **TDD/Test:** Rozszerz `MedicationControllerTest` lub `DoseActionControllerTest`:
-  - Test: `POST /api/medications/{id}/take` - zwraca 200 z zaktualizowanym lekiem
-  - Test: `POST /api/medications/{id}/skip` - zwraca 200
-  - Test: Obsługa błędów (404, 409)
+#### 5.5.2. Backend: Endpoint skip-batch
+- **TDD/Test:** Rozszerz `DoseActionControllerTest`:
+  - Test: `POST_actions_skipBatch_shouldReturn200` - sukces akcji skip
+  - Test: `POST_actions_skipBatch_shouldReturn200WithEmptyList` - brak leków w slocie
 - **Impl:**
-  - Dodaj endpointy w kontrolerze
-  - Request body: `{ "slotName": "Morning", "hour": 8 }`
+  - Dodaj endpoint `POST /api/actions/skip-batch` w `DoseActionController`
+  - Stwórz DTO: `SkipDoseBatchRequest` (analogiczne do `TakeDoseBatchRequest`)
 - **Weryfikacja:** Testy WebMvc przechodzą
 
 #### 5.5.3. Frontend: Routing (TanStack Router)
@@ -260,24 +257,24 @@ info.adamdziedzic.pillstack/
   - Stwórz routes: `/` (dashboard), `/slot/morning`, `/slot/evening`
 - **Weryfikacja:** Testy nawigacji przechodzą
 
-#### 5.5.4. Frontend: Strona Slotu z Per-Medication Take/Skip
+#### 5.5.4. Frontend: Strona Slotu z Batch Take/Skip
 - **TDD/Test:** Utwórz `SlotPage.test.tsx`:
   - Test: `shouldDisplayMedicationsForSlot` - wyświetla leki danego slotu
-  - Test: `shouldCallTakeOnButtonClick` - kliknięcie "Take" wywołuje POST per-medication
-  - Test: `shouldCallSkipOnButtonClick` - kliknięcie "Skip" wywołuje POST per-medication
-  - Test: `shouldDisableTakeWhenInsufficientStock` - blokada "Take" przy braku stanu
+  - Test: `shouldCallTakeBatchOnTakeClick` - kliknięcie "Take" wywołuje POST /api/actions/take-batch
+  - Test: `shouldCallSkipBatchOnSkipClick` - kliknięcie "Skip" wywołuje POST /api/actions/skip-batch
   - Test: `shouldUpdateStockOptimistically` - optimistic update po "Take"
 - **Impl:**
-  - Stwórz komponent `SlotPage.tsx` z listą leków i przyciskami Take/Skip
-  - React Query mutations dla take i skip
+  - Stwórz komponent `SlotPage.tsx` z listą leków w slocie i dwoma przyciskami batch: "Take" / "Skip"
+  - React Query mutations dla take-batch i skip-batch
   - Optimistic update stock po "Take"
+  - Leki z niewystarczającym stanem mają wizualne ostrzeżenie (ale nie blokują przycisku — batch pomija je automatycznie)
 - **Weryfikacja:** Testy komponentów przechodzą
 
-#### 5.5.5. Frontend: Usunięcie starego "Take All"
+#### 5.5.5. Frontend: Usunięcie starego "Take All" i aktualizacja Dashboardu
 - **Impl:**
   - Usuń przycisk "Take All" z `MedicationList.tsx`
-  - Usuń `takeBatchMutation` z frontendu
-  - Dashboard wyświetla ogólną listę leków z nawigacją do slotów
+  - Usuń `takeBatchMutation` z komponentu listy (przeniesiony do `SlotPage`)
+  - Dashboard wyświetla nawigację do slotów (Rano / Wieczór) + ogólną listę leków z zapasem
 - **Weryfikacja:** Testy zaktualizowane, brak regresji
 
 ## Faza 6: Audit Log (Historia Zdarzeń)
@@ -356,13 +353,13 @@ info.adamdziedzic.pillstack/
 
 ## Wyjaśnienia Wymagań
 
-1. **Audit Log:** Każda akcja (take, skip, purchase) automatycznie tworzy wpis w logu.
+1. **Audit Log:** Każda akcja (take batch, skip batch, purchase) automatycznie tworzy wpis w logu.
 
-2. **Per-medication actions:** Użytkownik potwierdza przyjęcie dawki osobno dla każdego leku w slocie (przycisk "Take" / "Skip" przy każdym leku). Nie ma przycisku "Wziąłem wszystkie". Gdy lek ma za mały stan magazynowy, przycisk "Take" jest zablokowany, a użytkownik widzi ostrzeżenie.
+2. **Slot-level batch actions:** Każdy slot (Rano / Wieczór) ma oddzielną stronę z listą leków i dwoma przyciskami: "Take" (przyjmij cały batch) i "Skip" (pomiń cały batch). Nie ma akcji per-medication ani przycisku "Wziąłem wszystkie" na jednym ekranie. Leki z niewystarczającym stanem są automatycznie pomijane przy Take.
 
 3. **Strefa czasowa:** Godziny powiadomień są przechowywane i przetwarzane w UTC.
 
-4. **Wielokrotne urządzenia:** Użytkownik może być zalogowany na wielu urządzeniach. Powiadomienia Push idą na wszystkie urządzenia. **Kluczowe:** System musi zapewnić idempotencję – dwa kliknięcia "Take" na ten sam lek w tym samym slocie powinny zdjąć tylko jedną dawkę ze stanu, nie dwie.
+4. **Wielokrotne urządzenia:** Użytkownik może być zalogowany na wielu urządzeniach. Powiadomienia Push idą na wszystkie urządzenia. **Kluczowe:** System musi zapewnić idempotencję – dwa kliknięcia "Take" na ten sam slot powinny zdjąć dawki tylko raz, nie dwa razy.
 
 5. **Minimalny stan magazynowy:** System ostrzega tylko przy 14 dniach do wyczerpania zapasu.
 
