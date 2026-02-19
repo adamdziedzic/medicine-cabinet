@@ -345,7 +345,7 @@ info.adamdziedzic.pillstack/
   - Dodaj `GET /api/slots` endpoint zwracający `TimeSlotConfiguration` użytkownika
 - **Weryfikacja:** Testy WebMvc przechodzą
 
-#### 5.6.4e. Seed: Domyślna konfiguracja slotów
+#### 5.6.4e. Seed: Domyślna konfiguracja slotów ✅ DONE
 - **Impl:**
   - Dodaj seedowanie `TimeSlotConfiguration` (Morning=8, Evening=20) w `PillStackDataSeeder`
   - Zaktualizuj istniejące seedowanie leków do nowego formatu
