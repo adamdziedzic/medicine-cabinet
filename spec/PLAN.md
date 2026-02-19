@@ -27,7 +27,7 @@ info.adamdziedzic.pillstack/
       └── configuration/      # Konfiguracja Springa (Beany)
 ```
 
-## Faza 1: Domenowy Rdzeń (Inside-Out TDD)
+## Faza 1: Domenowy Rdzeń (TDD od wewnątrz na zewnątrz)
 
 *Zaczynamy od czystej domeny, bez frameworków. Testy definiują zachowanie logiki biznesowej.*
 
@@ -73,7 +73,7 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy przechodzą
 - **Commit:** abad5da
 
-## Faza 2: Porty i Aplikacja (Mockist TDD)
+## Faza 2: Porty i Aplikacja (TDD z Mockami)
 
 *Implementujemy warstwę Use Case, mockując porty wyjściowe.*
 
@@ -93,9 +93,9 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy jednostkowe serwisu przechodzą
 - **Commit:** 7e008f0
 
-### 2.3. Use Case: Przyjmowanie Dawek (Batch Action) ✅ DONE
+### 2.3. Use Case: Przyjmowanie Dawek (Akcja Grupowa) ✅ DONE
 - **TDD/Test:** Utwórz `TakeDoseBatchUseCaseTest`:
-  - Test: `shouldDecreaseStockForAllMedicationsInSlot` - mockuje repo, sprawdza logikę batch
+  - Test: `shouldDecreaseStockForAllMedicationsInSlot` - mockuje repo, sprawdza logikę operacji grupowej
   - Test: `shouldSkipMedicationsWithInsufficientStock` - pomija leki z niewystarczającym stanem (zamiast rzucania wyjątku)
   - Test: `shouldTakeDoseFromSufficientAndSkipInsufficient` - bierze tylko z wystarczającym stanem
   - Test: `shouldOnlyProcessMedicationsWithDosageForGivenTimeSlot` - filtrowanie leków
@@ -103,11 +103,11 @@ info.adamdziedzic.pillstack/
 - **Impl:**
   - Stwórz interfejs `TakeDoseBatchUseCase` w `domain/port/in`
   - Dodaj implementację w `MedicationManagementService`
-  - **Uwaga:** Batch action pomija leki z niewystarczającym stanem zamiast failować cały batch
+  - **Uwaga:** Operacja grupowa pomija leki z niewystarczającym stanem zamiast failować całą grupę
 - **Weryfikacja:** Testy przechodzą
 - **Commit:** 1998d1a, 9918f75 (zmiana zachowania: skip zamiast throw)
 
-> **UWAGA:** `TakeDoseBatchUseCase` jest podstawą akcji "Take" na stronie slotu. W Fazie 5.5 dodany zostanie `SkipDoseBatchUseCase` dla akcji "Skip".
+> **UWAGA:** `TakeDoseBatchUseCase` jest podstawą akcji "Weź" na stronie slotu. W Fazie 5.5 dodany zostanie `SkipDoseBatchUseCase` dla akcji "Pomiń".
 
 ### 2.4. Use Case: Dodawanie Zapasu ✅ DONE
 - **TDD/Test:** Utwórz `AddStockUseCaseTest`:
@@ -122,9 +122,9 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy przechodzą
 - **Commit:** 6c9ab75
 
-## Faza 3: Adapter Persystencji (Integration TDD)
+## Faza 3: Adapter Persystencji (Integracyjne TDD)
 
-*Implementujemy prawą stronę heksagonu (Driven Adapter).*
+*Implementujemy prawą stronę heksagonu (Adapter Sterowany).*
 
 ### 3.1. Test Integracyjny Repozytorium
 - **TDD/Test:** Utwórz `MedicationPersistenceAdapterTest` z `@DataJpaTest`:
@@ -146,9 +146,9 @@ info.adamdziedzic.pillstack/
   - Stwórz port `TimeSlotConfigurationRepository`
 - **Weryfikacja:** Testy integracyjne przechodzą
 
-## Faza 4: Adapter Webowy (Outside-In TDD) ✅ DONE
+## Faza 4: Adapter Webowy (TDD od zewnątrz do wewnątrz) ✅ DONE
 
-*Implementujemy lewą stronę heksagonu (Driving Adapter).*
+*Implementujemy lewą stronę heksagonu (Adapter Sterujący).*
 
 ### 4.1. Test Akceptacyjny: Lista Leków
 - **TDD/Test:** Utwórz `MedicationControllerTest` (`@WebMvcTest`):
@@ -180,9 +180,9 @@ info.adamdziedzic.pillstack/
   - Endpoint: `POST /api/actions/take-batch`
 - **Weryfikacja:** Testy przechodzą
 
-> **UWAGA:** Endpoint batch `POST /api/actions/take-batch` jest używany przez frontend. W Fazie 5.5 zostanie dodany `POST /api/actions/skip-batch` dla akcji "Pomiń".
+> **UWAGA:** Endpoint grupowy `POST /api/actions/take-batch` jest używany przez frontend. W Fazie 5.5 zostanie dodany `POST /api/actions/skip-batch` dla akcji "Pomiń".
 
-### 4.4. Konfiguracja i Wiring (E2E Smoke Test)
+### 4.4. Konfiguracja i Łączenie (E2E Smoke Test)
 - **TDD/Test:** Utwórz `PillStackApplicationSmokeTest` (`@SpringBootTest`):
   - Test: `contextLoads` - sprawdza, czy kontekst wstaje
   - Test: `fullFlowIntegrationTest` - pełny przepływ: create -> take -> verify stock
@@ -198,7 +198,7 @@ info.adamdziedzic.pillstack/
   - Serwisy aplikacyjne muszą implementować porty z `domain.port.in`
 - **Weryfikacja:** Testy architektoniczne przechodzą
 
-## Faza 5: Frontend (Test-Driven UI)
+## Faza 5: Frontend (UI sterowane testami)
 
 ### 5.1. Generowanie Typów API
 - **Zadanie:** Uruchomienie `npm run generate-types` w `frontend/`
@@ -214,8 +214,8 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy komponentów przechodzą
 
 ### 5.3. Dashboard UI - Nawigacja do Slotów ✅ DONE (wymaga przebudowy → Faza 5.5)
-- **Uwaga:** Pierwotnie zaimplementowano przycisk "Take All" (batch). Wymaga przebudowy na widoki per-slot z przyciskami per-medication "Take" / "Skip".
-- **Commit:** 66e0dfd (oryginalna implementacja batch — do przebudowy)
+- **Uwaga:** Pierwotnie zaimplementowano przycisk "Weź Wszystko" (operacja grupowa). Wymaga przebudowy na widoki per-slot z przyciskami "Weź" / "Pomiń".
+- **Commit:** 66e0dfd (oryginalna implementacja operacji grupowej — do przebudowy)
 
 ### 5.4. Formularz Dodawania Leku
 - **TDD/Test:** Utwórz `AddMedicationForm.test.tsx`:
@@ -226,8 +226,8 @@ info.adamdziedzic.pillstack/
   - Podpięcie do mutation
 - **Weryfikacja:** Testy przechodzą
 
-### 5.5. Przebudowa UX: Slot-Level Batch Take/Skip na Stronach Slotów
-*Zastępuje pojedynczy "Take All" oddzielnymi stronami Rano/Wieczór, każda z dwoma przyciskami batch: "Take" (przyjmij cały slot) i "Skip" (pomiń cały slot).*
+### 5.5. Przebudowa UX: Grupowe Akcje Slotowe Weź/Pomiń na Stronach Slotów
+*Zastępuje pojedynczy "Weź Wszystko" oddzielnymi stronami Rano/Wieczór, każda z dwoma przyciskami grupowymi: "Weź" — przyjmij cały slot, oraz "Pomiń" — pomiń cały slot.*
 
 #### 5.5.1. Backend: Use Case SkipDoseBatch ✅ DONE
 - **TDD/Test:** Utwórz `SkipDoseBatchUseCaseTest`:
@@ -254,31 +254,31 @@ info.adamdziedzic.pillstack/
   - Test: `shouldNavigateToEveningSlot` - kliknięcie "Wieczór" prowadzi do `/slot/evening`
 - **Impl:**
   - Zainstaluj i skonfiguruj TanStack Router
-  - Stwórz routes: `/` (dashboard), `/slot/morning`, `/slot/evening`
+  - Stwórz trasy: `/` (dashboard), `/slot/morning`, `/slot/evening`
 - **Weryfikacja:** Testy nawigacji przechodzą
 
-#### 5.5.4. Frontend: Strona Slotu z Batch Take/Skip ✅ DONE
+#### 5.5.4. Frontend: Strona Slotu z Grupowymi Akcjami Weź/Pomiń ✅ DONE
 - **TDD/Test:** Utwórz `SlotPage.test.tsx`:
   - Test: `shouldDisplayMedicationsForSlot` - wyświetla leki danego slotu
-  - Test: `shouldCallTakeBatchOnTakeClick` - kliknięcie "Take" wywołuje POST /api/actions/take-batch
-  - Test: `shouldCallSkipBatchOnSkipClick` - kliknięcie "Skip" wywołuje POST /api/actions/skip-batch
-  - Test: `shouldUpdateStockOptimistically` - optimistic update po "Take"
+  - Test: `shouldCallTakeBatchOnTakeClick` - kliknięcie "Weź" wywołuje POST /api/actions/take-batch
+  - Test: `shouldCallSkipBatchOnSkipClick` - kliknięcie "Pomiń" wywołuje POST /api/actions/skip-batch
+  - Test: `shouldUpdateStockOptimistically` - optymistyczna aktualizacja po "Weź"
 - **Impl:**
-  - Stwórz komponent `SlotPage.tsx` z listą leków w slocie i dwoma przyciskami batch: "Take" / "Skip"
+  - Stwórz komponent `SlotPage.tsx` z listą leków w slocie i dwoma przyciskami grupowymi: "Weź" / "Pomiń"
   - React Query mutations dla take-batch i skip-batch
-  - Optimistic update stock po "Take"
-  - Leki z niewystarczającym stanem mają wizualne ostrzeżenie (ale nie blokują przycisku — batch pomija je automatycznie)
+  - Optymistyczna aktualizacja stanu po "Weź"
+  - Leki z niewystarczającym stanem mają wizualne ostrzeżenie (ale nie blokują przycisku — operacja grupowa pomija je automatycznie)
 - **Weryfikacja:** Testy komponentów przechodzą
 
-#### 5.5.5. Frontend: Usunięcie starego "Take All" i aktualizacja Dashboardu ✅ DONE
+#### 5.5.5. Frontend: Usunięcie starego "Weź Wszystko" i aktualizacja Dashboardu ✅ DONE
 - **Impl:**
-  - Usuń przycisk "Take All" z `MedicationList.tsx`
+  - Usuń przycisk "Weź Wszystko" z `MedicationList.tsx`
   - Usuń `takeBatchMutation` z komponentu listy (przeniesiony do `SlotPage`)
   - Dashboard wyświetla nawigację do slotów (Rano / Wieczór) + ogólną listę leków z zapasem
 - **Weryfikacja:** Testy zaktualizowane, brak regresji
 
 ### 5.6. Formularz Tworzenia Leku z Harmonogramem Dawkowania
-*Rozszerzenie formularza dodawania leku o opcjonalne pola harmonogramu dawkowania (slot name, hour, quantity).*
+*Rozszerzenie formularza dodawania leku o opcjonalne pola harmonogramu dawkowania (nazwa slotu, ilość).*
 
 #### 5.6.1. Backend: Dodanie dosageSchedule do CreateMedicationRequest ✅ DONE
 - **TDD/Test:** Rozszerz `MedicationControllerTest`:
@@ -303,7 +303,7 @@ info.adamdziedzic.pillstack/
 - **Weryfikacja:** Testy przechodzą
 
 ### 5.6.4. Refaktor: Predeclared Slots (Godziny slotów konfigurowane per użytkownik, nie per lek) ✅ DONE
-*Slot hours are configured ONCE per user via `TimeSlotConfiguration`, NOT per medication. A medication only declares which slot names it belongs to and the quantity per slot. The form should NOT have hour fields per medication.*
+*Godziny slotów są konfigurowane JEDNORAZOWO per użytkownik poprzez `TimeSlotConfiguration`, NIE per lek. Lek deklaruje jedynie, do jakich slotów (nazw) należy i jaką ilość przyjmuje w każdym slocie. Formularz NIE powinien mieć pól godzin per lek.*
 
 #### 5.6.4a. Domain: Zmiana modelu dawkowania ✅ DONE
 - **TDD/Test:** Zaktualizuj `MedicationTest`:
@@ -361,10 +361,10 @@ info.adamdziedzic.pillstack/
   - Regeneruj typy API (`npm run generate-types`)
 - **Weryfikacja:** Testy frontendowe przechodzą
 
-### 5.7. Dodawanie Zapasu (Add Stock)
+### 5.7. Dodawanie Zapasu
 *Endpoint i UI do uzupełniania zapasu leku.*
 
-#### 5.7.1. Backend: Endpoint Add Stock
+#### 5.7.1. Backend: Endpoint Dodawania Zapasu
 - **TDD/Test:** Rozszerz `MedicationControllerTest`:
   - Test: `POST_medications_id_stock_shouldReturn200` - sukces dodania zapasu
   - Test: `POST_medications_id_stock_shouldReturn404WhenNotFound` - lek nie istnieje
@@ -374,13 +374,13 @@ info.adamdziedzic.pillstack/
   - Wstrzyknij `AddStockUseCase` (już istnieje)
 - **Weryfikacja:** Testy WebMvc przechodzą
 
-#### 5.7.2. Frontend: UI Add Stock
+#### 5.7.2. Frontend: UI Dodawania Zapasu
 - **TDD/Test:** Rozszerz testy komponentów:
   - Test: `shouldDisplayAddStockButton` - przycisk na liście leków
   - Test: `shouldSubmitStockAmount` - wysyłka formularza
 - **Impl:**
   - Przycisk/formularz dodawania zapasu per medication
-  - React Query mutation z optimistic update
+  - React Query mutation z optymistyczną aktualizacją
 - **Weryfikacja:** Testy przechodzą
 
 ### 5.8. Unikalne Nazwy Leków
@@ -402,7 +402,7 @@ info.adamdziedzic.pillstack/
   - Wyświetlenie komunikatu użytkownikowi
 - **Weryfikacja:** Testy przechodzą
 
-## Faza 6: Audit Log (Historia Zdarzeń)
+## Faza 6: Dziennik Audytu (Historia Zdarzeń)
 
 ### 6.1. Model Domenowy: AuditLog
 - **TDD/Test:** Utwórz `AuditLogTest`:
@@ -478,14 +478,14 @@ info.adamdziedzic.pillstack/
 
 ## Wyjaśnienia Wymagań
 
-1. **Audit Log:** Każda akcja (take batch, skip batch, purchase) automatycznie tworzy wpis w logu.
+1. **Dziennik Audytu:** Każda akcja (grupowe przyjęcie, grupowe pominięcie, zakup) automatycznie tworzy wpis w logu.
 
-2. **Slot-level batch actions:** Każdy slot (Rano / Wieczór) ma oddzielną stronę z listą leków i dwoma przyciskami: "Take" (przyjmij cały batch) i "Skip" (pomiń cały batch). Nie ma akcji per-medication ani przycisku "Wziąłem wszystkie" na jednym ekranie. Leki z niewystarczającym stanem są automatycznie pomijane przy Take.
+2. **Grupowe akcje slotowe:** Każdy slot (Rano / Wieczór) ma oddzielną stronę z listą leków i dwoma przyciskami: "Weź" (przyjmij całą grupę) i "Pomiń" (pomiń całą grupę). Nie ma akcji per lek ani przycisku "Wziąłem wszystkie" na jednym ekranie. Leki z niewystarczającym stanem są automatycznie pomijane przy Weź.
 
 3. **Strefa czasowa:** Godziny powiadomień są przechowywane i przetwarzane w UTC.
 
-4. **Wielokrotne urządzenia:** Użytkownik może być zalogowany na wielu urządzeniach. Powiadomienia Push idą na wszystkie urządzenia. **Kluczowe:** System musi zapewnić idempotencję – dwa kliknięcia "Take" na ten sam slot powinny zdjąć dawki tylko raz, nie dwa razy.
+4. **Wielokrotne urządzenia:** Użytkownik może być zalogowany na wielu urządzeniach. Powiadomienia Push idą na wszystkie urządzenia. **Kluczowe:** System musi zapewnić idempotencję – dwa kliknięcia "Weź" na ten sam slot powinny zdjąć dawki tylko raz, nie dwa razy.
 
 5. **Minimalny stan magazynowy:** System ostrzega tylko przy 14 dniach do wyczerpania zapasu.
 
-6. **Edycja dawkowania:** Zmiana dawkowania działa jedynie "w przód" (forward-only) – nie przelicza historii ani przeszłych alertów.
+6. **Edycja dawkowania:** Zmiana dawkowania działa jedynie "tylko w przód" – nie przelicza historii ani przeszłych alertów.
