@@ -3,7 +3,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "./api.ts";
-import type { MedicationResponse } from "./api-types.ts";
 
 const medicationSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -26,7 +25,7 @@ export default function AddMedicationForm() {
 
   const createMutation = useMutation({
     mutationFn: (data: MedicationFormData) =>
-      api.url("/api/medications").post(data).json<MedicationResponse>(),
+      api.url("/api/medications").post(data).res(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["medications"] });
       reset();
