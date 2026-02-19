@@ -25,7 +25,7 @@ export default function MedicationList() {
         (old: MedicationResponse[] | undefined) =>
           (old ?? []).map((med) => ({
             ...med,
-            stock: Math.max(0, (med.stock ?? 0) - 1),
+            stock: (med.stock ?? 0) > 0 ? (med.stock ?? 0) - 1 : med.stock,
           })),
       );
       return { previous };

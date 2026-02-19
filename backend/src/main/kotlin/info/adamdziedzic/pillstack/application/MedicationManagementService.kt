@@ -38,25 +38,19 @@ class MedicationManagementService(
         val allMedications = medicationRepository.findAllByUserId(command.userId)
         
         // Map medications to (Medication, Dosage) pairs for those that have dosage for the time slot
-        // This eliminates the need for double map lookup and avoids !! operator
         val medicationsWithDosage = allMedications.mapNotNull { medication ->
             medication.dosageSchedule[command.timeSlot]?.let { dosage ->
                 medication to dosage
             }
         }
         
-        // Validate all medications have sufficient stock BEFORE making any changes
-        medicationsWithDosage.forEach { (medication, dosage) ->
-            if (medication.stock < dosage.quantity) {
-                throw IllegalArgumentException(
-                    "Insufficient stock for ${medication.name}. " +
-                    "Required: ${dosage.quantity}, Available: ${medication.stock}"
-                )
-            }
+        // Filter out medications with insufficient stock — skip them instead of failing the batch
+        val medicationsWithSufficientStock = medicationsWithDosage.filter { (medication, dosage) ->
+            medication.stock >= dosage.quantity
         }
         
-        // All validations passed, now decrease stock and save
-        return medicationsWithDosage.map { (medication, dosage) ->
+        // Decrease stock and save
+        return medicationsWithSufficientStock.map { (medication, dosage) ->
             val updatedMedication = medication.decreaseStock(dosage.quantity)
             medicationRepository.save(updatedMedication)
         }

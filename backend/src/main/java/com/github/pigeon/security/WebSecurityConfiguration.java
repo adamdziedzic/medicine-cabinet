@@ -24,19 +24,24 @@ class WebSecurityConfiguration {
     @Bean
     SecurityFilterChain localSecurityFilterChain(HttpSecurity http, Environment environment) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable);
-        http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
-                .requestMatchers("/api/**").authenticated()
-                .requestMatchers("/").authenticated()
-                .anyRequest().permitAll()
-        );
-        if (environment.matchesProfiles("default")) {
-            http.formLogin(Customizer.withDefaults());
-
-        } else {
-            http.sessionManagement(httpSecuritySessionManagementConfigurer ->
-                    httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        if (environment.matchesProfiles("dev")) {
+            http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
+                    .anyRequest().permitAll()
             );
-            http.oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults()));
+        } else {
+            http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
+                    .requestMatchers("/api/**").authenticated()
+                    .requestMatchers("/").authenticated()
+                    .anyRequest().permitAll()
+            );
+            if (environment.matchesProfiles("default")) {
+                http.formLogin(Customizer.withDefaults());
+            } else {
+                http.sessionManagement(httpSecuritySessionManagementConfigurer ->
+                        httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                );
+                http.oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults()));
+            }
         }
         return http.build();
     }
