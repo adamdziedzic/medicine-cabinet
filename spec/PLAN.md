@@ -361,10 +361,10 @@ info.adamdziedzic.pillstack/
   - Regeneruj typy API (`npm run generate-types`)
 - **Weryfikacja:** Testy frontendowe przechodzą
 
-### 5.7. Dodawanie Zapasu
+### 5.7. Dodawanie Zapasu ✅ DONE
 *Endpoint i UI do uzupełniania zapasu leku.*
 
-#### 5.7.1. Backend: Endpoint Dodawania Zapasu
+#### 5.7.1. Backend: Endpoint Dodawania Zapasu ✅ DONE
 - **TDD/Test:** Rozszerz `MedicationControllerTest`:
   - Test: `POST_medications_id_stock_shouldReturn200` - sukces dodania zapasu
   - Test: `POST_medications_id_stock_shouldReturn404WhenNotFound` - lek nie istnieje
@@ -374,7 +374,7 @@ info.adamdziedzic.pillstack/
   - Wstrzyknij `AddStockUseCase` (już istnieje)
 - **Weryfikacja:** Testy WebMvc przechodzą
 
-#### 5.7.2. Frontend: UI Dodawania Zapasu
+#### 5.7.2. Frontend: UI Dodawania Zapasu ✅ DONE
 - **TDD/Test:** Rozszerz testy komponentów:
   - Test: `shouldDisplayAddStockButton` - przycisk na liście leków
   - Test: `shouldSubmitStockAmount` - wysyłka formularza
