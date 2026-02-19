@@ -1,5 +1,7 @@
 package info.adamdziedzic.pillstack.infrastructure.adapter.web
 
+import info.adamdziedzic.pillstack.domain.model.Dosage
+import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
@@ -39,8 +41,11 @@ class MedicationController(
         @RequestHeader("X-User-Id") userId: UUID,
         @Valid @RequestBody request: CreateMedicationRequest
     ): ResponseEntity<Void> {
+        val dosageSchedule = request.dosageSchedule.orEmpty().map { (slotName, slot) ->
+            TimeSlot(slotName, slot.hour) to Dosage(slot.quantity)
+        }.toMap()
         val medication = createMedicationUseCase.createMedication(
-            CreateMedicationCommand(UserId(userId), request.name, request.stock)
+            CreateMedicationCommand(UserId(userId), request.name, request.stock, dosageSchedule)
         )
         return ResponseEntity.created(URI.create("/api/medications/${medication.id.value}")).build()
     }

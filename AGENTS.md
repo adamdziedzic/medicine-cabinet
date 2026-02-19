@@ -25,6 +25,12 @@ When implementing features from a plan:
 - Refactor if needed while keeping tests green
 - Commit after each Red-Green-Refactor cycle
 
+### SPEC & PLAN Synchronization (CRITICAL)
+Every new feature or change MUST be reflected in both `spec/SPEC.md` and `spec/PLAN.md`:
+1. **New feature requested** → Add requirements to SPEC.md, add implementation steps to PLAN.md
+2. **Phase/sub-phase completed** → Mark as `✅ DONE` in PLAN.md (append to heading)
+3. **Before committing** → Update docs so the commit includes both code and doc changes
+
 ## Build, Test, and Lint Commands
 
 ### Frontend (`/frontend` directory)

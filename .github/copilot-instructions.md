@@ -9,6 +9,25 @@ information that does not match the info here.
   changing project assumptions or infrastructure decisions.
 - Make sure the new code is aligned with existing code style and architecture decisions.
 
+## SPEC & PLAN Synchronization (CRITICAL)
+
+Every new feature or change MUST be reflected in both documentation files:
+
+1. **When a new feature is requested:**
+   - Add the feature requirements to `spec/SPEC.md` (functional requirements section)
+   - Add the implementation phases/steps to `spec/PLAN.md` with status markers
+
+2. **When a phase or sub-phase is completed:**
+   - Mark it as `✅ DONE` in `spec/PLAN.md` (append to the heading)
+   - Include commit hash if available
+
+3. **Status markers in PLAN.md:**
+   - `✅ DONE` — phase completed and committed
+   - `🔧 IN PROGRESS` — currently being worked on
+   - No marker — pending/not started
+
+4. **Timing:** Update docs BEFORE committing the implementation code, so the commit includes both code and doc changes.
+
 ## Frontend Development Rules
 
 - Always prefer **named functions** over `const` with arrow functions.

@@ -9,6 +9,8 @@ import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
 import info.adamdziedzic.pillstack.PillStackWebTestApplication
 import org.mockito.kotlin.any
+import org.mockito.kotlin.argThat
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -49,6 +51,9 @@ class MedicationControllerTest {
     private fun createMedicationRequest(name: String, stock: Int) =
         """{"name":"$name","stock":$stock}"""
 
+    private fun createMedicationRequestWithSchedule(name: String, stock: Int) =
+        """{"name":"$name","stock":$stock,"dosageSchedule":{"Morning":{"hour":8,"quantity":2},"Evening":{"hour":20,"quantity":1}}}"""
+
     @Test
     @WithMockUser(value = "some.user")
     fun `should return empty list`() {
@@ -83,5 +88,16 @@ class MedicationControllerTest {
         val userId = UserId.random()
         mockMvc.perform(post("/api/medications").with(csrf()).header("X-User-Id", userId.value.toString())
             .contentType(MediaType.APPLICATION_JSON).content(createMedicationRequest("", -1))).andExpect(status().isBadRequest())
+    }
+
+    @Test
+    @WithMockUser(value = "some.user")
+    fun `should create medication with dosage schedule`() {
+        val userId = UserId.random(); whenever(createMedicationUseCase.createMedication(any())).thenReturn(aMedication(userId, "Aspirin", 100))
+        mockMvc.perform(post("/api/medications").with(csrf()).header("X-User-Id", userId.value.toString())
+            .contentType(MediaType.APPLICATION_JSON).content(createMedicationRequestWithSchedule("Aspirin", 100))).andExpect(status().isCreated())
+        verify(createMedicationUseCase).createMedication(argThat {
+            dosageSchedule.size == 2 && dosageSchedule[TimeSlot("Morning", 8)]?.quantity == 2 && dosageSchedule[TimeSlot("Evening", 20)]?.quantity == 1
+        })
     }
 }

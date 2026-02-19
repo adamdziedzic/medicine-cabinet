@@ -24,8 +24,10 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 
 ### 4.2. Konfiguracja Slotów i Dawkowania
 * **FR-4:** Użytkownik musi mieć możliwość zdefiniowania własnych godzin dla dwóch slotów przypomnień (np. Rano: 07:30, Wieczór: 21:00).
-* **FR-5:** Konfiguracja leku musi zawierać mapę dawkowania: przypisanie liczby jednostek (tabletki/kapsułki) do zdefiniowanych slotów czasowych.
+* **FR-5:** Konfiguracja leku musi zawierać mapę dawkowania: przypisanie liczby jednostek (tabletki/kapsułki) do zdefiniowanych slotów czasowych. Dawkowanie jest definiowane podczas tworzenia leku w formularzu dodawania — użytkownik podaje nazwę slotu, godzinę i liczbę jednostek dla każdego slotu.
+* **FR-5a:** Formularz dodawania leku musi umożliwiać opcjonalne zdefiniowanie harmonogramu dawkowania (slot name + hour + quantity) dla jednego lub wielu slotów. Jeśli harmonogram nie jest podany, lek jest tworzony bez przypisania do slotów.
 * **FR-6:** System musi pozwalać na pozostawienie slotu pustego (dawka = 0) dla leków przyjmowanych tylko raz dziennie.
+* **FR-6a:** Nazwy leków muszą być unikalne w obrębie jednego użytkownika. System musi odrzucać próbę utworzenia leku o nazwie, która już istnieje dla danego użytkownika.
 
 ### 4.3. Obsługa Dawek i Powiadomień
 * **FR-7:** System (serwer) musi generować powiadomienia Push dokładnie o godzinach zdefiniowanych w FR-4.
@@ -37,6 +39,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 
 ### 4.4. Zarządzanie Zapasami i Alerty
 * **FR-10:** System przy dodawaniu zakupu musi oferować szybki wybór (np. 30, 60, 90 szt.) oraz pole do wpisania niestandardowej liczby.
+* **FR-10a:** System musi udostępniać endpoint i UI do dodawania zapasu leku (Add Stock) — użytkownik wybiera lek i podaje liczbę jednostek do dodania.
 * **FR-11:** System musi codziennie przeliczać przewidywaną datę wyczerpania zapasu dla każdego leku (Aktualny stan / Suma dawek dziennych).
 * **FR-12:** System musi wysłać powiadomienie ostrzegawcze dokładnie na 14 dni przed przewidywaną datą wyczerpania zapasu leku.
 

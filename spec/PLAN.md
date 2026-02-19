@@ -229,7 +229,7 @@ info.adamdziedzic.pillstack/
 ### 5.5. Przebudowa UX: Slot-Level Batch Take/Skip na Stronach Slotów
 *Zastępuje pojedynczy "Take All" oddzielnymi stronami Rano/Wieczór, każda z dwoma przyciskami batch: "Take" (przyjmij cały slot) i "Skip" (pomiń cały slot).*
 
-#### 5.5.1. Backend: Use Case SkipDoseBatch
+#### 5.5.1. Backend: Use Case SkipDoseBatch ✅ DONE
 - **TDD/Test:** Utwórz `SkipDoseBatchUseCaseTest`:
   - Test: `shouldReturnSkippedMedicationsForSlot` - zwraca leki z dawką w danym slocie bez zmiany stanu
   - Test: `shouldReturnEmptyListWhenNoMedicationsForSlot` - przypadek brzegowy
@@ -239,7 +239,7 @@ info.adamdziedzic.pillstack/
   - Dodaj implementację w `MedicationManagementService` — zwraca listę leków w slocie bez modyfikacji stanu
 - **Weryfikacja:** Testy przechodzą
 
-#### 5.5.2. Backend: Endpoint skip-batch
+#### 5.5.2. Backend: Endpoint skip-batch ✅ DONE
 - **TDD/Test:** Rozszerz `DoseActionControllerTest`:
   - Test: `POST_actions_skipBatch_shouldReturn200` - sukces akcji skip
   - Test: `POST_actions_skipBatch_shouldReturn200WithEmptyList` - brak leków w slocie
@@ -248,7 +248,7 @@ info.adamdziedzic.pillstack/
   - Stwórz DTO: `SkipDoseBatchRequest` (analogiczne do `TakeDoseBatchRequest`)
 - **Weryfikacja:** Testy WebMvc przechodzą
 
-#### 5.5.3. Frontend: Routing (TanStack Router)
+#### 5.5.3. Frontend: Routing (TanStack Router) ✅ DONE
 - **TDD/Test:** Utwórz testy nawigacji:
   - Test: `shouldNavigateToMorningSlot` - kliknięcie "Rano" prowadzi do `/slot/morning`
   - Test: `shouldNavigateToEveningSlot` - kliknięcie "Wieczór" prowadzi do `/slot/evening`
@@ -257,7 +257,7 @@ info.adamdziedzic.pillstack/
   - Stwórz routes: `/` (dashboard), `/slot/morning`, `/slot/evening`
 - **Weryfikacja:** Testy nawigacji przechodzą
 
-#### 5.5.4. Frontend: Strona Slotu z Batch Take/Skip
+#### 5.5.4. Frontend: Strona Slotu z Batch Take/Skip ✅ DONE
 - **TDD/Test:** Utwórz `SlotPage.test.tsx`:
   - Test: `shouldDisplayMedicationsForSlot` - wyświetla leki danego slotu
   - Test: `shouldCallTakeBatchOnTakeClick` - kliknięcie "Take" wywołuje POST /api/actions/take-batch
@@ -270,12 +270,78 @@ info.adamdziedzic.pillstack/
   - Leki z niewystarczającym stanem mają wizualne ostrzeżenie (ale nie blokują przycisku — batch pomija je automatycznie)
 - **Weryfikacja:** Testy komponentów przechodzą
 
-#### 5.5.5. Frontend: Usunięcie starego "Take All" i aktualizacja Dashboardu
+#### 5.5.5. Frontend: Usunięcie starego "Take All" i aktualizacja Dashboardu ✅ DONE
 - **Impl:**
   - Usuń przycisk "Take All" z `MedicationList.tsx`
   - Usuń `takeBatchMutation` z komponentu listy (przeniesiony do `SlotPage`)
   - Dashboard wyświetla nawigację do slotów (Rano / Wieczór) + ogólną listę leków z zapasem
 - **Weryfikacja:** Testy zaktualizowane, brak regresji
+
+### 5.6. Formularz Tworzenia Leku z Harmonogramem Dawkowania
+*Rozszerzenie formularza dodawania leku o opcjonalne pola harmonogramu dawkowania (slot name, hour, quantity).*
+
+#### 5.6.1. Backend: Dodanie dosageSchedule do CreateMedicationRequest ✅ DONE
+- **TDD/Test:** Rozszerz `MedicationControllerTest`:
+  - Test: `should create medication with dosage schedule` - weryfikuje mapowanie slotów z requestu do domeny
+- **Impl:**
+  - Stwórz `DosageSlotRequest` DTO (hour, quantity)
+  - Dodaj `dosageSchedule: Map<String, DosageSlotRequest>? = null` do `CreateMedicationRequest`
+  - Mapuj w kontrolerze do `TimeSlot`/`Dosage` obiektów domeny
+- **Weryfikacja:** Testy przechodzą
+
+#### 5.6.2. Frontend: Regeneracja typów API
+- **Zadanie:** Uruchomienie `npm run generate-types` w `frontend/`
+- **Weryfikacja:** `api-types.ts` zawiera `DosageSlotRequest` i zaktualizowany `CreateMedicationRequest`
+
+#### 5.6.3. Frontend: Pola harmonogramu w AddMedicationForm
+- **TDD/Test:** Rozszerz `AddMedicationForm.test.tsx`:
+  - Test: `shouldSubmitFormWithDosageSchedule` - wysyłka z polami slotów
+- **Impl:**
+  - Dodaj pola Morning (hour + quantity) i Evening (hour + quantity) do formularza
+  - Walidacja Zod — pola opcjonalne, ale jeśli podane, hour 0-23 i quantity > 0
+  - Mapuj do `dosageSchedule` w request body
+- **Weryfikacja:** Testy przechodzą
+
+### 5.7. Dodawanie Zapasu (Add Stock)
+*Endpoint i UI do uzupełniania zapasu leku.*
+
+#### 5.7.1. Backend: Endpoint Add Stock
+- **TDD/Test:** Rozszerz `MedicationControllerTest`:
+  - Test: `POST_medications_id_stock_shouldReturn200` - sukces dodania zapasu
+  - Test: `POST_medications_id_stock_shouldReturn404WhenNotFound` - lek nie istnieje
+- **Impl:**
+  - Endpoint `POST /api/medications/{id}/stock` w `MedicationController`
+  - DTO: `AddStockRequest` (amount)
+  - Wstrzyknij `AddStockUseCase` (już istnieje)
+- **Weryfikacja:** Testy WebMvc przechodzą
+
+#### 5.7.2. Frontend: UI Add Stock
+- **TDD/Test:** Rozszerz testy komponentów:
+  - Test: `shouldDisplayAddStockButton` - przycisk na liście leków
+  - Test: `shouldSubmitStockAmount` - wysyłka formularza
+- **Impl:**
+  - Przycisk/formularz dodawania zapasu per medication
+  - React Query mutation z optimistic update
+- **Weryfikacja:** Testy przechodzą
+
+### 5.8. Unikalne Nazwy Leków
+*Walidacja unikalności nazwy leku w obrębie użytkownika.*
+
+#### 5.8.1. Backend: Walidacja unikalności nazwy
+- **TDD/Test:** Rozszerz testy:
+  - Test: `shouldRejectDuplicateMedicationName` - 409 Conflict
+- **Impl:**
+  - Sprawdzenie w `MedicationManagementService` lub repozytorium
+  - Zwrot odpowiedniego błędu HTTP
+- **Weryfikacja:** Testy przechodzą
+
+#### 5.8.2. Frontend: Wyświetlanie błędu duplikatu
+- **TDD/Test:** Rozszerz `AddMedicationForm.test.tsx`:
+  - Test: `shouldDisplayDuplicateNameError` - komunikat błędu
+- **Impl:**
+  - Obsługa 409 w mutation
+  - Wyświetlenie komunikatu użytkownikowi
+- **Weryfikacja:** Testy przechodzą
 
 ## Faza 6: Audit Log (Historia Zdarzeń)
 
