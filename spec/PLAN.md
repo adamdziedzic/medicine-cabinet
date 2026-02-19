@@ -289,7 +289,7 @@ info.adamdziedzic.pillstack/
   - Mapuj w kontrolerze do `TimeSlot`/`Dosage` obiektów domeny
 - **Weryfikacja:** Testy przechodzą
 
-#### 5.6.2. Frontend: Regeneracja typów API
+#### 5.6.2. Frontend: Regeneracja typów API ✅ DONE
 - **Zadanie:** Uruchomienie `npm run generate-types` w `frontend/`
 - **Weryfikacja:** `api-types.ts` zawiera `DosageSlotRequest` i zaktualizowany `CreateMedicationRequest`
 

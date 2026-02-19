@@ -19,6 +19,7 @@ data class CreateMedicationRequest @JsonCreator constructor(
     @field:Min(0, message = "stock must be greater or equal to 0")
     @param:JsonProperty("stock")
     val stock: Int,
+    @field:JsonProperty("dosageSchedule")
     @param:JsonProperty("dosageSchedule")
     val dosageSchedule: Map<String, DosageSlotRequest>? = null
 )

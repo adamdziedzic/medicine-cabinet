@@ -11,6 +11,7 @@
  */
 
 export interface CreateMedicationRequest {
+  dosageSchedule?: Record<string, DosageSlotRequest>;
   /** @minLength 1 */
   name: string;
   /**
@@ -18,6 +19,13 @@ export interface CreateMedicationRequest {
    * @min 0
    */
   stock?: number;
+}
+
+export interface DosageSlotRequest {
+  /** @format int32 */
+  hour?: number;
+  /** @format int32 */
+  quantity?: number;
 }
 
 export interface DosageSlotResponse {
