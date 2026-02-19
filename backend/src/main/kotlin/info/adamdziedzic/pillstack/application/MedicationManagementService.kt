@@ -8,6 +8,8 @@ import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
@@ -20,7 +22,7 @@ import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
  */
 class MedicationManagementService(
     private val medicationRepository: MedicationRepository
-) : CreateMedicationUseCase, TakeDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase {
+) : CreateMedicationUseCase, TakeDoseBatchUseCase, SkipDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase {
 
     override fun createMedication(command: CreateMedicationCommand): Medication {
         val medication = Medication(
@@ -66,5 +68,13 @@ class MedicationManagementService(
 
     override fun listMedications(userId: UserId): List<Medication> {
         return medicationRepository.findAllByUserId(userId)
+    }
+
+    override fun skipDoseBatch(command: SkipDoseBatchCommand): List<Medication> {
+        val allMedications = medicationRepository.findAllByUserId(command.userId)
+
+        return allMedications.filter { medication ->
+            medication.dosageSchedule.containsKey(command.timeSlot)
+        }
     }
 }
