@@ -293,7 +293,7 @@ info.adamdziedzic.pillstack/
 - **Zadanie:** Uruchomienie `npm run generate-types` w `frontend/`
 - **Weryfikacja:** `api-types.ts` zawiera `DosageSlotRequest` i zaktualizowany `CreateMedicationRequest`
 
-#### 5.6.3. Frontend: Pola harmonogramu w AddMedicationForm
+#### 5.6.3. Frontend: Pola harmonogramu w AddMedicationForm ✅ DONE
 - **TDD/Test:** Rozszerz `AddMedicationForm.test.tsx`:
   - Test: `shouldSubmitFormWithDosageSchedule` - wysyłka z polami slotów
 - **Impl:**

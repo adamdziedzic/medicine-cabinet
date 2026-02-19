@@ -7,9 +7,32 @@ import api from "./api.ts";
 const medicationSchema = z.object({
   name: z.string().min(1, "Name is required"),
   stock: z.number().int().min(0).optional(),
+  morningHour: z.number().int().min(0).max(23).optional(),
+  morningQuantity: z.number().int().min(1).optional(),
+  eveningHour: z.number().int().min(0).max(23).optional(),
+  eveningQuantity: z.number().int().min(1).optional(),
 });
 
 type MedicationFormData = z.infer<typeof medicationSchema>;
+
+function buildDosageSchedule(data: MedicationFormData) {
+  const schedule: Record<string, { hour: number; quantity: number }> = {};
+  const mHour = data.morningHour;
+  const mQty = data.morningQuantity;
+  if (mHour !== undefined && mQty !== undefined) {
+    schedule["Morning"] = { hour: mHour, quantity: mQty };
+  }
+  const eHour = data.eveningHour;
+  const eQty = data.eveningQuantity;
+  if (eHour !== undefined && eQty !== undefined) {
+    schedule["Evening"] = { hour: eHour, quantity: eQty };
+  }
+  return Object.keys(schedule).length > 0 ? schedule : undefined;
+}
+
+const optionalNumberRegister = {
+  setValueAs: (v: string) => (v === "" ? undefined : Number(v)),
+};
 
 export default function AddMedicationForm() {
   const queryClient = useQueryClient();
@@ -25,7 +48,14 @@ export default function AddMedicationForm() {
 
   const createMutation = useMutation({
     mutationFn: (data: MedicationFormData) =>
-      api.url("/api/medications").post(data).res(),
+      api
+        .url("/api/medications")
+        .post({
+          name: data.name,
+          stock: data.stock,
+          dosageSchedule: buildDosageSchedule(data),
+        })
+        .res(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["medications"] });
       reset();
@@ -67,7 +97,7 @@ export default function AddMedicationForm() {
         <input
           id="stock"
           type="number"
-          {...register("stock", { valueAsNumber: true })}
+          {...register("stock", optionalNumberRegister)}
           className="w-full rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-2 text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           placeholder="0"
           min={0}
@@ -76,6 +106,88 @@ export default function AddMedicationForm() {
           <p className="mt-1 text-sm text-red-400">{errors.stock.message}</p>
         )}
       </div>
+
+      <fieldset className="rounded-lg border border-slate-600 p-3 space-y-2">
+        <legend className="text-sm font-medium text-slate-300 px-1">
+          Morning Slot
+        </legend>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="morningHour"
+              className="block text-xs text-slate-400 mb-1"
+            >
+              Morning Hour
+            </label>
+            <input
+              id="morningHour"
+              type="number"
+              {...register("morningHour", optionalNumberRegister)}
+              className="w-full rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-2 text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              placeholder="8"
+              min={0}
+              max={23}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="morningQuantity"
+              className="block text-xs text-slate-400 mb-1"
+            >
+              Morning Quantity
+            </label>
+            <input
+              id="morningQuantity"
+              type="number"
+              {...register("morningQuantity", optionalNumberRegister)}
+              className="w-full rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-2 text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              placeholder="1"
+              min={1}
+            />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset className="rounded-lg border border-slate-600 p-3 space-y-2">
+        <legend className="text-sm font-medium text-slate-300 px-1">
+          Evening Slot
+        </legend>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="eveningHour"
+              className="block text-xs text-slate-400 mb-1"
+            >
+              Evening Hour
+            </label>
+            <input
+              id="eveningHour"
+              type="number"
+              {...register("eveningHour", optionalNumberRegister)}
+              className="w-full rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-2 text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              placeholder="20"
+              min={0}
+              max={23}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="eveningQuantity"
+              className="block text-xs text-slate-400 mb-1"
+            >
+              Evening Quantity
+            </label>
+            <input
+              id="eveningQuantity"
+              type="number"
+              {...register("eveningQuantity", optionalNumberRegister)}
+              className="w-full rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-2 text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              placeholder="1"
+              min={1}
+            />
+          </div>
+        </div>
+      </fieldset>
 
       <button
         type="submit"

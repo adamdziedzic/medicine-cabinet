@@ -67,4 +67,27 @@ describe("AddMedicationForm", () => {
       expect(postCall).toBeTruthy();
     });
   });
+
+  it("should submit form with dosage schedule", async () => {
+    const fetchMock = mockFetchResponses({});
+    renderWithQuery(<AddMedicationForm />);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText(/name/i), "Aspirin");
+    await user.type(screen.getByLabelText(/stock/i), "50");
+    await user.type(screen.getByLabelText(/morning hour/i), "8");
+    await user.type(screen.getByLabelText(/morning quantity/i), "2");
+    await user.click(screen.getByRole("button", { name: /add medication/i }));
+
+    await waitFor(() => {
+      const postCall = fetchMock.mock.calls.find(
+        (call: string[]) =>
+          call[0]?.toString().includes("/api/medications") &&
+          call[1] &&
+          JSON.parse((call[1] as RequestInit).body as string).dosageSchedule
+            ?.Morning?.hour === 8,
+      );
+      expect(postCall).toBeTruthy();
+    });
+  });
 });
