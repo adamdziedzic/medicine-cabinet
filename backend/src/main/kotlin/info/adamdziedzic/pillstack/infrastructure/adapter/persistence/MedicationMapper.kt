@@ -13,11 +13,10 @@ private val objectMapper = ObjectMapper()
  * Converts a domain Medication to a MedicationEntity.
  */
 fun Medication.toEntity(): MedicationEntity {
-    val dosageScheduleData = this.dosageSchedule.map { (timeSlot, dosage) ->
+    val dosageScheduleData = this.dosageSchedule.map { (slotName, dosage) ->
         mapOf(
-            "timeSlotName" to timeSlot.name,
-            "timeSlotHour" to timeSlot.hour,
-            "dosageQuantity" to dosage.quantity
+            "slotName" to slotName,
+            "quantity" to dosage.quantity
         )
     }
     
@@ -42,11 +41,10 @@ fun MedicationEntity.toDomain(): Medication {
     )
     
     val dosageSchedule = dosageScheduleData.associate { entry ->
-        val timeSlotName = entry["timeSlotName"] as String
-        val timeSlotHour = entry["timeSlotHour"] as Int
-        val dosageQuantity = entry["dosageQuantity"] as Int
+        val slotName = entry["slotName"] as String
+        val quantity = entry["quantity"] as Int
         
-        TimeSlot(timeSlotName, timeSlotHour) to Dosage(dosageQuantity)
+        slotName to Dosage(quantity)
     }
     
     return Medication(

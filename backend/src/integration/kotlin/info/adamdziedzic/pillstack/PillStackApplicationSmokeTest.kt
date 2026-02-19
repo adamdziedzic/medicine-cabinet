@@ -1,7 +1,6 @@
 package info.adamdziedzic.pillstack
 
 import info.adamdziedzic.pillstack.domain.model.Dosage
-import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
@@ -30,15 +29,14 @@ class PillStackApplicationSmokeTest {
     @Test
     fun `full flow - create medication, take dose, verify stock decreased`() {
         val userId = UserId.random()
-        val morningSlot = TimeSlot("Morning", 8)
-        val schedule = mapOf(morningSlot to Dosage(2))
+        val schedule = mapOf("Morning" to Dosage(2))
 
         val created = createMedicationUseCase.createMedication(
             CreateMedicationCommand(userId, "Aspirin", 100, schedule)
         )
         assertThat(created.stock).isEqualTo(100)
 
-        takeDoseBatchUseCase.takeDoseBatch(TakeDoseBatchCommand(userId, morningSlot))
+        takeDoseBatchUseCase.takeDoseBatch(TakeDoseBatchCommand(userId, "Morning"))
 
         val medications = listMedicationsUseCase.listMedications(userId)
         assertThat(medications).hasSize(1)

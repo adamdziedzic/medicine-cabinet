@@ -8,14 +8,14 @@ package info.adamdziedzic.pillstack.domain.model
  * @property userId Identifier of the user who owns this medication
  * @property name The name of the medication
  * @property stock Current stock level (number of pills available)
- * @property dosageSchedule Map of time slots to dosages defining when and how much to take
+ * @property dosageSchedule Map of slot names to dosages defining how much to take per slot
  */
 data class Medication(
     val id: MedicationId,
     val userId: UserId,
     val name: String,
     val stock: Int,
-    val dosageSchedule: Map<TimeSlot, Dosage> = emptyMap()
+    val dosageSchedule: Map<String, Dosage> = emptyMap()
 ) {
 
     init {

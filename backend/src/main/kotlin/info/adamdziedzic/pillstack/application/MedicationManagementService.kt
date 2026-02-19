@@ -39,19 +39,16 @@ class MedicationManagementService(
     override fun takeDoseBatch(command: TakeDoseBatchCommand): List<Medication> {
         val allMedications = medicationRepository.findAllByUserId(command.userId)
         
-        // Map medications to (Medication, Dosage) pairs for those that have dosage for the time slot
         val medicationsWithDosage = allMedications.mapNotNull { medication ->
-            medication.dosageSchedule[command.timeSlot]?.let { dosage ->
+            medication.dosageSchedule[command.slotName]?.let { dosage ->
                 medication to dosage
             }
         }
         
-        // Filter out medications with insufficient stock — skip them instead of failing the batch
         val medicationsWithSufficientStock = medicationsWithDosage.filter { (medication, dosage) ->
             medication.stock >= dosage.quantity
         }
         
-        // Decrease stock and save
         return medicationsWithSufficientStock.map { (medication, dosage) ->
             val updatedMedication = medication.decreaseStock(dosage.quantity)
             medicationRepository.save(updatedMedication)
@@ -74,7 +71,7 @@ class MedicationManagementService(
         val allMedications = medicationRepository.findAllByUserId(command.userId)
 
         return allMedications.filter { medication ->
-            medication.dosageSchedule.containsKey(command.timeSlot)
+            medication.dosageSchedule.containsKey(command.slotName)
         }
     }
 }

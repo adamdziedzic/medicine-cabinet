@@ -88,22 +88,14 @@ class MedicationTest {
     }
 
     @Test
-    fun `should store dosage per time slot`() {
-        // given
-        val morning = TimeSlot("Morning", 8)
-        val evening = TimeSlot("Evening", 20)
-        val dosageSchedule = mapOf(
-            morning to Dosage(1),
-            evening to Dosage(2)
-        )
+    fun `should store dosage per slot name`() {
+        val schedule = mapOf("Morning" to Dosage(1), "Evening" to Dosage(2))
 
-        // when
-        val medication = Medication(testId, testUserId, "Aspirin", 30, dosageSchedule)
+        val medication = Medication(testId, testUserId, "Aspirin", 30, schedule)
 
-        // then
         assertEquals(2, medication.dosageSchedule.size)
-        assertEquals(Dosage(1), medication.dosageSchedule[morning])
-        assertEquals(Dosage(2), medication.dosageSchedule[evening])
+        assertEquals(Dosage(1), medication.dosageSchedule["Morning"])
+        assertEquals(Dosage(2), medication.dosageSchedule["Evening"])
     }
 
     @Test
@@ -117,22 +109,12 @@ class MedicationTest {
 
     @Test
     fun `should calculate daily consumption from dosage schedule`() {
-        // given
-        val morning = TimeSlot("Morning", 8)
-        val noon = TimeSlot("Noon", 12)
-        val evening = TimeSlot("Evening", 20)
-        val dosageSchedule = mapOf(
-            morning to Dosage(1),
-            noon to Dosage(2),
-            evening to Dosage(1)
-        )
-        val medication = Medication(testId, testUserId, "Aspirin", 30, dosageSchedule)
+        val schedule = mapOf("Morning" to Dosage(1), "Noon" to Dosage(2), "Evening" to Dosage(1))
+        val medication = Medication(testId, testUserId, "Aspirin", 30, schedule)
 
-        // when
         val dailyConsumption = medication.calculateDailyConsumption()
 
-        // then
-        assertEquals(4, dailyConsumption) // 1 + 2 + 1 = 4
+        assertEquals(4, dailyConsumption)
     }
 
     @Test

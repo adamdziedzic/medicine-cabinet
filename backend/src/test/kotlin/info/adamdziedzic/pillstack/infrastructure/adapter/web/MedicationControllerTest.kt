@@ -3,7 +3,6 @@ package info.adamdziedzic.pillstack.infrastructure.adapter.web
 import info.adamdziedzic.pillstack.domain.model.Dosage
 import info.adamdziedzic.pillstack.domain.model.Medication
 import info.adamdziedzic.pillstack.domain.model.MedicationId
-import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
@@ -41,18 +40,15 @@ class MedicationControllerTest {
     private lateinit var createMedicationUseCase: CreateMedicationUseCase
 
     private fun aMedication(userId: UserId, name: String, stock: Int) = Medication(
-        id = MedicationId.random(),
-        userId = userId,
-        name = name,
-        stock = stock,
-        dosageSchedule = mapOf(TimeSlot("Morning", 8) to Dosage(1))
+        id = MedicationId.random(), userId = userId, name = name, stock = stock,
+        dosageSchedule = mapOf("Morning" to Dosage(1))
     )
 
     private fun createMedicationRequest(name: String, stock: Int) =
         """{"name":"$name","stock":$stock}"""
 
     private fun createMedicationRequestWithSchedule(name: String, stock: Int) =
-        """{"name":"$name","stock":$stock,"dosageSchedule":{"Morning":{"hour":8,"quantity":2},"Evening":{"hour":20,"quantity":1}}}"""
+        """{"name":"$name","stock":$stock,"dosageSchedule":{"Morning":2,"Evening":1}}"""
 
     @Test
     @WithMockUser(value = "some.user")
@@ -71,7 +67,6 @@ class MedicationControllerTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(medication.id.value.toString()))
             .andExpect(jsonPath("$[0].name").value("Aspirin")).andExpect(jsonPath("$[0].stock").value(100))
             .andExpect(jsonPath("$[0].dosageSchedule.Morning.quantity").value(1))
-            .andExpect(jsonPath("$[0].dosageSchedule.Morning.hour").value(8))
     }
 
     @Test
@@ -97,7 +92,7 @@ class MedicationControllerTest {
         mockMvc.perform(post("/api/medications").with(csrf()).header("X-User-Id", userId.value.toString())
             .contentType(MediaType.APPLICATION_JSON).content(createMedicationRequestWithSchedule("Aspirin", 100))).andExpect(status().isCreated())
         verify(createMedicationUseCase).createMedication(argThat {
-            dosageSchedule.size == 2 && dosageSchedule[TimeSlot("Morning", 8)]?.quantity == 2 && dosageSchedule[TimeSlot("Evening", 20)]?.quantity == 1
+            dosageSchedule.size == 2 && dosageSchedule["Morning"]?.quantity == 2 && dosageSchedule["Evening"]?.quantity == 1
         })
     }
 }

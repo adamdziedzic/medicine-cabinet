@@ -25,11 +25,8 @@ class MedicationPersistenceAdapterTest {
         userId: UserId = UserId.random(),
         name: String = "Aspirin",
         stock: Int = 100,
-        schedule: Map<TimeSlot, Dosage> = mapOf(TimeSlot("Morning", 8) to Dosage(2))
+        schedule: Map<String, Dosage> = mapOf("Morning" to Dosage(2))
     ) = Medication(MedicationId.random(), userId, name, stock, schedule)
-
-    private fun morningSlot() = TimeSlot("Morning", 8)
-    private fun eveningSlot() = TimeSlot("Evening", 20)
 
     private fun MedicationPersistenceAdapter.saveAndReload(medication: Medication): Medication? {
         save(medication)
@@ -45,14 +42,14 @@ class MedicationPersistenceAdapterTest {
 
     @Test
     fun `should save and load medication with full round-trip`() {
-        val medication = aMedication(schedule = mapOf(morningSlot() to Dosage(2), eveningSlot() to Dosage(1)))
+        val medication = aMedication(schedule = mapOf("Morning" to Dosage(2), "Evening" to Dosage(1)))
 
         val loaded = medicationRepository.saveAndReload(medication)
 
         assertThat(loaded).isEqualTo(medication)
         assertThat(loaded!!.dosageSchedule).hasSize(2)
-        assertThat(loaded.dosageSchedule[morningSlot()]).isEqualTo(Dosage(2))
-        assertThat(loaded.dosageSchedule[eveningSlot()]).isEqualTo(Dosage(1))
+        assertThat(loaded.dosageSchedule["Morning"]).isEqualTo(Dosage(2))
+        assertThat(loaded.dosageSchedule["Evening"]).isEqualTo(Dosage(1))
     }
 
     @Test
@@ -99,7 +96,7 @@ class MedicationPersistenceAdapterTest {
 
     @Test
     fun `should map domain entity to JPA entity correctly`() {
-        val medication = aMedication(name = "Test Med", stock = 50, schedule = mapOf(morningSlot() to Dosage(1), eveningSlot() to Dosage(2)))
+        val medication = aMedication(name = "Test Med", stock = 50, schedule = mapOf("Morning" to Dosage(1), "Evening" to Dosage(2)))
         medicationRepository.save(medication)
         val entity = springDataRepository.findAll().first()
         assertThat(entity.id).isEqualTo(medication.id.value)

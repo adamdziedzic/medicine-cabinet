@@ -305,7 +305,7 @@ info.adamdziedzic.pillstack/
 ### 5.6.4. Refaktor: Predeclared Slots (Godziny slotów konfigurowane per użytkownik, nie per lek)
 *Slot hours are configured ONCE per user via `TimeSlotConfiguration`, NOT per medication. A medication only declares which slot names it belongs to and the quantity per slot. The form should NOT have hour fields per medication.*
 
-#### 5.6.4a. Domain: Zmiana modelu dawkowania
+#### 5.6.4a. Domain: Zmiana modelu dawkowania ✅ DONE
 - **TDD/Test:** Zaktualizuj `MedicationTest`:
   - Zmień `dosageSchedule` z `Map<TimeSlot, Dosage>` na `Map<String, Dosage>` (slot name → dosage)
   - Zaktualizuj `calculateDailyConsumption()` testy
@@ -315,7 +315,7 @@ info.adamdziedzic.pillstack/
   - `TimeSlot` przestaje być kluczem mapy (ale value object zostaje jako część `TimeSlotConfiguration`)
 - **Weryfikacja:** Testy domenowe przechodzą
 
-#### 5.6.4b. Application: Aktualizacja Use Case'ów
+#### 5.6.4b. Application: Aktualizacja Use Case'ów ✅ DONE
 - **TDD/Test:** Zaktualizuj testy use case'ów:
   - `CreateMedicationUseCaseTest` — command używa `Map<String, Dosage>`
   - `TakeDoseBatchUseCaseTest` — command używa `slotName` (bez `hour`), service pobiera hour z `TimeSlotConfigurationRepository`
@@ -326,7 +326,7 @@ info.adamdziedzic.pillstack/
   - Wstrzyknij `TimeSlotConfigurationRepository` do `MedicationManagementService`
 - **Weryfikacja:** Testy aplikacyjne przechodzą
 
-#### 5.6.4c. Persistence: Aktualizacja formatu JSON dosageSchedule
+#### 5.6.4c. Persistence: Aktualizacja formatu JSON dosageSchedule ✅ DONE
 - **TDD/Test:** Zaktualizuj `MedicationPersistenceAdapterTest`:
   - Sprawdź round-trip z nowym formatem `Map<String, Dosage>`
 - **Impl:**

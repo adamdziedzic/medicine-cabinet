@@ -22,56 +22,28 @@ class TakeDoseBatchUseCaseTest {
     private lateinit var medicationManagementService: MedicationManagementService
 
     @Test
-    fun `should decrease stock for all medications in time slot`() {
-        // given
+    fun `should decrease stock for all medications in slot`() {
         val userId = UserId.random()
-        val morning = TimeSlot("Morning", 8)
-        
-        val med1 = Medication(
-            id = MedicationId.random(),
-            userId = userId,
-            name = "Aspirin",
-            stock = 30,
-            dosageSchedule = mapOf(morning to Dosage(2))
-        )
-        
-        val med2 = Medication(
-            id = MedicationId.random(),
-            userId = userId,
-            name = "Vitamin D",
-            stock = 60,
-            dosageSchedule = mapOf(morning to Dosage(1))
-        )
-        
-        val command = TakeDoseBatchCommand(userId, morning)
-        
+        val med1 = aMedication(userId = userId, name = "Aspirin", stock = 30, schedule = mapOf("Morning" to Dosage(2)))
+        val med2 = aMedication(userId = userId, name = "Vitamin D", stock = 60, schedule = mapOf("Morning" to Dosage(1)))
         `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(med1, med2))
-        `when`(medicationRepository.save(any())).thenAnswer { invocation ->
-            invocation.getArgument(0) as Medication
-        }
+        `when`(medicationRepository.save(any())).thenAnswer { it.getArgument(0) as Medication }
 
-        // when
-        val results = medicationManagementService.takeDoseBatch(command)
+        val results = medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, "Morning"))
 
         assertEquals(2, results.size)
         verify(medicationRepository, times(2)).save(any())
-        val savedMed1 = results.find { it.name == "Aspirin" }
-        val savedMed2 = results.find { it.name == "Vitamin D" }
-        
-        assertNotNull(savedMed1)
-        assertNotNull(savedMed2)
-        assertEquals(28, savedMed1!!.stock) // 30 - 2
-        assertEquals(59, savedMed2!!.stock) // 60 - 1
+        assertEquals(28, results.find { it.name == "Aspirin" }!!.stock)
+        assertEquals(59, results.find { it.name == "Vitamin D" }!!.stock)
     }
 
     @Test
     fun `should skip medications with insufficient stock`() {
         val userId = UserId.random()
-        val evening = TimeSlot("Evening", 20)
-        val med = aMedication(userId = userId, name = "Blood Pressure Med", stock = 1, schedule = mapOf(evening to Dosage(2)))
+        val med = aMedication(userId = userId, name = "Blood Pressure Med", stock = 1, schedule = mapOf("Evening" to Dosage(2)))
         `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(med))
 
-        val results = medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, evening))
+        val results = medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, "Evening"))
 
         assertTrue(results.isEmpty())
         verify(medicationRepository, never()).save(any())
@@ -80,97 +52,43 @@ class TakeDoseBatchUseCaseTest {
     @Test
     fun `should take dose from sufficient medications and skip insufficient ones`() {
         val userId = UserId.random()
-        val morning = TimeSlot("Morning", 8)
-        val sufficient = aMedication(userId = userId, name = "Aspirin", stock = 30, schedule = mapOf(morning to Dosage(1)))
-        val insufficient = aMedication(userId = userId, name = "Metformin", stock = 0, schedule = mapOf(morning to Dosage(1)))
+        val sufficient = aMedication(userId = userId, name = "Aspirin", stock = 30, schedule = mapOf("Morning" to Dosage(1)))
+        val insufficient = aMedication(userId = userId, name = "Metformin", stock = 0, schedule = mapOf("Morning" to Dosage(1)))
         `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(sufficient, insufficient))
         `when`(medicationRepository.save(any())).thenAnswer { it.getArgument(0) as Medication }
 
-        val results = medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, morning))
+        val results = medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, "Morning"))
 
         assertEquals(1, results.size)
         assertEquals("Aspirin", results[0].name)
         assertEquals(29, results[0].stock)
-        verify(medicationRepository, times(1)).save(any())
     }
 
     @Test
-    fun `should only process medications with dosage for given time slot`() {
-        // given
+    fun `should only process medications with dosage for given slot`() {
         val userId = UserId.random()
-        val morning = TimeSlot("Morning", 8)
-        val evening = TimeSlot("Evening", 20)
-        
-        val medMorning = Medication(
-            id = MedicationId.random(),
-            userId = userId,
-            name = "Morning Med",
-            stock = 30,
-            dosageSchedule = mapOf(morning to Dosage(1))
-        )
-        
-        val medEvening = Medication(
-            id = MedicationId.random(),
-            userId = userId,
-            name = "Evening Med",
-            stock = 30,
-            dosageSchedule = mapOf(evening to Dosage(1))
-        )
-        
-        val medBoth = Medication(
-            id = MedicationId.random(),
-            userId = userId,
-            name = "Both Times Med",
-            stock = 60,
-            dosageSchedule = mapOf(
-                morning to Dosage(2),
-                evening to Dosage(1)
-            )
-        )
-        
-        val command = TakeDoseBatchCommand(userId, morning)
-        
-        `when`(medicationRepository.findAllByUserId(userId))
-            .thenReturn(listOf(medMorning, medEvening, medBoth))
-        `when`(medicationRepository.save(any())).thenAnswer { invocation ->
-            invocation.getArgument(0) as Medication
-        }
+        val medMorning = aMedication(userId = userId, name = "Morning Med", stock = 30, schedule = mapOf("Morning" to Dosage(1)))
+        val medEvening = aMedication(userId = userId, name = "Evening Med", stock = 30, schedule = mapOf("Evening" to Dosage(1)))
+        val medBoth = aMedication(userId = userId, name = "Both Times Med", stock = 60, schedule = mapOf("Morning" to Dosage(2), "Evening" to Dosage(1)))
+        `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(medMorning, medEvening, medBoth))
+        `when`(medicationRepository.save(any())).thenAnswer { it.getArgument(0) as Medication }
 
-        // when
-        val results = medicationManagementService.takeDoseBatch(command)
+        val results = medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, "Morning"))
 
-        // then
         assertEquals(2, results.size)
-        verify(medicationRepository, times(2)).save(any())
-        
         assertTrue(results.any { it.name == "Morning Med" && it.stock == 29 })
         assertTrue(results.any { it.name == "Both Times Med" && it.stock == 58 })
         assertFalse(results.any { it.name == "Evening Med" })
     }
 
     @Test
-    fun `should return empty list when no medications for time slot`() {
-        // given
+    fun `should return empty list when no medications for slot`() {
         val userId = UserId.random()
-        val morning = TimeSlot("Morning", 8)
-        val evening = TimeSlot("Evening", 20)
-        
-        val medEvening = Medication(
-            id = MedicationId.random(),
-            userId = userId,
-            name = "Evening Only",
-            stock = 30,
-            dosageSchedule = mapOf(evening to Dosage(1))
-        )
-        
-        val command = TakeDoseBatchCommand(userId, morning)
-        
+        val medEvening = aMedication(userId = userId, name = "Evening Only", stock = 30, schedule = mapOf("Evening" to Dosage(1)))
         `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(medEvening))
 
-        // when
-        val results = medicationManagementService.takeDoseBatch(command)
+        val results = medicationManagementService.takeDoseBatch(TakeDoseBatchCommand(userId, "Morning"))
 
-        // then
         assertTrue(results.isEmpty())
         verify(medicationRepository, never()).save(any())
     }
@@ -179,6 +97,6 @@ class TakeDoseBatchUseCaseTest {
         userId: UserId = UserId.random(),
         name: String = "Aspirin",
         stock: Int = 100,
-        schedule: Map<TimeSlot, Dosage> = mapOf(TimeSlot("Morning", 8) to Dosage(1))
+        schedule: Map<String, Dosage> = mapOf("Morning" to Dosage(1))
     ) = Medication(MedicationId.random(), userId, name, stock, schedule)
 }

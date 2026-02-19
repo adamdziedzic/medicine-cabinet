@@ -24,12 +24,11 @@ class SkipDoseBatchUseCaseTest {
     @Test
     fun `should return medications for slot without modifying stock`() {
         val userId = UserId.random()
-        val morning = TimeSlot("Morning", 8)
-        val med1 = aMedication(userId = userId, name = "Aspirin", stock = 30, schedule = mapOf(morning to Dosage(2)))
-        val med2 = aMedication(userId = userId, name = "Vitamin D", stock = 60, schedule = mapOf(morning to Dosage(1)))
+        val med1 = aMedication(userId = userId, name = "Aspirin", stock = 30, schedule = mapOf("Morning" to Dosage(2)))
+        val med2 = aMedication(userId = userId, name = "Vitamin D", stock = 60, schedule = mapOf("Morning" to Dosage(1)))
         `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(med1, med2))
 
-        val results = medicationManagementService.skipDoseBatch(SkipDoseBatchCommand(userId, morning))
+        val results = medicationManagementService.skipDoseBatch(SkipDoseBatchCommand(userId, "Morning"))
 
         assertEquals(2, results.size)
         assertEquals(30, results.find { it.name == "Aspirin" }!!.stock)
@@ -40,12 +39,10 @@ class SkipDoseBatchUseCaseTest {
     @Test
     fun `should return empty list when no medications for slot`() {
         val userId = UserId.random()
-        val morning = TimeSlot("Morning", 8)
-        val evening = TimeSlot("Evening", 20)
-        val medEvening = aMedication(userId = userId, schedule = mapOf(evening to Dosage(1)))
+        val medEvening = aMedication(userId = userId, schedule = mapOf("Evening" to Dosage(1)))
         `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(medEvening))
 
-        val results = medicationManagementService.skipDoseBatch(SkipDoseBatchCommand(userId, morning))
+        val results = medicationManagementService.skipDoseBatch(SkipDoseBatchCommand(userId, "Morning"))
 
         assertTrue(results.isEmpty())
     }
@@ -54,6 +51,6 @@ class SkipDoseBatchUseCaseTest {
         userId: UserId = UserId.random(),
         name: String = "Aspirin",
         stock: Int = 100,
-        schedule: Map<TimeSlot, Dosage> = mapOf(TimeSlot("Morning", 8) to Dosage(1))
+        schedule: Map<String, Dosage> = mapOf("Morning" to Dosage(1))
     ) = Medication(MedicationId.random(), userId, name, stock, schedule)
 }

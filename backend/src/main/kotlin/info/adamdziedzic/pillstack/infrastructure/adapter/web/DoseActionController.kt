@@ -1,6 +1,5 @@
 package info.adamdziedzic.pillstack.infrastructure.adapter.web
 
-import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
@@ -31,7 +30,7 @@ class DoseActionController(
         @Valid @RequestBody request: TakeDoseBatchRequest
     ): ResponseEntity<List<MedicationResponse>> {
         val medications = takeDoseBatchUseCase.takeDoseBatch(
-            TakeDoseBatchCommand(UserId(userId), TimeSlot(request.slotName, request.hour))
+            TakeDoseBatchCommand(UserId(userId), request.slotName)
         )
         return ResponseEntity.ok(medications.map { MedicationResponse.fromDomain(it) })
     }
@@ -42,7 +41,7 @@ class DoseActionController(
         @Valid @RequestBody request: TakeDoseBatchRequest
     ): ResponseEntity<List<MedicationResponse>> {
         val medications = skipDoseBatchUseCase.skipDoseBatch(
-            SkipDoseBatchCommand(UserId(userId), TimeSlot(request.slotName, request.hour))
+            SkipDoseBatchCommand(UserId(userId), request.slotName)
         )
         return ResponseEntity.ok(medications.map { MedicationResponse.fromDomain(it) })
     }

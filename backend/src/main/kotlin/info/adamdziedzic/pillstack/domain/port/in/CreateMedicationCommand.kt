@@ -1,7 +1,6 @@
 package info.adamdziedzic.pillstack.domain.port.`in`
 
 import info.adamdziedzic.pillstack.domain.model.Dosage
-import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 
 /**
@@ -10,11 +9,11 @@ import info.adamdziedzic.pillstack.domain.model.UserId
  * @property userId The ID of the user creating the medication
  * @property name The name of the medication
  * @property stock Initial stock level
- * @property dosageSchedule Optional dosage schedule mapping time slots to dosages
+ * @property dosageSchedule Optional dosage schedule mapping slot names to dosages
  */
 data class CreateMedicationCommand(
     val userId: UserId,
     val name: String,
     val stock: Int,
-    val dosageSchedule: Map<TimeSlot, Dosage> = emptyMap()
+    val dosageSchedule: Map<String, Dosage> = emptyMap()
 )

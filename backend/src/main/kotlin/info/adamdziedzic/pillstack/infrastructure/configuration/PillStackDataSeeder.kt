@@ -1,7 +1,6 @@
 package info.adamdziedzic.pillstack.infrastructure.configuration
 
 import info.adamdziedzic.pillstack.domain.model.Dosage
-import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
@@ -26,14 +25,11 @@ class PillStackDataSeeder(
             return
         }
 
-        val morning = TimeSlot("Morning", 8)
-        val evening = TimeSlot("Evening", 20)
-
         val medications = listOf(
-            CreateMedicationCommand(userId, "Aspirin", 30, mapOf(morning to Dosage(1))),
-            CreateMedicationCommand(userId, "Ibuprofen", 15, mapOf(morning to Dosage(2), evening to Dosage(1))),
-            CreateMedicationCommand(userId, "Vitamin D", 60, mapOf(morning to Dosage(1))),
-            CreateMedicationCommand(userId, "Metformin", 0, mapOf(morning to Dosage(1), evening to Dosage(1)))
+            CreateMedicationCommand(userId, "Aspirin", 30, mapOf("Morning" to Dosage(1))),
+            CreateMedicationCommand(userId, "Ibuprofen", 15, mapOf("Morning" to Dosage(2), "Evening" to Dosage(1))),
+            CreateMedicationCommand(userId, "Vitamin D", 60, mapOf("Morning" to Dosage(1))),
+            CreateMedicationCommand(userId, "Metformin", 0, mapOf("Morning" to Dosage(1), "Evening" to Dosage(1)))
         )
 
         medications.forEach { createMedicationUseCase.createMedication(it) }

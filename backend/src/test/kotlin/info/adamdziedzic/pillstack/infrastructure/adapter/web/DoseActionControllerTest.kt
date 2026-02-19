@@ -3,7 +3,6 @@ package info.adamdziedzic.pillstack.infrastructure.adapter.web
 import info.adamdziedzic.pillstack.domain.model.Dosage
 import info.adamdziedzic.pillstack.domain.model.Medication
 import info.adamdziedzic.pillstack.domain.model.MedicationId
-import info.adamdziedzic.pillstack.domain.model.TimeSlot
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchUseCase
@@ -37,11 +36,11 @@ class DoseActionControllerTest {
 
     private fun aMedication(userId: UserId, name: String = "Aspirin", stock: Int = 100) = Medication(
         id = MedicationId.random(), userId = userId, name = name, stock = stock,
-        dosageSchedule = mapOf(TimeSlot("Morning", 8) to Dosage(1))
+        dosageSchedule = mapOf("Morning" to Dosage(1))
     )
 
-    private fun takeBatchRequest(slotName: String = "Morning", hour: Int = 8) =
-        """{"slotName":"$slotName","hour":$hour}"""
+    private fun takeBatchRequest(slotName: String = "Morning") =
+        """{"slotName":"$slotName"}"""
 
     @Test
     @WithMockUser(value = "some.user")
