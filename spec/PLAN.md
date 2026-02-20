@@ -432,7 +432,7 @@ info.adamdziedzic.pillstack/
 
 ## Faza 7: Powiadomienia (MVP)
 
-### 7.1. Service Worker (PWA)
+### 7.1. Service Worker (PWA) ✅ DONE
 - **Zadanie:** Konfiguracja Service Workera dla powiadomień Push
 - **Weryfikacja:** Manualne testowanie zgody na powiadomienia
 

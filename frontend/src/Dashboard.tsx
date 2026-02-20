@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import MedicationList from "./MedicationList.tsx";
 import AddMedicationForm from "./AddMedicationForm.tsx";
+import PushNotificationToggle from "./PushNotificationToggle.tsx";
 
 export default function Dashboard() {
   return (
@@ -23,6 +24,8 @@ export default function Dashboard() {
           <span>Evening</span>
         </Link>
       </nav>
+
+      <PushNotificationToggle />
 
       <Link
         to="/audit-log"
