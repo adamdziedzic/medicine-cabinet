@@ -2,9 +2,11 @@ package info.adamdziedzic.pillstack.infrastructure.configuration
 
 import info.adamdziedzic.pillstack.application.AuditLogService
 import info.adamdziedzic.pillstack.application.MedicationManagementService
+import info.adamdziedzic.pillstack.application.PushSubscriptionService
 import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.out.AuditLogRepository
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
+import info.adamdziedzic.pillstack.domain.port.out.PushSubscriptionRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -26,5 +28,12 @@ class PillStackConfiguration {
         recordEventUseCase: RecordEventUseCase
     ): MedicationManagementService {
         return MedicationManagementService(medicationRepository, timeSlotConfigurationRepository, recordEventUseCase)
+    }
+
+    @Bean
+    fun pushSubscriptionService(
+        pushSubscriptionRepository: PushSubscriptionRepository
+    ): PushSubscriptionService {
+        return PushSubscriptionService(pushSubscriptionRepository)
     }
 }
