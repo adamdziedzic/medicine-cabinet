@@ -10,6 +10,22 @@
  * ---------------------------------------------------------------
  */
 
+export interface AddStockRequest {
+  /**
+   * @format int32
+   * @min 1
+   */
+  amount?: number;
+}
+
+export interface AuditLogResponse {
+  description?: string;
+  eventType?: string;
+  id?: string;
+  slotName?: string;
+  timestamp?: string;
+}
+
 export interface CreateMedicationRequest {
   dosageSchedule?: Record<string, number>;
   /** @minLength 1 */

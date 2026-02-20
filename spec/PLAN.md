@@ -423,7 +423,7 @@ info.adamdziedzic.pillstack/
   - Rejestracja beana `AuditLogService` w `PillStackConfiguration`
 - **Weryfikacja:** Testy jednostkowe i integracyjne przechodzą
 
-### 6.3. Frontend: Widok Historii
+### 6.3. Frontend: Widok Historii ✅ DONE
 - **TDD/Test:** Utwórz `AuditLogView.test.tsx`:
   - Test: `shouldDisplayEventsInChronologicalOrder` - sortowanie
   - Test: `shouldFormatTimestamps` - formatowanie dat (dayjs)

@@ -24,6 +24,13 @@ export default function Dashboard() {
         </Link>
       </nav>
 
+      <Link
+        to="/audit-log"
+        className="block w-full text-center rounded-2xl bg-slate-700/40 border border-slate-600 px-6 py-4 text-slate-300 font-semibold hover:bg-slate-700/60 active:bg-slate-700/80 transition-colors"
+      >
+        Historia
+      </Link>
+
       <section className="bg-slate-800/60 border border-slate-700 rounded-2xl shadow-xl backdrop-blur p-6 sm:p-8">
         <MedicationList />
       </section>

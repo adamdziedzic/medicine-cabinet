@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import Dashboard from "./Dashboard.tsx";
 import SlotPage from "./SlotPage.tsx";
+import AuditLogView from "./AuditLogView.tsx";
 
 const rootRoute = createRootRoute({
   component: function RootLayout() {
@@ -39,7 +40,13 @@ const slotRoute = createRoute({
   component: SlotPage,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, slotRoute]);
+const auditLogRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/audit-log",
+  component: AuditLogView,
+});
+
+const routeTree = rootRoute.addChildren([indexRoute, slotRoute, auditLogRoute]);
 
 export const router = createRouter({ routeTree });
 

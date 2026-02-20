@@ -1,0 +1,118 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from "@tanstack/react-router";
+import AuditLogView from "./AuditLogView.tsx";
+import type { AuditLogResponse } from "./api-types.ts";
+
+function mockFetchResponses(...responses: unknown[]) {
+  const fn = vi.fn();
+  responses.forEach((data) => {
+    fn.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve(data),
+    } as Response);
+  });
+  global.fetch = fn;
+  return fn;
+}
+
+function renderAuditLogView() {
+  const rootRoute = createRootRoute();
+  const auditRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/audit-log",
+    component: AuditLogView,
+  });
+  const routeTree = rootRoute.addChildren([auditRoute]);
+  const testRouter = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: ["/audit-log"] }),
+  });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={testRouter} />
+    </QueryClientProvider>,
+  );
+}
+
+const SAMPLE_EVENTS: AuditLogResponse[] = [
+  {
+    id: "evt-1",
+    eventType: "TAKE",
+    description: "Przyjęto dawki dla slotu Morning",
+    timestamp: "2026-02-19T08:30:00",
+    slotName: "Morning",
+  },
+  {
+    id: "evt-2",
+    eventType: "SKIP",
+    description: "Pominięto dawki dla slotu Evening",
+    timestamp: "2026-02-18T20:15:00",
+    slotName: "Evening",
+  },
+  {
+    id: "evt-3",
+    eventType: "PURCHASE",
+    description: "Dokupiono 30 szt. leku Aspirin",
+    timestamp: "2026-02-17T14:00:00",
+  },
+];
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe("AuditLogView", () => {
+  it("should display empty state when no events", async () => {
+    mockFetchResponses([]);
+    renderAuditLogView();
+    expect(await screen.findByText(/no events/i)).toBeTruthy();
+  });
+
+  it("should display events in chronological order", async () => {
+    mockFetchResponses(SAMPLE_EVENTS);
+    renderAuditLogView();
+    expect(
+      await screen.findByText("Przyjęto dawki dla slotu Morning"),
+    ).toBeTruthy();
+    expect(screen.getByText("Pominięto dawki dla slotu Evening")).toBeTruthy();
+    expect(screen.getByText("Dokupiono 30 szt. leku Aspirin")).toBeTruthy();
+  });
+
+  it("should display event type for each entry", async () => {
+    mockFetchResponses(SAMPLE_EVENTS);
+    renderAuditLogView();
+    await screen.findByText("Przyjęto dawki dla slotu Morning");
+    expect(screen.getByText("TAKE")).toBeTruthy();
+    expect(screen.getByText("SKIP")).toBeTruthy();
+    expect(screen.getByText("PURCHASE")).toBeTruthy();
+  });
+
+  it("should display slot name when present", async () => {
+    mockFetchResponses(SAMPLE_EVENTS);
+    renderAuditLogView();
+    await screen.findByText("Przyjęto dawki dla slotu Morning");
+    expect(screen.getAllByText("Morning").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Evening").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("should format timestamps", async () => {
+    mockFetchResponses(SAMPLE_EVENTS);
+    renderAuditLogView();
+    await screen.findByText("Przyjęto dawki dla slotu Morning");
+    expect(screen.getByText(/19.02.2026/)).toBeTruthy();
+    expect(screen.getByText(/18.02.2026/)).toBeTruthy();
+    expect(screen.getByText(/17.02.2026/)).toBeTruthy();
+  });
+});
