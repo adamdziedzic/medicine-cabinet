@@ -20,6 +20,9 @@ dependencies {
     implementation(libs.springdoc)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.data.jdbc)
+    implementation(libs.webpush)
+    implementation(libs.bouncycastle)
+    implementation(libs.httpclient)
 
     runtimeOnly(libs.h2)
     testRuntimeOnly(libs.junit.platform.launcher)

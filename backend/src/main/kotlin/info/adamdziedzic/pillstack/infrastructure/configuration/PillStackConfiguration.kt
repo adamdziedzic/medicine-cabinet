@@ -1,12 +1,14 @@
 package info.adamdziedzic.pillstack.infrastructure.configuration
 
 import info.adamdziedzic.pillstack.application.AuditLogService
+import info.adamdziedzic.pillstack.application.DoseReminderService
 import info.adamdziedzic.pillstack.application.MedicationManagementService
 import info.adamdziedzic.pillstack.application.PushSubscriptionService
 import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.out.AuditLogRepository
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.PushSubscriptionRepository
+import info.adamdziedzic.pillstack.domain.port.out.SendNotificationPort
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -35,5 +37,14 @@ class PillStackConfiguration {
         pushSubscriptionRepository: PushSubscriptionRepository
     ): PushSubscriptionService {
         return PushSubscriptionService(pushSubscriptionRepository)
+    }
+
+    @Bean
+    fun doseReminderService(
+        timeSlotConfigurationRepository: TimeSlotConfigurationRepository,
+        pushSubscriptionRepository: PushSubscriptionRepository,
+        sendNotificationPort: SendNotificationPort
+    ): DoseReminderService {
+        return DoseReminderService(timeSlotConfigurationRepository, pushSubscriptionRepository, sendNotificationPort)
     }
 }

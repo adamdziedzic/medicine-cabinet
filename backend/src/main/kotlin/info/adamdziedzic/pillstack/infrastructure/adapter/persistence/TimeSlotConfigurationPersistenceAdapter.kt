@@ -20,4 +20,8 @@ class TimeSlotConfigurationPersistenceAdapter(
             .map { it.toDomain() }
             .orElse(null)
     }
+
+    override fun findAll(): List<TimeSlotConfiguration> {
+        return repository.findAll().map { it.toDomain() }
+    }
 }

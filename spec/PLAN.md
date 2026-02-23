@@ -436,7 +436,7 @@ info.adamdziedzic.pillstack/
 - **Zadanie:** Konfiguracja Service Workera dla powiadomień Push
 - **Weryfikacja:** Manualne testowanie zgody na powiadomienia
 
-### 7.2. Backend: Scheduler Powiadomień
+### 7.2. Backend: Scheduler Powiadomień ✅ DONE
 - **TDD/Test:** Utwórz `NotificationSchedulerTest`:
   - Test: `shouldSendNotificationAtConfiguredTime` - sprawdza logikę harmonogramu
 - **Impl:**

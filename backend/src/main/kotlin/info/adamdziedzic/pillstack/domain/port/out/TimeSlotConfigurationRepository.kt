@@ -6,4 +6,5 @@ import info.adamdziedzic.pillstack.domain.model.UserId
 interface TimeSlotConfigurationRepository {
     fun save(configuration: TimeSlotConfiguration): TimeSlotConfiguration
     fun findByUserId(userId: UserId): TimeSlotConfiguration?
+    fun findAll(): List<TimeSlotConfiguration>
 }

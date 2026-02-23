@@ -1,0 +1,92 @@
+package info.adamdziedzic.pillstack.application
+
+import info.adamdziedzic.pillstack.domain.model.PushSubscription
+import info.adamdziedzic.pillstack.domain.model.PushSubscriptionId
+import info.adamdziedzic.pillstack.domain.model.TimeSlotConfiguration
+import info.adamdziedzic.pillstack.domain.model.UserId
+import info.adamdziedzic.pillstack.domain.port.out.PushSubscriptionRepository
+import info.adamdziedzic.pillstack.domain.port.out.SendNotificationPort
+import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.mockito.InjectMocks
+import org.mockito.Mock
+import org.mockito.junit.jupiter.MockitoExtension
+import org.mockito.kotlin.any
+import org.mockito.kotlin.eq
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
+import java.time.Instant
+import java.time.LocalTime
+
+@ExtendWith(MockitoExtension::class)
+class DoseReminderServiceTest {
+
+    @Mock
+    lateinit var timeSlotConfigurationRepository: TimeSlotConfigurationRepository
+
+    @Mock
+    lateinit var pushSubscriptionRepository: PushSubscriptionRepository
+
+    @Mock
+    lateinit var sendNotificationPort: SendNotificationPort
+
+    @InjectMocks
+    lateinit var service: DoseReminderService
+
+    private fun aConfig(userId: UserId = UserId.random()) = TimeSlotConfiguration(
+        userId = userId,
+        morningTime = LocalTime.of(8, 0),
+        eveningTime = LocalTime.of(20, 0)
+    )
+
+    private fun aSubscription(userId: UserId) = PushSubscription(
+        id = PushSubscriptionId.random(),
+        userId = userId,
+        endpoint = "https://push.example.com/sub/1",
+        p256dh = "key-p256dh",
+        auth = "key-auth",
+        createdAt = Instant.now()
+    )
+
+    @Test
+    fun `should send notification to all subscriptions for users with Morning slot`() {
+        val userId = UserId.random()
+        val config = aConfig(userId)
+        val subscription = aSubscription(userId)
+        whenever(timeSlotConfigurationRepository.findAll()).thenReturn(listOf(config))
+        whenever(pushSubscriptionRepository.findAllByUserId(userId)).thenReturn(listOf(subscription))
+
+        service.sendRemindersForSlot("Morning")
+
+        verify(sendNotificationPort).send(eq(subscription), any(), any())
+    }
+
+    @Test
+    fun `should not send notification when user has no push subscriptions`() {
+        val userId = UserId.random()
+        whenever(timeSlotConfigurationRepository.findAll()).thenReturn(listOf(aConfig(userId)))
+        whenever(pushSubscriptionRepository.findAllByUserId(userId)).thenReturn(emptyList())
+
+        service.sendRemindersForSlot("Morning")
+
+        verify(sendNotificationPort, never()).send(any(), any(), any())
+    }
+
+    @Test
+    fun `should send to multiple users with subscriptions`() {
+        val user1 = UserId.random()
+        val user2 = UserId.random()
+        val sub1 = aSubscription(user1)
+        val sub2 = aSubscription(user2)
+        whenever(timeSlotConfigurationRepository.findAll()).thenReturn(listOf(aConfig(user1), aConfig(user2)))
+        whenever(pushSubscriptionRepository.findAllByUserId(user1)).thenReturn(listOf(sub1))
+        whenever(pushSubscriptionRepository.findAllByUserId(user2)).thenReturn(listOf(sub2))
+
+        service.sendRemindersForSlot("Morning")
+
+        verify(sendNotificationPort).send(eq(sub1), any(), any())
+        verify(sendNotificationPort).send(eq(sub2), any(), any())
+    }
+}
