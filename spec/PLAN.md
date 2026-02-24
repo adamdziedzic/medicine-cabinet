@@ -462,9 +462,9 @@ info.adamdziedzic.pillstack/
   - Rejestracja beana `lowStockAlertService` w `PillStackConfiguration`
 - **Weryfikacja:** Testy logiki biznesowej przechodzą (8 nowych testów)
 
-## Faza 8: Autentykacja (Magic Link)
+## Faza 8: Autentykacja (Magic Link) ✅ DONE
 
-### 8.1. Backend: Generowanie Magic Link
+### 8.1. Backend: Generowanie Magic Link ✅ DONE
 - **TDD/Test:** Utwórz `MagicLinkServiceTest`:
   - Test: `shouldGenerateTokenForEmail` - generowanie tokenu
   - Test: `shouldExpireTokenAfter15Minutes` - TTL tokenu
@@ -473,7 +473,7 @@ info.adamdziedzic.pillstack/
   - Integracja z mailingiem (może być mock w MVP)
 - **Weryfikacja:** Testy przechodzą
 
-### 8.2. Backend: Walidacja Magic Link
+### 8.2. Backend: Walidacja Magic Link ✅ DONE
 - **TDD/Test:** Rozszerz testy:
   - Test: `shouldAuthenticateValidToken` - sukces autentykacji
   - Test: `shouldRejectExpiredToken` - odrzucenie wygasłego tokenu
@@ -482,7 +482,7 @@ info.adamdziedzic.pillstack/
   - Integracja ze Spring Security
 - **Weryfikacja:** Testy integracyjne przechodzą
 
-### 8.3. Frontend: Ekran Logowania
+### 8.3. Frontend: Ekran Logowania ✅ DONE
 - **TDD/Test:** Utwórz `LoginPage.test.tsx`:
   - Test: `shouldSubmitEmailForMagicLink` - wysyłka formularza
   - Test: `shouldDisplaySuccessMessage` - feedback użytkownika
