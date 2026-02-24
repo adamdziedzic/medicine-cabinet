@@ -16,6 +16,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.Instant
 
+private const val TEST_USER_ID = "00000000-0000-0000-0000-000000000001"
+
 @WebMvcTest(AuditLogController::class)
 @ContextConfiguration(classes = [PillStackWebTestApplication::class])
 class AuditLogControllerTest {
@@ -26,8 +28,9 @@ class AuditLogControllerTest {
     @MockitoBean
     private lateinit var listEventsUseCase: ListEventsUseCase
 
+    private val userId = UserId.fromString(TEST_USER_ID)
+
     private fun anEntry(
-        userId: UserId = UserId.random(),
         eventType: EventType = EventType.TAKE,
         description: String = "Took morning medications",
         timestamp: Instant = Instant.parse("2026-01-15T08:00:00Z"),
@@ -35,16 +38,15 @@ class AuditLogControllerTest {
     ) = AuditLogEntry(AuditLogEntryId.random(), userId, eventType, description, timestamp, slotName)
 
     @Test
-    @WithMockUser
+    @WithMockUser(username = TEST_USER_ID)
     fun `should return audit log entries for user`() {
-        val userId = UserId.random()
         val entries = listOf(
-            anEntry(userId = userId, eventType = EventType.TAKE, description = "Took morning medications", timestamp = Instant.parse("2026-01-15T08:00:00Z")),
-            anEntry(userId = userId, eventType = EventType.PURCHASE, description = "Bought Aspirin x50", timestamp = Instant.parse("2026-01-14T12:00:00Z"), slotName = null)
+            anEntry(eventType = EventType.TAKE, description = "Took morning medications", timestamp = Instant.parse("2026-01-15T08:00:00Z")),
+            anEntry(eventType = EventType.PURCHASE, description = "Bought Aspirin x50", timestamp = Instant.parse("2026-01-14T12:00:00Z"), slotName = null)
         )
         whenever(listEventsUseCase.listEvents(userId)).thenReturn(entries)
 
-        mockMvc.perform(get("/api/audit-log").header("X-User-Id", userId.value.toString()))
+        mockMvc.perform(get("/api/audit-log"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(2))
             .andExpect(jsonPath("$[0].eventType").value("TAKE"))
@@ -56,12 +58,11 @@ class AuditLogControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(username = TEST_USER_ID)
     fun `should return empty list when no entries exist`() {
-        val userId = UserId.random()
         whenever(listEventsUseCase.listEvents(userId)).thenReturn(emptyList())
 
-        mockMvc.perform(get("/api/audit-log").header("X-User-Id", userId.value.toString()))
+        mockMvc.perform(get("/api/audit-log"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(0))
     }

@@ -11,11 +11,10 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
-import java.util.UUID
+import java.security.Principal
 
 @RestController
 @RequestMapping("/api/actions")
@@ -26,22 +25,24 @@ class DoseActionController(
 
     @PostMapping("/take-batch")
     fun takeDoseBatch(
-        @RequestHeader("X-User-Id") userId: UUID,
+        principal: Principal,
         @Valid @RequestBody request: TakeDoseBatchRequest
     ): ResponseEntity<List<MedicationResponse>> {
+        val userId = UserId.fromString(principal.name)
         val medications = takeDoseBatchUseCase.takeDoseBatch(
-            TakeDoseBatchCommand(UserId(userId), request.slotName)
+            TakeDoseBatchCommand(userId, request.slotName)
         )
         return ResponseEntity.ok(medications.map { MedicationResponse.fromDomain(it) })
     }
 
     @PostMapping("/skip-batch")
     fun skipDoseBatch(
-        @RequestHeader("X-User-Id") userId: UUID,
+        principal: Principal,
         @Valid @RequestBody request: TakeDoseBatchRequest
     ): ResponseEntity<List<MedicationResponse>> {
+        val userId = UserId.fromString(principal.name)
         val medications = skipDoseBatchUseCase.skipDoseBatch(
-            SkipDoseBatchCommand(UserId(userId), request.slotName)
+            SkipDoseBatchCommand(userId, request.slotName)
         )
         return ResponseEntity.ok(medications.map { MedicationResponse.fromDomain(it) })
     }

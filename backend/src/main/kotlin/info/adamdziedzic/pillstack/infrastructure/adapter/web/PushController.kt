@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
-import java.util.UUID
+import java.security.Principal
 
 @RestController
 @RequestMapping("/api/push")
@@ -19,12 +19,13 @@ class PushController(
 
     @PostMapping("/subscribe")
     fun subscribe(
-        @RequestHeader("X-User-Id") userId: UUID,
+        principal: Principal,
         @Valid @RequestBody request: PushSubscriptionRequest
     ): ResponseEntity<Void> {
+        val userId = UserId.fromString(principal.name)
         subscribePushUseCase.subscribe(
             SubscribePushCommand(
-                userId = UserId(userId),
+                userId = userId,
                 endpoint = request.endpoint,
                 p256dh = request.p256dh,
                 auth = request.auth

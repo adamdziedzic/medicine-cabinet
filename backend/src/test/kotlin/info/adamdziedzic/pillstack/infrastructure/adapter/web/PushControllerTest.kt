@@ -24,6 +24,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.Instant
 
+private const val TEST_USER_ID = "00000000-0000-0000-0000-000000000001"
+
 @WebMvcTest(PushController::class)
 @ContextConfiguration(classes = [PillStackWebTestApplication::class])
 @TestPropertySource(properties = ["pillstack.vapid.public-key=BTestPublicKey123"])
@@ -36,16 +38,13 @@ class PushControllerTest {
     private lateinit var subscribePushUseCase: SubscribePushUseCase
 
     @Test
-    @WithMockUser
+    @WithMockUser(username = TEST_USER_ID)
     fun `should subscribe to push notifications`() {
-        whenever(subscribePushUseCase.subscribe(any())).thenReturn(
-            aSubscription()
-        )
+        whenever(subscribePushUseCase.subscribe(any())).thenReturn(aSubscription())
 
         mockMvc.perform(
             post("/api/push/subscribe")
                 .with(csrf())
-                .header("X-User-Id", "00000000-0000-0000-0000-000000000001")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""{"endpoint":"https://fcm.googleapis.com/test","p256dh":"BNcRd...","auth":"tBHI..."}""")
         )
@@ -55,12 +54,11 @@ class PushControllerTest {
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(username = TEST_USER_ID)
     fun `should reject subscribe request with missing fields`() {
         mockMvc.perform(
             post("/api/push/subscribe")
                 .with(csrf())
-                .header("X-User-Id", "00000000-0000-0000-0000-000000000001")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""{"endpoint":""}""")
         )

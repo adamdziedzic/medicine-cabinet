@@ -30,6 +30,7 @@ class WebSecurityConfiguration {
             );
         } else {
             http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
+                    .requestMatchers("/api/auth/login", "/api/auth/verify").permitAll()
                     .requestMatchers("/api/**").authenticated()
                     .requestMatchers("/").authenticated()
                     .anyRequest().permitAll()

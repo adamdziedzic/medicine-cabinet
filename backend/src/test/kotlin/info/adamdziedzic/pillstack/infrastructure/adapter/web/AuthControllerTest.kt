@@ -5,6 +5,7 @@ import info.adamdziedzic.pillstack.application.InvalidTokenException
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.GenerateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ValidateMagicLinkUseCase
+import info.adamdziedzic.pillstack.domain.port.out.UserRepository
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -22,6 +23,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.util.UUID
 
+private const val TEST_USER_ID = "00000000-0000-0000-0000-000000000001"
+
 @WebMvcTest(AuthController::class)
 @ContextConfiguration(classes = [PillStackWebTestApplication::class])
 class AuthControllerTest {
@@ -34,6 +37,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private lateinit var validateMagicLinkUseCase: ValidateMagicLinkUseCase
+
+    @MockitoBean
+    private lateinit var userRepository: UserRepository
 
     @Test
     @WithMockUser
@@ -84,5 +90,13 @@ class AuthControllerTest {
     fun `should return 400 when token param is missing`() {
         mockMvc.perform(get("/api/auth/verify"))
             .andExpect(status().isBadRequest())
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER_ID)
+    fun `should return current user info from me endpoint`() {
+        mockMvc.perform(get("/api/auth/me"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.userId").value(TEST_USER_ID))
     }
 }

@@ -3,9 +3,15 @@ package info.adamdziedzic.pillstack.infrastructure.adapter.web
 import info.adamdziedzic.pillstack.application.InvalidTokenException
 import info.adamdziedzic.pillstack.domain.port.`in`.GenerateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ValidateMagicLinkUseCase
+import info.adamdziedzic.pillstack.domain.port.out.UserRepository
+import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
@@ -15,12 +21,14 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.security.Principal
 
 @RestController
 @RequestMapping("/api/auth")
 class AuthController(
     private val generateMagicLinkUseCase: GenerateMagicLinkUseCase,
-    private val validateMagicLinkUseCase: ValidateMagicLinkUseCase
+    private val validateMagicLinkUseCase: ValidateMagicLinkUseCase,
+    private val userRepository: UserRepository
 ) {
 
     @PostMapping("/login")
@@ -30,9 +38,30 @@ class AuthController(
     }
 
     @GetMapping("/verify")
-    fun verify(@RequestParam token: String): ResponseEntity<Map<String, String>> {
+    fun verify(@RequestParam token: String, request: HttpServletRequest): ResponseEntity<Map<String, String>> {
         val userId = validateMagicLinkUseCase.validateToken(token)
+
+        val authentication = UsernamePasswordAuthenticationToken(
+            userId.value.toString(),
+            null,
+            listOf(SimpleGrantedAuthority("ROLE_USER"))
+        )
+        val securityContext = SecurityContextHolder.createEmptyContext()
+        securityContext.authentication = authentication
+        SecurityContextHolder.setContext(securityContext)
+
+        val session = request.getSession(true)
+        session.setAttribute(
+            HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+            securityContext
+        )
+
         return ResponseEntity.ok(mapOf("userId" to userId.value.toString()))
+    }
+
+    @GetMapping("/me")
+    fun me(principal: Principal): ResponseEntity<Map<String, String>> {
+        return ResponseEntity.ok(mapOf("userId" to principal.name))
     }
 
     @ResponseStatus(HttpStatus.UNAUTHORIZED)

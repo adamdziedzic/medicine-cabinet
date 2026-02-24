@@ -17,6 +17,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.LocalTime
 
+private const val TEST_USER_ID = "00000000-0000-0000-0000-000000000001"
+
 @WebMvcTest(SlotController::class)
 @ContextConfiguration(classes = [PillStackWebTestApplication::class])
 class SlotControllerTest {
@@ -27,26 +29,26 @@ class SlotControllerTest {
     @MockitoBean
     private lateinit var getSlotsUseCase: GetSlotsUseCase
 
+    private val userId = UserId.fromString(TEST_USER_ID)
+
     @Test
-    @WithMockUser(value = "some.user")
+    @WithMockUser(username = TEST_USER_ID)
     fun `should return slot configuration for user`() {
-        val userId = UserId.random()
         val config = TimeSlotConfiguration(userId, LocalTime.of(8, 0), LocalTime.of(20, 0))
         whenever(getSlotsUseCase.getSlots(userId)).thenReturn(config)
 
-        mockMvc.perform(get("/api/slots").header("X-User-Id", userId.value.toString()))
+        mockMvc.perform(get("/api/slots"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.Morning").value("08:00"))
             .andExpect(jsonPath("$.Evening").value("20:00"))
     }
 
     @Test
-    @WithMockUser(value = "some.user")
+    @WithMockUser(username = TEST_USER_ID)
     fun `should return 404 when no slot configuration exists`() {
-        val userId = UserId.random()
         whenever(getSlotsUseCase.getSlots(userId)).thenReturn(null)
 
-        mockMvc.perform(get("/api/slots").header("X-User-Id", userId.value.toString()))
+        mockMvc.perform(get("/api/slots"))
             .andExpect(status().isNotFound())
     }
 }

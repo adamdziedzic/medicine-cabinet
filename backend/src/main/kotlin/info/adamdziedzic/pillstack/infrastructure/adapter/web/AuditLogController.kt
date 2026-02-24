@@ -4,10 +4,9 @@ import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.ListEventsUseCase
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import java.util.UUID
+import java.security.Principal
 
 @RestController
 @RequestMapping("/api/audit-log")
@@ -16,8 +15,9 @@ class AuditLogController(
 ) {
 
     @GetMapping
-    fun getAuditLog(@RequestHeader("X-User-Id") userId: UUID): ResponseEntity<List<AuditLogResponse>> {
-        val entries = listEventsUseCase.listEvents(UserId(userId))
+    fun getAuditLog(principal: Principal): ResponseEntity<List<AuditLogResponse>> {
+        val userId = UserId.fromString(principal.name)
+        val entries = listEventsUseCase.listEvents(userId)
         return ResponseEntity.ok(entries.map { AuditLogResponse.fromDomain(it) })
     }
 }

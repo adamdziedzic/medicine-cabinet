@@ -21,6 +21,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 
+private const val TEST_USER_ID = "00000000-0000-0000-0000-000000000001"
+
 @WebMvcTest(DoseActionController::class)
 @ContextConfiguration(classes = [PillStackWebTestApplication::class])
 class DoseActionControllerTest {
@@ -34,7 +36,9 @@ class DoseActionControllerTest {
     @MockitoBean
     private lateinit var skipDoseBatchUseCase: SkipDoseBatchUseCase
 
-    private fun aMedication(userId: UserId, name: String = "Aspirin", stock: Int = 100) = Medication(
+    private val userId = UserId.fromString(TEST_USER_ID)
+
+    private fun aMedication(name: String = "Aspirin", stock: Int = 100) = Medication(
         id = MedicationId.random(), userId = userId, name = name, stock = stock,
         dosageSchedule = mapOf("Morning" to Dosage(1))
     )
@@ -43,34 +47,34 @@ class DoseActionControllerTest {
         """{"slotName":"$slotName"}"""
 
     @Test
-    @WithMockUser(value = "some.user")
+    @WithMockUser(username = TEST_USER_ID)
     fun `should take dose batch successfully`() {
-        val userId = UserId.random(); whenever(takeDoseBatchUseCase.takeDoseBatch(any())).thenReturn(listOf(aMedication(userId)))
-        mockMvc.perform(post("/api/actions/take-batch").with(csrf()).header("X-User-Id", userId.value.toString())
+        whenever(takeDoseBatchUseCase.takeDoseBatch(any())).thenReturn(listOf(aMedication()))
+        mockMvc.perform(post("/api/actions/take-batch").with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(takeBatchRequest())).andExpect(status().isOk())
     }
 
     @Test
-    @WithMockUser(value = "some.user")
+    @WithMockUser(username = TEST_USER_ID)
     fun `should return 409 on insufficient stock`() {
-        val userId = UserId.random(); whenever(takeDoseBatchUseCase.takeDoseBatch(any())).thenThrow(IllegalArgumentException("Insufficient stock"))
-        mockMvc.perform(post("/api/actions/take-batch").with(csrf()).header("X-User-Id", userId.value.toString())
+        whenever(takeDoseBatchUseCase.takeDoseBatch(any())).thenThrow(IllegalArgumentException("Insufficient stock"))
+        mockMvc.perform(post("/api/actions/take-batch").with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(takeBatchRequest())).andExpect(status().isConflict())
     }
 
     @Test
-    @WithMockUser(value = "some.user")
+    @WithMockUser(username = TEST_USER_ID)
     fun `should skip dose batch successfully`() {
-        val userId = UserId.random(); whenever(skipDoseBatchUseCase.skipDoseBatch(any())).thenReturn(listOf(aMedication(userId)))
-        mockMvc.perform(post("/api/actions/skip-batch").with(csrf()).header("X-User-Id", userId.value.toString())
+        whenever(skipDoseBatchUseCase.skipDoseBatch(any())).thenReturn(listOf(aMedication()))
+        mockMvc.perform(post("/api/actions/skip-batch").with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(takeBatchRequest())).andExpect(status().isOk())
     }
 
     @Test
-    @WithMockUser(value = "some.user")
+    @WithMockUser(username = TEST_USER_ID)
     fun `should return 200 with empty list when no medications for slot on skip`() {
-        val userId = UserId.random(); whenever(skipDoseBatchUseCase.skipDoseBatch(any())).thenReturn(emptyList())
-        mockMvc.perform(post("/api/actions/skip-batch").with(csrf()).header("X-User-Id", userId.value.toString())
+        whenever(skipDoseBatchUseCase.skipDoseBatch(any())).thenReturn(emptyList())
+        mockMvc.perform(post("/api/actions/skip-batch").with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content(takeBatchRequest())).andExpect(status().isOk())
     }
 }

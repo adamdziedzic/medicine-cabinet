@@ -16,16 +16,15 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestHeader
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.http.HttpStatus
-import java.util.UUID
-import java.net.URI
-import java.util.HashMap
 import org.springframework.validation.FieldError
+import java.net.URI
+import java.security.Principal
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/medications")
@@ -36,21 +35,23 @@ class MedicationController(
 ) {
 
     @GetMapping
-    fun getMedications(@RequestHeader("X-User-Id") userId: UUID): List<MedicationResponse> {
-        return listMedicationsUseCase.listMedications(UserId(userId))
+    fun getMedications(principal: Principal): List<MedicationResponse> {
+        val userId = UserId.fromString(principal.name)
+        return listMedicationsUseCase.listMedications(userId)
             .map { MedicationResponse.fromDomain(it) }
     }
 
     @PostMapping
     fun createMedication(
-        @RequestHeader("X-User-Id") userId: UUID,
+        principal: Principal,
         @Valid @RequestBody request: CreateMedicationRequest
     ): ResponseEntity<Void> {
+        val userId = UserId.fromString(principal.name)
         val dosageSchedule = request.dosageSchedule.orEmpty().mapValues { (_, quantity) ->
             Dosage(quantity)
         }
         val medication = createMedicationUseCase.createMedication(
-            CreateMedicationCommand(UserId(userId), request.name, request.stock, dosageSchedule)
+            CreateMedicationCommand(userId, request.name, request.stock, dosageSchedule)
         )
         return ResponseEntity.created(URI.create("/api/medications/${medication.id.value}")).build()
     }
