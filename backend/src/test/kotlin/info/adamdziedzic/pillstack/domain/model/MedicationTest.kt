@@ -168,4 +168,33 @@ class MedicationTest {
         // then
         assertEquals(30, updatedMedication.stock)
     }
+
+    @Test
+    fun `should calculate days remaining based on stock and daily consumption`() {
+        val schedule = mapOf("Morning" to Dosage(2), "Evening" to Dosage(1))
+        val medication = Medication(testId, testUserId, "Aspirin", 42, schedule)
+
+        val daysRemaining = medication.calculateDaysRemaining()
+
+        assertEquals(14, daysRemaining)
+    }
+
+    @Test
+    fun `should return max int days remaining when no dosage schedule`() {
+        val medication = Medication(testId, testUserId, "Aspirin", 30)
+
+        val daysRemaining = medication.calculateDaysRemaining()
+
+        assertEquals(Int.MAX_VALUE, daysRemaining)
+    }
+
+    @Test
+    fun `should return zero days remaining when stock is zero`() {
+        val schedule = mapOf("Morning" to Dosage(1))
+        val medication = Medication(testId, testUserId, "Aspirin", 0, schedule)
+
+        val daysRemaining = medication.calculateDaysRemaining()
+
+        assertEquals(0, daysRemaining)
+    }
 }

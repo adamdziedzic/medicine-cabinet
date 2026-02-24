@@ -2,6 +2,7 @@ package info.adamdziedzic.pillstack.infrastructure.configuration
 
 import info.adamdziedzic.pillstack.application.AuditLogService
 import info.adamdziedzic.pillstack.application.DoseReminderService
+import info.adamdziedzic.pillstack.application.LowStockAlertService
 import info.adamdziedzic.pillstack.application.MedicationManagementService
 import info.adamdziedzic.pillstack.application.PushSubscriptionService
 import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
@@ -46,5 +47,15 @@ class PillStackConfiguration {
         sendNotificationPort: SendNotificationPort
     ): DoseReminderService {
         return DoseReminderService(timeSlotConfigurationRepository, pushSubscriptionRepository, sendNotificationPort)
+    }
+
+    @Bean
+    fun lowStockAlertService(
+        medicationRepository: MedicationRepository,
+        pushSubscriptionRepository: PushSubscriptionRepository,
+        sendNotificationPort: SendNotificationPort,
+        recordEventUseCase: RecordEventUseCase
+    ): LowStockAlertService {
+        return LowStockAlertService(medicationRepository, pushSubscriptionRepository, sendNotificationPort, recordEventUseCase)
     }
 }

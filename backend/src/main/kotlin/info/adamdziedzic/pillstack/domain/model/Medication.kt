@@ -63,4 +63,16 @@ data class Medication(
         val newStock = this.stock + amount
         return copy(stock = newStock)
     }
+
+    /**
+     * Calculates how many days the current stock will last based on the dosage schedule.
+     * Uses integer division: stock / dailyConsumption.
+     *
+     * @return number of days remaining, or Int.MAX_VALUE if no dosage schedule is defined
+     */
+    fun calculateDaysRemaining(): Int {
+        val dailyConsumption = calculateDailyConsumption()
+        if (dailyConsumption == 0) return Int.MAX_VALUE
+        return stock / dailyConsumption
+    }
 }

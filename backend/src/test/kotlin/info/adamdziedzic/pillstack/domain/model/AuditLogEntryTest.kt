@@ -28,7 +28,7 @@ class AuditLogEntryTest {
         val entries = EventType.entries
 
         assertThat(entries).containsExactlyInAnyOrder(
-            EventType.TAKE, EventType.SKIP, EventType.PURCHASE, EventType.EDIT
+            EventType.TAKE, EventType.SKIP, EventType.PURCHASE, EventType.EDIT, EventType.NOTIFICATION
         )
     }
 

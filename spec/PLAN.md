@@ -444,14 +444,23 @@ info.adamdziedzic.pillstack/
   - Spring `@Scheduled` lub zewnętrzny scheduler
 - **Weryfikacja:** Testy jednostkowe przechodzą
 
-### 7.3. Backend: Alert Niskiego Stanu
-- **TDD/Test:** Utwórz `LowStockAlertTest`:
-  - Test: `shouldCalculateDaysRemaining` - przewidywanie wyczerpania
-  - Test: `shouldTriggerAlertAt14Days` - wysyłka alertu
+### 7.3. Backend: Alert Niskiego Stanu ✅ DONE
+- **TDD/Test:** Utwórz `LowStockAlertServiceTest` i `MedicationTest` (rozszerzenie):
+  - Test: `shouldCalculateDaysRemainingBasedOnStockAndDailyConsumption` - przewidywanie wyczerpania (42 szt. / 3 dziennie = 14 dni)
+  - Test: `shouldReturnMaxIntDaysRemainingWhenNoDosageSchedule` - brak harmonogramu = nieskończoność
+  - Test: `shouldReturnZeroDaysRemainingWhenStockIsZero` - pusty zapas
+  - Test: `shouldSendAlertWhenMedicationHasExactly14DaysRemaining` - wysyłka alertu
+  - Test: `shouldNotSendAlertWhenMoreThan14DaysRemaining` - brak alertu powyżej progu
+  - Test: `shouldNotSendAlertWhenFewerThan14DaysRemaining` - brak alertu poniżej progu
+  - Test: `shouldNotSendAlertForMedicationWithoutDosageSchedule` - brak alertu bez harmonogramu
+  - Test: `shouldSendAlertsToAllSubscriptionsOfUser` - alert na wszystkie urządzenia
 - **Impl:**
-  - Use Case `CheckLowStockUseCase`
-  - Codzienne zadanie w tle
-- **Weryfikacja:** Testy logiki biznesowej przechodzą
+  - Metoda `calculateDaysRemaining()` na `Medication` (stock / dailyConsumption)
+  - Port `CheckLowStockUseCase` w `domain/port/in`
+  - Serwis `LowStockAlertService` w `application/` — iteruje wszystkie leki, filtruje te z dokładnie 14 dniami, wysyła push
+  - `LowStockAlertScheduler` z `@Scheduled(cron)` codziennie o 09:00
+  - Rejestracja beana `lowStockAlertService` w `PillStackConfiguration`
+- **Weryfikacja:** Testy logiki biznesowej przechodzą (8 nowych testów)
 
 ## Faza 8: Autentykacja (Magic Link)
 
