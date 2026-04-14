@@ -37,6 +37,11 @@ class WebSecurityConfiguration {
             );
             if (environment.matchesProfiles("default")) {
                 http.formLogin(Customizer.withDefaults());
+            } else if (environment.matchesProfiles("prod")) {
+                // Session-based auth for magic link flow
+                http.sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                );
             } else {
                 http.sessionManagement(httpSecuritySessionManagementConfigurer ->
                         httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)

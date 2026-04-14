@@ -6,7 +6,7 @@ import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.GenerateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ValidateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MagicLinkTokenRepository
-import info.adamdziedzic.pillstack.domain.port.out.SendEmailPort
+import info.adamdziedzic.pillstack.domain.port.out.SendMagicLinkEmailPort
 import info.adamdziedzic.pillstack.domain.port.out.UserRepository
 import java.time.Instant
 import java.util.UUID
@@ -14,7 +14,8 @@ import java.util.UUID
 class MagicLinkService(
     private val userRepository: UserRepository,
     private val magicLinkTokenRepository: MagicLinkTokenRepository,
-    private val sendEmailPort: SendEmailPort
+    private val sendMagicLinkEmailPort: SendMagicLinkEmailPort,
+    private val appBaseUrl: String = ""
 ) : GenerateMagicLinkUseCase, ValidateMagicLinkUseCase {
 
     companion object {
@@ -31,10 +32,11 @@ class MagicLinkService(
         )
         magicLinkTokenRepository.save(token)
 
-        sendEmailPort.send(
+        val verifyUrl = "${appBaseUrl}/auth/verify?token=${token.token}"
+
+        sendMagicLinkEmailPort.sendMagicLink(
             to = email,
-            subject = "PillStack — link logowania",
-            body = "Kliknij aby się zalogować: /auth/verify?token=${token.token}"
+            verifyUrl = verifyUrl
         )
     }
 

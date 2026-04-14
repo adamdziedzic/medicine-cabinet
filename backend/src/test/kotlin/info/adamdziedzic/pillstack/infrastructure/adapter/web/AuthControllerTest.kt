@@ -6,7 +6,9 @@ import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.GenerateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ValidateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.out.UserRepository
+import info.adamdziedzic.pillstack.infrastructure.adapter.email.EmailSendingException
 import org.junit.jupiter.api.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
@@ -98,5 +100,19 @@ class AuthControllerTest {
         mockMvc.perform(get("/api/auth/me"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.userId").value(TEST_USER_ID))
+    }
+
+    @Test
+    @WithMockUser
+    fun `should return 503 when email sending fails`() {
+        whenever(generateMagicLinkUseCase.generateLink(any()))
+            .thenThrow(EmailSendingException("SendGrid error"))
+
+        mockMvc.perform(
+            post("/api/auth/login").with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"email":"test@example.com"}""")
+        ).andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.error").value("Nie udało się wysłać emaila. Spróbuj ponownie później."))
     }
 }

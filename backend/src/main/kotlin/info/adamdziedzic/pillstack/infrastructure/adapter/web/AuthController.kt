@@ -4,6 +4,7 @@ import info.adamdziedzic.pillstack.application.InvalidTokenException
 import info.adamdziedzic.pillstack.domain.port.`in`.GenerateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ValidateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.out.UserRepository
+import info.adamdziedzic.pillstack.infrastructure.adapter.email.EmailSendingException
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -68,6 +69,12 @@ class AuthController(
     @ExceptionHandler(InvalidTokenException::class)
     fun handleInvalidToken(ex: InvalidTokenException): Map<String, String> {
         return mapOf("error" to (ex.message ?: "Nieprawidłowy token"))
+    }
+
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    @ExceptionHandler(EmailSendingException::class)
+    fun handleEmailSendingError(ex: EmailSendingException): Map<String, String> {
+        return mapOf("error" to "Nie udało się wysłać emaila. Spróbuj ponownie później.")
     }
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)

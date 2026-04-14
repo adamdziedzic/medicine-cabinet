@@ -23,8 +23,12 @@ spring-boot-starter-data-jdbc = { group = "org.springframework.boot", name = "sp
 springdoc = { group = "org.springdoc", name = "springdoc-openapi-starter-webmvc-ui", version = "2.8.13" }
 junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 bouncycastle = { group = "org.bouncycastle", name = "bcprov-jdk18on", version = "1.80" }
+flyway-core = { group = "org.flywaydb", name = "flyway-core" }
+flyway-database-postgresql = { group = "org.flywaydb", name = "flyway-database-postgresql" }
 h2 = { group = "com.h2database", name = "h2" }
 httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version = "4.5.14" }
+postgresql = { group = "org.postgresql", name = "postgresql" }
+sendgrid = { group = "com.sendgrid", name = "sendgrid-java", version = "4.10.3" }
 webpush = { group = "nl.martijndwars", name = "web-push", version = "5.1.2" }
 
 [plugins]

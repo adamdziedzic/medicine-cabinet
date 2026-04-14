@@ -4,6 +4,7 @@ import info.adamdziedzic.pillstack.domain.model.MagicLinkToken
 import info.adamdziedzic.pillstack.domain.port.out.MagicLinkTokenRepository
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.util.UUID
 
 @Component
@@ -24,5 +25,10 @@ class MagicLinkTokenPersistenceAdapter(
     @Transactional
     override fun deleteByToken(token: UUID) {
         springDataRepository.deleteByToken(token)
+    }
+
+    @Transactional
+    override fun deleteExpiredTokens(now: Instant): Int {
+        return springDataRepository.deleteByExpiresAtBefore(now)
     }
 }

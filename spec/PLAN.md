@@ -502,3 +502,51 @@ info.adamdziedzic.pillstack/
 5. **Minimalny stan magazynowy:** System ostrzega tylko przy 14 dniach do wyczerpania zapasu.
 
 6. **Edycja dawkowania:** Zmiana dawkowania działa jedynie "tylko w przód" – nie przelicza historii ani przeszłych alertów.
+
+## Faza 9: Produkcyjne Wdrożenie (Railway + SendGrid) ✅ DONE
+
+### 9.1. Migracja bazy danych: PostgreSQL + Flyway ✅ DONE
+- Dodano zależności: `flyway-core`, `flyway-database-postgresql`, `postgresql`
+- Stworzono migrację `V1__create_initial_schema.sql` (6 tabel + indeksy)
+- Zmieniono `spring.jpa.hibernate.ddl-auto` na `validate`
+- Dodano `deleteExpiredTokens()` do `MagicLinkTokenRepository` i adapter
+- Stworzono `TokenCleanupScheduler` (czyszczenie co godzinę)
+
+### 9.2. Integracja SendGrid ✅ DONE
+- Dodano zależność `sendgrid-java`
+- Stworzono `SendGridEmailAdapter` implementujący `SendEmailPort`
+- Stworzono `SendGridConfiguration` z `@ConditionalOnProperty("pillstack.sendgrid.api-key")`
+- Zaktualizowano `ConsoleEmailAdapter` z `@ConditionalOnMissingBean` (fallback dev)
+- Stworzono port `SendMagicLinkEmailPort` (architektura heksagonalna)
+- Stworzono `MagicLinkEmailAdapter` łączący `SendEmailPort` z szablonem HTML
+
+### 9.3. Szablon e-mail HTML (język polski) ✅ DONE
+- Stworzono `MagicLinkEmailTemplate` z metodami `html()` i `plainText()`
+- Profesjonalny szablon: kolor marki #4f46e5, przycisk CTA "ZALOGUJ SIĘ"
+- Link zapasowy w tekście, informacja o 15-minutowym wygaśnięciu
+- Cała treść w języku polskim
+
+### 9.4. Konfiguracja produkcyjna ✅ DONE
+- Stworzono `application-prod.yaml` (PostgreSQL, SendGrid, VAPID, port)
+- Dodano profil `prod` do `WebSecurityConfiguration` (sesja zamiast JWT)
+- Zaktualizowano `PillStackConfiguration` z parametrem `appBaseUrl`
+- Zaktualizowano `Dockerfile` z `SPRING_PROFILES_ACTIVE=prod`
+- Dodano `pillstack.app.base-url` do `application.yaml`
+
+### 9.5. Obsługa błędów e-mail ✅ DONE
+- Stworzono `EmailSendingException`
+- Dodano `@ExceptionHandler` w `AuthController` (503 Service Unavailable)
+
+### 9.6. Testy ✅ DONE
+- `MagicLinkEmailTemplateTest` — weryfikacja treści HTML i plain text
+- `MagicLinkEmailAdapterTest` — weryfikacja delegowania do `SendEmailPort`
+- Rozszerzono `AuthControllerTest` — test obsługi `EmailSendingException`
+- Zaktualizowano `MagicLinkServiceTest` — nowy port `SendMagicLinkEmailPort`
+
+### 9.7. Dokumentacja wdrożenia ✅ DONE
+- Stworzono `PRODUCTION_GUIDE.md` — kompletny przewodnik krok po kroku
+  - Setup SendGrid (konto, weryfikacja nadawcy, klucz API)
+  - Generowanie kluczy VAPID
+  - Setup Railway (projekt, PostgreSQL, zmienne środowiskowe, domena)
+  - Weryfikacja wdrożenia
+  - Rozwiązywanie problemów

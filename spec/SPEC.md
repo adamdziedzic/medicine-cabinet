@@ -19,6 +19,8 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 
 ### 4.1. Autentykacja i Onboarding
 * **FR-1:** System musi wspierać logowanie typu Passwordless (np. Magic Link na e-mail), aby wyeliminować konieczność zapamiętywania haseł.
+* **FR-1a:** System musi wysyłać profesjonalne e-maile HTML w języku polskim z linkiem logowania (CTA "ZALOGUJ SIĘ"), kolorem marki (#4f46e5), informacją o 15-minutowym wygaśnięciu i linkiem zapasowym w tekście.
+* **FR-1b:** System musi wspierać SendGrid jako providera e-mail w produkcji, z automatycznym fallbackiem na logowanie w konsoli w środowisku dev.
 * **FR-2:** Każdy użytkownik posiada własną, odizolowaną instancję danych. System musi umożliwiać łatwe przesłanie linku do aplikacji innej osobie w celu założenia przez nią własnego konta.
 * **FR-3:** Aplikacja musi być dostępna jako PWA (iOS 16.4+ / Android) z możliwością wysyłania powiadomień Push.
 
@@ -52,6 +54,9 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * **NFR-S1 (Prywatność):** Dane o przyjmowanych lekach muszą być szyfrowane w spoczynku (szyfrowanie danych w stanie spoczynku).
 * **NFR-S2 (Niezawodność):** Harmonogram powiadomień musi być zarządzany po stronie serwera (np. funkcje chmurowe), aby zapewnić wysyłkę niezależnie od działania aplikacji na telefonie.
 * **NFR-S3 (UX):** Interfejs musi być zoptymalizowany pod kątem obsługi kciukiem na urządzeniach mobilnych (duże przyciski akcji).
+* **NFR-S4 (Deployment):** Aplikacja musi być wdrażana jako pojedyncza usługa na Railway (backend + frontend + PostgreSQL). Koszt docelowy: $0/miesiąc (Railway free tier + SendGrid free tier).
+* **NFR-S5 (Baza danych):** Produkcja musi używać PostgreSQL z migracjami Flyway. Środowisko dev może używać H2 z walidacją schematu.
+* **NFR-S6 (Czyszczenie):** Wygasłe tokeny magic link muszą być automatycznie usuwane (harmonogram co godzinę).
 
 ## 6. Makiety (Propozycja)
 

@@ -4,13 +4,13 @@ import info.adamdziedzic.pillstack.domain.model.AppUser
 import info.adamdziedzic.pillstack.domain.model.MagicLinkToken
 import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.out.MagicLinkTokenRepository
-import info.adamdziedzic.pillstack.domain.port.out.SendEmailPort
+import info.adamdziedzic.pillstack.domain.port.out.SendMagicLinkEmailPort
 import info.adamdziedzic.pillstack.domain.port.out.UserRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.any
@@ -30,10 +30,14 @@ class MagicLinkServiceTest {
     lateinit var magicLinkTokenRepository: MagicLinkTokenRepository
 
     @Mock
-    lateinit var sendEmailPort: SendEmailPort
+    lateinit var sendMagicLinkEmailPort: SendMagicLinkEmailPort
 
-    @InjectMocks
     lateinit var service: MagicLinkService
+
+    @BeforeEach
+    fun setUp() {
+        service = MagicLinkService(userRepository, magicLinkTokenRepository, sendMagicLinkEmailPort, "https://app.example.com")
+    }
 
     private fun anUser(
         id: UserId = UserId.random(),
@@ -54,7 +58,10 @@ class MagicLinkServiceTest {
         service.generateLink("test@example.com")
 
         verify(magicLinkTokenRepository).save(argThat<MagicLinkToken> { userId == user.id })
-        verify(sendEmailPort).send(argThat { equals("test@example.com") }, any(), any())
+        verify(sendMagicLinkEmailPort).sendMagicLink(
+            argThat { equals("test@example.com") },
+            argThat { startsWith("https://app.example.com/auth/verify?token=") }
+        )
     }
 
     @Test
@@ -67,7 +74,10 @@ class MagicLinkServiceTest {
 
         verify(userRepository).save(argThat<AppUser> { email == "new@example.com" })
         verify(magicLinkTokenRepository).save(any())
-        verify(sendEmailPort).send(argThat { equals("new@example.com") }, any(), any())
+        verify(sendMagicLinkEmailPort).sendMagicLink(
+            argThat { equals("new@example.com") },
+            argThat { startsWith("https://app.example.com/auth/verify?token=") }
+        )
     }
 
     @Test

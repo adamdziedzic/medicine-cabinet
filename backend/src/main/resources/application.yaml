@@ -8,3 +8,9 @@ spring:
     lazy-initialization: true
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+pillstack:
+  app:
+    base-url: ${PILLSTACK_BASE_URL:http://localhost:5173}
