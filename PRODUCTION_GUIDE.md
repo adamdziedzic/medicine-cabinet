@@ -93,7 +93,8 @@ Add the following variables:
 
 | Variable | Value | Description |
 |----------|-------|-------------|
-| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | Railway reference to PostgreSQL URL |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | Railway PostgreSQL URL, e.g. `postgresql://user:pass@host:5432/db` |
+| `DATABASE_JDBC_URL` | _(optional)_ | Full JDBC URL override, e.g. `jdbc:postgresql://host:5432/db` |
 | `DATABASE_USERNAME` | `${{Postgres.PGUSER}}` | Railway reference to PostgreSQL user |
 | `DATABASE_PASSWORD` | `${{Postgres.PGPASSWORD}}` | Railway reference to PostgreSQL password |
 | `PILLSTACK_BASE_URL` | `https://your-app.up.railway.app` | Your Railway public URL |
@@ -102,10 +103,11 @@ Add the following variables:
 | `VAPID_PUBLIC_KEY` | `BDd3_hVL9fZi...` | From step 2 |
 | `VAPID_PRIVATE_KEY` | `3KzvKMwJF...` | From step 2 |
 
-> **Note on DATABASE_URL**: Railway's PostgreSQL addon provides `DATABASE_URL` in the format
-> `postgresql://user:pass@host:port/dbname`. Spring Boot can use this directly via
-> `spring.datasource.url`. If Railway provides it with a `postgres://` scheme (without `ql`),
-> you may need to use a custom variable or adjust the reference.
+> **Note on DATABASE_URL**: Railway provides `postgresql://user:pass@host:port/dbname`.
+> Spring Boot needs the JDBC form (`jdbc:postgresql://…`), so `application-prod.yaml` prepends
+> `jdbc:` automatically: `${DATABASE_JDBC_URL:jdbc:${DATABASE_URL}}`. If your provider uses
+> `postgres://…` (without `ql`) or you want to supply a complete JDBC URL, set the optional
+> `DATABASE_JDBC_URL` variable – it takes precedence over `DATABASE_URL`.
 
 ### 3.4 Configure Build Command
 

@@ -39,6 +39,13 @@
 - Zaktualizowano `PRODUCTION_GUIDE.md` (jawna nazwa jar-a i obraz bazowy)
 - Weryfikacja: `docker build -t pillstack:verify .` zakończony sukcesem; kontener uruchomiony z `SPRING_PROFILES_ACTIVE=dev` ma Javę 25 LTS, `/actuator/health` = UP, `/login` = 200 (deep-link SPA działa w kontenerze)
 
+**Normalizacja DATABASE_URL (✅ DONE)**
+- Powód: `application-prod.yaml` używało `${DATABASE_URL}` bez prefiksu `jdbc:`, którego wymaga Hikari; Railway dostarcza `postgresql://…`
+- Zmiana na `${DATABASE_JDBC_URL:jdbc:${DATABASE_URL}}` – opcjonalna zmiana pozwala nadpisać URL (np. dla schematu `postgres://…`)
+- Dodano `ProductionDatabaseUrlTest` (profil `prod`, bez bazy): sprawdza prefiks dla URL-a Railway oraz pierwszeństwo `DATABASE_JDBC_URL`
+- Zaktualizowano `PRODUCTION_GUIDE.md` i `SPEC.md` (NFR-S5)
+- Weryfikacja: `./gradlew build` przechodzi
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

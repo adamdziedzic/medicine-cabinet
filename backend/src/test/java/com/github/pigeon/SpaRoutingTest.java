@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(
         classes = BackendApplication.class,
         properties = {
-                "DATABASE_URL=jdbc:h2:mem:spa;DB_CLOSE_DELAY=-1",
+                "DATABASE_URL=h2:mem:spa;DB_CLOSE_DELAY=-1",
                 "DATABASE_USERNAME=sa",
                 "PILLSTACK_BASE_URL=http://localhost:8080",
                 "SENDGRID_API_KEY=SG.dummy",
