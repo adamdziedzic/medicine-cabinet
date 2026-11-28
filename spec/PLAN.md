@@ -60,6 +60,14 @@
 - Zaktualizowano `SPEC.md` (NFR-S8)
 - Weryfikacja: `./gradlew build` przechodzi; realna próba ataku dwoma użytkownikami na działającym JARze zwraca 404 i nie zmienia zapasu
 
+**Naprawa rejestracji push i ikon PWA (✅ DONE)**
+- Powód: `GET /api/push/vapid-key` zwraca `{"publicKey":"…"}`, ale klient czytał odpowiedź przez `.text()` i przekazywał cały JSON do `pushManager.subscribe()` – rejestracja powiadomień zawsze kończyła się wyjątkiem
+- Zmiana w `PushNotificationToggle.tsx`: `.json<{ publicKey: string }>()` i przekazanie `publicKey`
+- Test jednostkowy (TDD: RED na starym kodzie, GREEN po zmianie) sprawdza argument `applicationServerKey`
+- Ikony: wygenerowane z istniejącego SVG pliki `pwa-icon-192.png`, `pwa-icon-512.png` i `apple-touch-icon.png`; manifest Vite używa PNG, `index.html` wskazuje `apple-touch-icon.png` i favikony PillStack
+- Zaktualizowano `PRODUCTION_GUIDE.md` (VAPID tylko w backendzie, wymagania iOS) oraz `SPEC.md` (FR-3)
+- Weryfikacja: testy frontendu, pełny build i zawartość zbudowanego manifestu
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

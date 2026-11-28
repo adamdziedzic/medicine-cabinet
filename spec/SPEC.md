@@ -24,7 +24,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-1a:** System musi wysyłać profesjonalne e-maile HTML w języku polskim z linkiem logowania (CTA "ZALOGUJ SIĘ"), kolorem marki (#4f46e5), informacją o 15-minutowym wygaśnięciu i linkiem zapasowym w tekście.
 * **FR-1b:** System musi wspierać SendGrid jako providera e-mail w produkcji, z automatycznym fallbackiem na logowanie w konsoli w środowisku dev. Niezależnie od ustawień klucza SendGrid w kontekście aplikacji musi istnieć dokładnie jeden bean `SendEmailPort`.
 * **FR-2:** Każdy użytkownik posiada własną, odizolowaną instancję danych. System musi umożliwiać łatwe przesłanie linku do aplikacji innej osobie w celu założenia przez nią własnego konta.
-* **FR-3:** Aplikacja musi być dostępna jako PWA (iOS 16.4+ / Android) z możliwością wysyłania powiadomień Push.
+* **FR-3:** Aplikacja musi być dostępna jako PWA (iOS 16.4+ / Android) z możliwością wysyłania powiadomień Push. Publiczny klucz VAPID jest pobierany przez klienta z `GET /api/push/vapid-key` w formacie JSON (`publicKey`), a do rejestracji subskrypcji używana jest wartość tego pola. PWA musi mieć ikony PNG (192×192, 512×512) oraz `apple-touch-icon` (180×180), aby „Dodaj do ekranu głównego" na iOS dawało poprawną ikonę.
 
 ### 4.2. Konfiguracja Slotów i Dawkowania
 * **FR-4:** Użytkownik musi mieć możliwość zdefiniowania własnych godzin dla dwóch slotów przypomnień (np. Rano: 08:00, Wieczór: 20:00). Godziny slotów są konfigurowane JEDNORAZOWO per użytkownik poprzez `TimeSlotConfiguration` (predefiniowane sloty) i udostępniane przez endpoint `GET /api/slots`. Domyślna konfiguracja (08:00 / 20:00) jest tworzona automatycznie w momencie rejestracji nowego użytkownika przez magic link.

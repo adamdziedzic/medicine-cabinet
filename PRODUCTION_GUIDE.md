@@ -64,7 +64,9 @@ Public Key:  BDd3_hVL9fZi...
 Private Key: 3KzvKMwJF...
 ```
 
-Save both keys — you'll need them for Railway env vars and the frontend.
+Save both keys — set them as Railway variables (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`). The frontend does **not** need an env var: it fetches the public key from `GET /api/push/vapid-key`, which returns JSON `{"publicKey":"..."}`. Keep the same key pair — changing it invalidates all existing push subscriptions.
+
+> **iOS:** Web Push works in Safari 16.4+ only when PillStack is added to the home screen (`display: standalone`) and served over HTTPS. The user must tap **Włącz powiadomienia** while the app is open; the app then registers the subscription with the backend.
 
 ---
 

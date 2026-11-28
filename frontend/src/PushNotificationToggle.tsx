@@ -44,15 +44,15 @@ export default function PushNotificationToggle() {
         return;
       }
 
-      const vapidKey: string = await api
+      const { publicKey } = await api
         .url("/api/push/vapid-key")
         .get()
-        .text();
+        .json<{ publicKey: string }>();
 
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: vapidKey,
+        applicationServerKey: publicKey,
       });
 
       const json = subscription.toJSON();

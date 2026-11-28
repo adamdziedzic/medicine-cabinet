@@ -93,7 +93,7 @@ describe("PushNotificationToggle", () => {
     });
     const subscribeMock = mockServiceWorkerWithSubscription(null);
     mockFetchByUrl({
-      "/api/push/vapid-key": "BTestVapidPublicKey123",
+      "/api/push/vapid-key": { publicKey: "BTestVapidPublicKey123" },
     });
 
     render(<PushNotificationToggle />);
