@@ -1,1 +1,8 @@
-*-plain.jar
+.git
+**/node_modules
+frontend/build
+screenshots
+build/*
+!build/libs
+build/libs/*
+!build/libs/medicine-cabinet.jar

@@ -32,6 +32,13 @@
 - Dodano `SpaDeepLinkIntegrationTest` (prawdziwy serwer HTTP + frontend na classpath testów): wykrył, że względny `forward:index.html` powodował 404 i nieskończony forward (StackOverflowError) dla `/slot/morning`
 - Weryfikacja: `./gradlew build` przechodzi, deep-linki zwracają HTML z gotowego JAR-a
 
+**Naprawa Dockerfile (✅ DONE)**
+- Powód: `openjdk:25-jdk` nie istnieje na Docker Hub (404), a `COPY build/libs/*.jar` kopiował dwa jar-y (boot + `-plain`)
+- Zmiana na `eclipse-temurin:25-jre` (najnowsze LTS zgodnie z decyzją), jawną nazwę `medicine-cabinet.jar`, użytkownika nie-root, `EXPOSE 8080`
+- `.dockerignore` wyklucza `**/*-plain.jar`, `.git`, `**/node_modules` i niepotrzebne katalogi `build/` (kontekst zmniejszony z ~934 MB do ~91 MB)
+- Zaktualizowano `PRODUCTION_GUIDE.md` (jawna nazwa jar-a i obraz bazowy)
+- Weryfikacja: `docker build -t pillstack:verify .` zakończony sukcesem; kontener uruchomiony z `SPRING_PROFILES_ACTIVE=dev` ma Javę 25 LTS, `/actuator/health` = UP, `/login` = 200 (deep-link SPA działa w kontenerze)
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

@@ -115,7 +115,7 @@ Railway needs to build the fat JAR before Docker builds the image. In your Railw
 Railway auto-detects Gradle. Set these in service **Settings**:
 
 - **Build Command**: `./gradlew build -x test`
-- **Start Command**: `java -jar build/libs/*.jar`
+- **Start Command**: `java -jar build/libs/medicine-cabinet.jar`
 
 With this approach, Railway builds natively without Docker. Make sure `SPRING_PROFILES_ACTIVE=prod` is in your env vars.
 
@@ -124,7 +124,7 @@ If using the Dockerfile, you need to pre-build the JAR. Update the Dockerfile to
 
 - **Build Command**: `./gradlew build -x test`
 
-The existing Dockerfile copies `build/libs/*.jar` and sets `SPRING_PROFILES_ACTIVE=prod`.
+The existing Dockerfile uses `eclipse-temurin:25-jre`, copies `build/libs/medicine-cabinet.jar` and sets `SPRING_PROFILES_ACTIVE=prod`.
 
 ### 3.5 Generate a Domain
 
