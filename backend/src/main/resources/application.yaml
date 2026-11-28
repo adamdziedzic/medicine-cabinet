@@ -14,3 +14,5 @@ spring:
 pillstack:
   app:
     base-url: ${PILLSTACK_BASE_URL:http://localhost:5173}
+  remember-me:
+    key: ${PILLSTACK_REMEMBER_ME_KEY:dev-only-key}

@@ -68,6 +68,14 @@
 - Zaktualizowano `PRODUCTION_GUIDE.md` (VAPID tylko w backendzie, wymagania iOS) oraz `SPEC.md` (FR-3)
 - Weryfikacja: testy frontendu, pełny build i zawartość zbudowanego manifestu
 
+**Trwałe logowanie w PWA (✅ DONE)**
+- Powód: `JSESSIONID` był sesyjny i istniał tylko w pamięci backendu; zamknięcie PWA lub restart serwera wymagało ponownego logowania
+- `WebSecurityConfiguration` rejestruje `TokenBasedRememberMeServices` z 30-dniowym tokenem HMAC (klucz `PILLSTACK_REMEMBER_ME_KEY`) oraz wbudowany `LogoutFilter` dla `POST /api/auth/logout`
+- `AuthController.verify` wydaje cookie remember-me; `UsernamePasswordAuthenticationToken` przenosi jako „password" identyfikator użytkownika (postsynthetic `UserDetailsService` w konfiguracji)
+- Dodano `LogoutButton` w Dashboard (czyści cache React Query i wraca do `/login`)
+- Testy TDD: RED na brak `loginSuccess` w verify i na brak komponentu, GREEN po implementacji; zaktualizowano `SPEC.md` (FR-1c)
+- Weryfikacja: testy backendu i frontendu, pełny build, realne HTTP z cookie remember-me po restarcie backendu
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

@@ -6,12 +6,14 @@ import info.adamdziedzic.pillstack.domain.port.`in`.ValidateMagicLinkUseCase
 import info.adamdziedzic.pillstack.domain.port.out.UserRepository
 import info.adamdziedzic.pillstack.infrastructure.adapter.email.EmailSendingException
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.web.authentication.RememberMeServices
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -29,7 +31,8 @@ import java.security.Principal
 class AuthController(
     private val generateMagicLinkUseCase: GenerateMagicLinkUseCase,
     private val validateMagicLinkUseCase: ValidateMagicLinkUseCase,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val rememberMeServices: RememberMeServices
 ) {
 
     @PostMapping("/login")
@@ -39,12 +42,16 @@ class AuthController(
     }
 
     @GetMapping("/verify")
-    fun verify(@RequestParam token: String, request: HttpServletRequest): ResponseEntity<Map<String, String>> {
+    fun verify(
+        @RequestParam token: String,
+        request: HttpServletRequest,
+        response: HttpServletResponse
+    ): ResponseEntity<Map<String, String>> {
         val userId = validateMagicLinkUseCase.validateToken(token)
 
         val authentication = UsernamePasswordAuthenticationToken(
             userId.value.toString(),
-            null,
+            userId.value.toString(),
             listOf(SimpleGrantedAuthority("ROLE_USER"))
         )
         val securityContext = SecurityContextHolder.createEmptyContext()
@@ -56,6 +63,7 @@ class AuthController(
             HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
             securityContext
         )
+        rememberMeServices.loginSuccess(request, response, authentication)
 
         return ResponseEntity.ok(mapOf("userId" to userId.value.toString()))
     }

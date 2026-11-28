@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import MedicationList from "./MedicationList.tsx";
 import AddMedicationForm from "./AddMedicationForm.tsx";
 import PushNotificationToggle from "./PushNotificationToggle.tsx";
+import LogoutButton from "./LogoutButton.tsx";
 
 export default function Dashboard() {
   return (
@@ -26,6 +27,8 @@ export default function Dashboard() {
       </nav>
 
       <PushNotificationToggle />
+
+      <LogoutButton />
 
       <Link
         to="/audit-log"

@@ -1,5 +1,7 @@
 package com.github.pigeon.security;
 
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -8,6 +10,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,14 +19,31 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.RememberMeServices;
+import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
 class WebSecurityConfiguration {
 
     @Bean
-    SecurityFilterChain localSecurityFilterChain(HttpSecurity http, Environment environment) throws Exception {
+    SecurityFilterChain localSecurityFilterChain(
+            HttpSecurity http,
+            Environment environment,
+            RememberMeServices rememberMeServices,
+            @Value("${pillstack.remember-me.key:dev-only-key}") String rememberMeKey
+    ) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable);
+        http.rememberMe(rememberMe -> rememberMe
+                .key(rememberMeKey)
+                .rememberMeServices(rememberMeServices)
+        );
+        http.logout(logout -> logout
+                .logoutRequestMatcher(new AntPathRequestMatcher("/api/auth/logout", "POST"))
+                .logoutSuccessHandler((request, response, authentication) ->
+                        response.setStatus(HttpServletResponse.SC_OK))
+        );
         if (environment.matchesProfiles("dev")) {
             http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
                     .anyRequest().permitAll()
@@ -31,6 +51,7 @@ class WebSecurityConfiguration {
         } else {
             http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
                     .requestMatchers("/api/auth/login", "/api/auth/verify").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
                     .requestMatchers("/api/**").authenticated()
                     .requestMatchers("/", "/login", "/auth/verify", "/slot/**", "/audit-log").permitAll()
                     .anyRequest().permitAll()
@@ -50,6 +71,20 @@ class WebSecurityConfiguration {
             }
         }
         return http.build();
+    }
+
+    @Bean
+    RememberMeServices rememberMeServices(
+            @Value("${pillstack.remember-me.key:dev-only-key}") String rememberMeKey
+    ) {
+        UserDetailsService userDetailsService = username -> User.withUsername(username)
+                .password(username)
+                .roles("USER")
+                .build();
+        TokenBasedRememberMeServices services = new TokenBasedRememberMeServices(rememberMeKey, userDetailsService);
+        services.setAlwaysRemember(true);
+        services.setTokenValiditySeconds(30 * 24 * 60 * 60);
+        return services;
     }
 
     @Bean

@@ -16,6 +16,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.http.MediaType
 import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
+import org.springframework.security.web.authentication.RememberMeServices
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
@@ -42,6 +43,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private lateinit var userRepository: UserRepository
+
+    @MockitoBean
+    private lateinit var rememberMeServices: RememberMeServices
 
     @Test
     @WithMockUser
@@ -74,6 +78,7 @@ class AuthControllerTest {
         mockMvc.perform(get("/api/auth/verify").param("token", token))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.userId").value(userId.value.toString()))
+        verify(rememberMeServices).loginSuccess(any(), any(), any())
     }
 
     @Test
