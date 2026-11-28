@@ -63,6 +63,7 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * **NFR-S6 (Czyszczenie):** Wygasłe tokeny magic link muszą być automatycznie usuwane (harmonogram co godzinę).
 * **NFR-S7 (Routing):** W deployu jako pojedynczej usługi backend musi obsługiwać bezpośrednie wejścia na trasy SPA (`/`, `/login`, `/auth/verify`, `/slot/{slotName}`, `/audit-log`) przez `index.html`. Niezalogowany dostęp do tych tras jest dozwolony (przekierowanie do logowania odbywa się w kliencie), natomiast `/api/**` pozostaje chronione.
 * **NFR-S8 (Izolacja danych):** Każdy endpoint operujący na zasobie identyfikowanym przez ID musi weryfikować, że zasób należy do zalogowanego użytkownika, przed jakąkolwiek modyfikacją i zapisem zdarzenia audytowego. Próba dostępu do cudzego zasobu musi zwracać `404`, aby nie ujawniać jego istnienia.
+* **NFR-S9 (Zależności):** Produkcyjne zależności frontendu muszą być wolne od znanych podatności (`npm audit --omit=dev` = 0). Pozostałe podatności wyłącznie w narzędziach dev są dopuszczalne, jeśli ich naprawa wymaga obniżenia wersji lub zmiany łamiącej.
 
 ## 6. Makiety (Propozycja)
 

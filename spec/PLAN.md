@@ -91,6 +91,13 @@
 - CSRF pozostaje wyłączone – `SameSite` jest tylko częściową ochroną, pełne CSRF wymagałoby odrębnej zmiany w frontendzie
 - Weryfikacja: pełny build oraz realne `Set-Cookie` z JAR-a z włączonym `Secure`
 
+**Aktualizacja zależności frontendu (✅ DONE)**
+- Powód: `npm audit --omit=dev` raportował 9 podatności produkcyjnych (1 critical, 7 high, 1 moderate)
+- `npm audit fix` oraz `npm update` (bez zmian łamiących) zaktualizowały `frontend/package-lock.json`; `package.json` bez zmian
+- `npm audit --omit=dev` → 0 podatności; pełny `npm audit` → 4 moderate wyłącznie w narzędziach dev (`glob`, `minimatch`, `vite-plugin-pwa`, `workbox-build`), których naprawa wymaga obniżenia `vite-plugin-pwa` do 1.1.0 – odłożone jako decyzja
+- Weryfikacja: 30 testów frontendu, `npm run lint`, `npm run build` i pełny `./gradlew build` przechodzą
+- Zaktualizowano `SPEC.md` (NFR-S9)
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:
