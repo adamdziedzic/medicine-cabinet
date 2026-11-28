@@ -79,8 +79,15 @@ class PillStackConfiguration(
     fun magicLinkService(
         userRepository: UserRepository,
         magicLinkTokenRepository: MagicLinkTokenRepository,
+        timeSlotConfigurationRepository: TimeSlotConfigurationRepository,
         sendMagicLinkEmailPort: SendMagicLinkEmailPort
     ): MagicLinkService {
-        return MagicLinkService(userRepository, magicLinkTokenRepository, sendMagicLinkEmailPort, appBaseUrl)
+        return MagicLinkService(
+            userRepository,
+            magicLinkTokenRepository,
+            timeSlotConfigurationRepository,
+            sendMagicLinkEmailPort,
+            appBaseUrl
+        )
     }
 }

@@ -46,6 +46,13 @@
 - Zaktualizowano `PRODUCTION_GUIDE.md` i `SPEC.md` (NFR-S5)
 - Weryfikacja: `./gradlew build` przechodzi
 
+**Domyślne sloty dla nowego użytkownika (✅ DONE)**
+- Powód: `MagicLinkService.generateLink()` tworzyło `AppUser` bez `TimeSlotConfiguration`; `GET /api/slots` zwracało 404, strona slotu pokazywała „Unknown slot", a `DoseReminderService` nie widział nowego użytkownika
+- Wstrzyknięto `TimeSlotConfigurationRepository` do `MagicLinkService` i do beana w `PillStackConfiguration`
+- Przy rejestracji nowego użytkownika zapisywana jest konfiguracja 08:00 / 20:00; istniejący użytkownik nie jest nadpisywany
+- Dodano testy jednostkowe (TDD: RED na brakującym parametrze konstruktora → GREEN), zaktualizowano `SPEC.md` (FR-4)
+- Weryfikacja: `./gradlew build` przechodzi
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:
