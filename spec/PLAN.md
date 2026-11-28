@@ -24,6 +24,14 @@
 - Dodano test regresji `BackendApplicationWithSendGridSmokeTest` (start aplikacji z kluczem SendGrid, dokładnie jeden `SendEmailPort` typu `SendGridEmailAdapter`)
 - Weryfikacja: testy startu aplikacji z kluczem i bez klucza przechodzą, `./gradlew build` przechodzi
 
+**SPA fallback w gotowym JARze (✅ DONE)**
+- Powód: w zbudowanym JARze `/login`, `/auth/verify`, `/slot/morning`, `/audit-log` zwracały 404 (history fallback istniał tylko w Vite)
+- Dodano `com.github.pigeon.web.SpaWebConfiguration` z `WebMvcConfigurer.addViewControllers()` mapującym trasy SPA na bezwzględny `forward:/index.html`
+- W `WebSecurityConfiguration` trasy SPA są `permitAll` (klient sam przekierowuje niezalogowanych do `/login`); `/api/**` pozostaje `authenticated`
+- Dodano test regresji `SpaRoutingTest` (profil `prod`): deep-linki forwardują do `/index.html`, niezalogowany `GET /api/medications` dostaje 403
+- Dodano `SpaDeepLinkIntegrationTest` (prawdziwy serwer HTTP + frontend na classpath testów): wykrył, że względny `forward:index.html` powodował 404 i nieskończony forward (StackOverflowError) dla `/slot/morning`
+- Weryfikacja: `./gradlew build` przechodzi, deep-linki zwracają HTML z gotowego JAR-a
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

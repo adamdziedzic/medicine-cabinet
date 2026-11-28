@@ -59,6 +59,7 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * **NFR-S4 (Deployment):** Aplikacja musi być wdrażana jako pojedyncza usługa na Railway (backend + frontend + PostgreSQL). Koszt docelowy: $0/miesiąc (Railway free tier + SendGrid free tier).
 * **NFR-S5 (Baza danych):** Produkcja musi używać PostgreSQL z migracjami Flyway. Środowisko dev może używać H2 z walidacją schematu.
 * **NFR-S6 (Czyszczenie):** Wygasłe tokeny magic link muszą być automatycznie usuwane (harmonogram co godzinę).
+* **NFR-S7 (Routing):** W deployu jako pojedynczej usługi backend musi obsługiwać bezpośrednie wejścia na trasy SPA (`/`, `/login`, `/auth/verify`, `/slot/{slotName}`, `/audit-log`) przez `index.html`. Niezalogowany dostęp do tych tras jest dozwolony (przekierowanie do logowania odbywa się w kliencie), natomiast `/api/**` pozostaje chronione.
 
 ## 6. Makiety (Propozycja)
 

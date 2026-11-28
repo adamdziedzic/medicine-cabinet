@@ -32,7 +32,7 @@ class WebSecurityConfiguration {
             http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
                     .requestMatchers("/api/auth/login", "/api/auth/verify").permitAll()
                     .requestMatchers("/api/**").authenticated()
-                    .requestMatchers("/").authenticated()
+                    .requestMatchers("/", "/login", "/auth/verify", "/slot/**", "/audit-log").permitAll()
                     .anyRequest().permitAll()
             );
             if (environment.matchesProfiles("default")) {

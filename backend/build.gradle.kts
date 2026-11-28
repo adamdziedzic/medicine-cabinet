@@ -31,6 +31,7 @@ dependencies {
     runtimeOnly(libs.h2)
     runtimeOnly(libs.postgresql)
     testRuntimeOnly(libs.junit.platform.launcher)
+    testRuntimeOnly(project(":frontend"))
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.security.test)
