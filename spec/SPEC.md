@@ -22,7 +22,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 ### 4.1. Autentykacja i Onboarding
 * **FR-1:** System musi wspierać logowanie typu Passwordless (np. Magic Link na e-mail), aby wyeliminować konieczność zapamiętywania haseł.
 * **FR-1a:** System musi wysyłać profesjonalne e-maile HTML w języku polskim z linkiem logowania (CTA "ZALOGUJ SIĘ"), kolorem marki (#4f46e5), informacją o 15-minutowym wygaśnięciu i linkiem zapasowym w tekście.
-* **FR-1b:** System musi wspierać SendGrid jako providera e-mail w produkcji, z automatycznym fallbackiem na logowanie w konsoli w środowisku dev.
+* **FR-1b:** System musi wspierać SendGrid jako providera e-mail w produkcji, z automatycznym fallbackiem na logowanie w konsoli w środowisku dev. Niezależnie od ustawień klucza SendGrid w kontekście aplikacji musi istnieć dokładnie jeden bean `SendEmailPort`.
 * **FR-2:** Każdy użytkownik posiada własną, odizolowaną instancję danych. System musi umożliwiać łatwe przesłanie linku do aplikacji innej osobie w celu założenia przez nią własnego konta.
 * **FR-3:** Aplikacja musi być dostępna jako PWA (iOS 16.4+ / Android) z możliwością wysyłania powiadomień Push.
 

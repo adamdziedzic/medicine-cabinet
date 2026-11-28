@@ -16,6 +16,14 @@
 - Usunięto z `ArchitectureTest.java` reguły dotyczące nieistniejących już kontrolerów i fasad `com.github.pigeon.issues`
 - Weryfikacja: `./gradlew build` przechodzi (testy architektury PillStack bez zmian)
 
+**Rozwiązanie konfliktu beanów e-mail (✅ DONE)**
+- Powód: `ConsoleEmailAdapter` był `@Component` z `@ConditionalOnMissingBean`, który nie widział jeszcze beana z `SendGridConfiguration` → przy `SENDGRID_API_KEY` istniały dwa beany `SendEmailPort`
+- Usunięto `SendGridConfiguration.kt`; `SendGridProperties` i wszystkie definicje beanów przeniesiono do nowej `EmailConfiguration.kt`
+- `sendGridEmailAdapter` zależy od `@ConditionalOnProperty("pillstack.sendgrid.api-key")`, `consoleEmailAdapter` zależy od `@ConditionalOnMissingBean(SendEmailPort::class)`
+- Usunięto adnotacje `@Component`/`@ConditionalOnMissingBean` z `ConsoleEmailAdapter`
+- Dodano test regresji `BackendApplicationWithSendGridSmokeTest` (start aplikacji z kluczem SendGrid, dokładnie jeden `SendEmailPort` typu `SendGridEmailAdapter`)
+- Weryfikacja: testy startu aplikacji z kluczem i bez klucza przechodzą, `./gradlew build` przechodzi
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:
@@ -523,8 +531,8 @@ info.adamdziedzic.pillstack/
 ### 9.2. Integracja SendGrid ✅ DONE
 - Dodano zależność `sendgrid-java`
 - Stworzono `SendGridEmailAdapter` implementujący `SendEmailPort`
-- Stworzono `SendGridConfiguration` z `@ConditionalOnProperty("pillstack.sendgrid.api-key")`
-- Zaktualizowano `ConsoleEmailAdapter` z `@ConditionalOnMissingBean` (fallback dev)
+- Stworzono `SendGridConfiguration` z `@ConditionalOnProperty("pillstack.sendgrid.api-key")` (później zastąpione przez `EmailConfiguration`)
+- Zaktualizowano `ConsoleEmailAdapter` z `@ConditionalOnMissingBean` (fallback dev; warunek później przeniesiony do `EmailConfiguration`)
 - Stworzono port `SendMagicLinkEmailPort` (architektura heksagonalna)
 - Stworzono `MagicLinkEmailAdapter` łączący `SendEmailPort` z szablonem HTML
 
