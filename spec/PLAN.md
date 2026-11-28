@@ -8,6 +8,14 @@
 - Użycie Kotlin data classes zamiast Java records
 - Zaktualizowano testy architektoniczne do obsługi zależności Kotlina
 
+**Usunięcie modułu szablonowego `issues` (✅ DONE)**
+- Powód: encja `@Table(name = "issues")` była wciąż skanowana przez `BackendApplication`, ale nie istniała w migracji Flyway V1 → `ddl-auto: validate` blokował start aplikacji
+- Usunięto: `backend/src/main/java/com/github/pigeon/issues/**` oraz `backend/src/test/java/com/github/pigeon/issues/**`
+- Zawężono `@EntityScan` i `@EnableJpaRepositories` w `BackendApplication.java` do pakietu `info.adamdziedzic.pillstack`
+- Dodano test regresji `BackendApplicationSmokeTest` (start aplikacji z walidacją schematu)
+- Usunięto z `ArchitectureTest.java` reguły dotyczące nieistniejących już kontrolerów i fasad `com.github.pigeon.issues`
+- Weryfikacja: `./gradlew build` przechodzi (testy architektury PillStack bez zmian)
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

@@ -9,7 +9,6 @@ import com.tngtech.archunit.lang.ArchRule;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Repository;
-import org.springframework.web.bind.annotation.RestController;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
@@ -18,19 +17,6 @@ class ArchitectureTest {
     private final JavaClasses appClasses = new ClassFileImporter()
             .withImportOption(new ImportOption.DoNotIncludeTests())
             .importPackages("com.github.pigeon");
-
-    @Test
-    void controllersShouldBePackagePrivate() {
-        ArchRule rule = classes()
-                .that().areAnnotatedWith(RestController.class)
-                .should()
-                .haveSimpleNameEndingWith("Controller")
-                .andShould()
-                .resideInAnyPackage("..web..")
-                .andShould()
-                .notBePublic();
-        rule.check(appClasses);
-    }
 
     @Test
     void onlyConfigurationClassesShouldBeAnnotatedWithConfiguration() {
@@ -79,17 +65,6 @@ class ArchitectureTest {
         ArchRule rule = classes()
                 .that().areAnnotatedWith(Configuration.class)
                 .should().notBePublic();
-        rule.check(appClasses);
-    }
-
-    @Test
-    void onlyFacadesShouldBePublicInFeaturePackages() {
-        ArchRule rule = classes()
-                .that()
-                .haveSimpleNameEndingWith("Commands")
-                .or()
-                .haveSimpleNameEndingWith("Queries")
-                .should().bePublic();
         rule.check(appClasses);
     }
 }

@@ -72,7 +72,7 @@ Every new feature or change MUST be reflected in both documentation files:
   org/springframework/session/jdbc/schema-*.sql so i.e., to use mysql set
   `spring.session.jdbc.schema=classpath:org/springframework/session/jdbc/schema-mysql.sql`
 - Update archiunit tests if new architecture pattern in code layout will is needed
-- `issues` package is an example pacakge that can be used as a template for new modules, can be safely deleted
+- The former `issues` example package was removed; use the `info.adamdziedzic.pillstack` module structure as the reference for new features
 
 ## Kotlin Test Conciseness
 

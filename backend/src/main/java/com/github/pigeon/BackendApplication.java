@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication(scanBasePackages = {"com.github.pigeon", "info.adamdziedzic.pillstack"})
-@EntityScan({"com.github.pigeon", "info.adamdziedzic.pillstack"})
-@EnableJpaRepositories({"com.github.pigeon", "info.adamdziedzic.pillstack"})
+@EntityScan("info.adamdziedzic.pillstack")
+@EnableJpaRepositories("info.adamdziedzic.pillstack")
 @EnableScheduling
 class BackendApplication {
     static void main(String[] args) {

@@ -55,8 +55,8 @@ Every new feature or change MUST be reflected in both `spec/SPEC.md` and `spec/P
 | `./gradlew build` | Build entire project (backend + frontend) |
 | `./gradlew test` | Run all JUnit tests |
 | `./gradlew :backend:test` | Run backend tests only |
-| `./gradlew :backend:test --tests "*.IssueControllerTests"` | Run a single test class |
-| `./gradlew :backend:test --tests "*.IssueControllerTests.shouldInsertAndRetrieveIssue"` | Run single test method |
+| `./gradlew :backend:test --tests "*.MedicationControllerTest"` | Run a single test class |
+| `./gradlew :backend:test --tests "*.MedicationTest.should initialize with stock"` | Run single test method |
 | `./gradlew :run` | Run Spring Boot application |
 
 ### Pre-commit Hooks
@@ -78,14 +78,14 @@ import { useState } from "react";                              // 1. React core
 import reactLogo from "./assets/react.svg";                    // 2. Assets
 import { useMutation, useQuery } from "@tanstack/react-query"; // 3. External libraries
 import wretch from "wretch";                                   // 4. External libraries
-import type { IssueResponse } from "./api-types.ts";           // 5. Local imports (types last)
+import type { MedicationResponse } from "./api-types.ts";        // 5. Local imports (types last)
 ```
 
 #### Naming Conventions
-- **Components**: PascalCase (`IssuesList`, `App`)
-- **Files**: PascalCase for components (`App.tsx`, `IssuesList.tsx`)
-- **Variables/functions**: camelCase (`issuesQuery`, `handleClick`)
-- **Types/Interfaces**: PascalCase (`IssueResponse`, `IssueCreationRequest`)
+- **Components**: PascalCase (`MedicationList`, `App`)
+- **Files**: PascalCase for components (`App.tsx`, `MedicationList.tsx`)
+- **Variables/functions**: camelCase (`medicationsQuery`, `handleTake`)
+- **Types/Interfaces**: PascalCase (`MedicationResponse`, `CreateMedicationRequest`)
 
 #### Type Annotations
 - Use `type` imports: `import type { Foo } from "./types"`
@@ -224,8 +224,8 @@ private fun medications(vararg names: String, userId: UserId) =
 - Backend exposes OpenAPI spec via SpringDoc
 - Frontend generates types from spec: `npm run generate-types`
 
-### Template Module
-The `issues` package is a reference implementation. Use it as a template for new feature modules.
+### Reference Module
+The former `issues` template package was removed. Use the `info.adamdziedzic.pillstack` module (domain / application / infrastructure) as the reference structure for new features.
 
 ### Documentation
 - Keep `SPEC.md` in `/spec` directory updated
