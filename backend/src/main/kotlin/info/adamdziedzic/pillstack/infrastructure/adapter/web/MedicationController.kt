@@ -58,10 +58,12 @@ class MedicationController(
 
     @PostMapping("/{id}/stock")
     fun addStock(
+        principal: Principal,
         @PathVariable id: UUID,
         @Valid @RequestBody request: AddStockRequest
     ): ResponseEntity<Void> {
-        addStockUseCase.addStock(AddStockCommand(MedicationId(id), request.amount))
+        val userId = UserId.fromString(principal.name)
+        addStockUseCase.addStock(AddStockCommand(userId, MedicationId(id), request.amount))
         return ResponseEntity.ok().build()
     }
 

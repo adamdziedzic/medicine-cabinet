@@ -45,7 +45,7 @@ class AddStockUseCaseTest {
             stock = 10
         )
         
-        val command = AddStockCommand(medicationId, 20)
+        val command = AddStockCommand(userId, medicationId, 20)
         
         `when`(medicationRepository.findById(medicationId)).thenReturn(existingMedication)
         `when`(medicationRepository.save(any())).thenAnswer { invocation ->
@@ -68,7 +68,8 @@ class AddStockUseCaseTest {
     fun `should throw exception when medication not found`() {
         // given
         val medicationId = MedicationId.random()
-        val command = AddStockCommand(medicationId, 20)
+        val userId = UserId.random()
+        val command = AddStockCommand(userId, medicationId, 20)
         
         `when`(medicationRepository.findById(medicationId)).thenReturn(null)
 
@@ -94,7 +95,7 @@ class AddStockUseCaseTest {
             stock = 50
         )
         
-        val command = AddStockCommand(medicationId, 0)
+        val command = AddStockCommand(userId, medicationId, 0)
         
         `when`(medicationRepository.findById(medicationId)).thenReturn(existingMedication)
         `when`(medicationRepository.save(any())).thenAnswer { invocation ->
@@ -122,7 +123,7 @@ class AddStockUseCaseTest {
             stock = 10
         )
         
-        val command = AddStockCommand(medicationId, -5)
+        val command = AddStockCommand(userId, medicationId, -5)
         
         `when`(medicationRepository.findById(medicationId)).thenReturn(existingMedication)
 
@@ -143,12 +144,26 @@ class AddStockUseCaseTest {
         `when`(medicationRepository.findById(medicationId)).thenReturn(medication)
         `when`(medicationRepository.save(any())).thenAnswer { it.getArgument(0) as Medication }
 
-        medicationManagementService.addStock(AddStockCommand(medicationId, 20))
+        medicationManagementService.addStock(AddStockCommand(userId, medicationId, 20))
 
         val captor = argumentCaptor<RecordEventCommand>()
         verify(recordEventUseCase).record(captor.capture())
         assertEquals(EventType.PURCHASE, captor.firstValue.eventType)
         assertEquals(userId, captor.firstValue.userId)
         assertNull(captor.firstValue.slotName)
+    }
+
+    @Test
+    fun `should reject stock change for medication owned by another user`() {
+        val medicationId = MedicationId.random()
+        val foreignMedication = Medication(id = medicationId, userId = UserId.random(), name = "Aspirin", stock = 10)
+        `when`(medicationRepository.findById(medicationId)).thenReturn(foreignMedication)
+
+        assertThrows<IllegalArgumentException> {
+            medicationManagementService.addStock(AddStockCommand(UserId.random(), medicationId, 20))
+        }
+
+        verify(medicationRepository, never()).save(any())
+        verify(recordEventUseCase, never()).record(any())
     }
 }

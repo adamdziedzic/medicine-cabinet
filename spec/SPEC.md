@@ -60,6 +60,7 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * **NFR-S5 (Baza danych):** Produkcja musi używać PostgreSQL z migracjami Flyway. Środowisko dev może używać H2 z walidacją schematu. URL bazy dostarczony przez Railway (`postgresql://…`) musi być automatycznie normalizowany do postaci JDBC; opcjonalna zmienna `DATABASE_JDBC_URL` musi pozwalać nadpisać wynikowy URL.
 * **NFR-S6 (Czyszczenie):** Wygasłe tokeny magic link muszą być automatycznie usuwane (harmonogram co godzinę).
 * **NFR-S7 (Routing):** W deployu jako pojedynczej usługi backend musi obsługiwać bezpośrednie wejścia na trasy SPA (`/`, `/login`, `/auth/verify`, `/slot/{slotName}`, `/audit-log`) przez `index.html`. Niezalogowany dostęp do tych tras jest dozwolony (przekierowanie do logowania odbywa się w kliencie), natomiast `/api/**` pozostaje chronione.
+* **NFR-S8 (Izolacja danych):** Każdy endpoint operujący na zasobie identyfikowanym przez ID musi weryfikować, że zasób należy do zalogowanego użytkownika, przed jakąkolwiek modyfikacją i zapisem zdarzenia audytowego. Próba dostępu do cudzego zasobu musi zwracać `404`, aby nie ujawniać jego istnienia.
 
 ## 6. Makiety (Propozycja)
 

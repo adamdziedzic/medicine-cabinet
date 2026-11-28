@@ -53,6 +53,13 @@
 - Dodano testy jednostkowe (TDD: RED na brakującym parametrze konstruktora → GREEN), zaktualizowano `SPEC.md` (FR-4)
 - Weryfikacja: `./gradlew build` przechodzi
 
+**Izolacja danych w endpointsie stock (✅ DONE)**
+- Powód: IDOR – `POST /api/medications/{id}/stock` nie pobierał `Principal`, a serwis aktualizował lek znaleziony po ID bez sprawdzenia właściciela (potwierdzone realnym żądaniem: zmiana cudzego zapasu 29 → 1028)
+- `AddStockCommand` zawiera teraz `userId`; `MedicationController` przekazuje `UserId.fromString(principal.name)`; serwis odrzuca cudzy lek tym samym `IllegalArgumentException` co nieistniejący (`404`)
+- Testy TDD: RED na brakujący parametr konstruktora, GREEN po implementacji; dodany test odrzucenia cudzego leku bez `save()` i bez zdarzenia audytowego; test kontrolera sprawdza `userId` w komendzie
+- Zaktualizowano `SPEC.md` (NFR-S8)
+- Weryfikacja: `./gradlew build` przechodzi; realna próba ataku dwoma użytkownikami na działającym JARze zwraca 404 i nie zmienia zapasu
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

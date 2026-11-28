@@ -82,7 +82,11 @@ class MedicationManagementService(
     override fun addStock(command: AddStockCommand): Medication {
         val medication = medicationRepository.findById(command.medicationId)
             ?: throw IllegalArgumentException("Medication not found with ID: ${command.medicationId.value}")
-        
+
+        if (medication.userId != command.userId) {
+            throw IllegalArgumentException("Medication not found with ID: ${command.medicationId.value}")
+        }
+
         val updatedMedication = medication.increaseStock(command.amount)
         val saved = medicationRepository.save(updatedMedication)
 

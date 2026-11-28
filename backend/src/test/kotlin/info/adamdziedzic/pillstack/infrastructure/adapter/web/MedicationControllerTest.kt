@@ -110,7 +110,9 @@ class MedicationControllerTest {
         mockMvc.perform(post("/api/medications/${medId.value}/stock").with(csrf())
             .contentType(MediaType.APPLICATION_JSON).content("""{"amount":30}"""))
             .andExpect(status().isOk())
-        verify(addStockUseCase).addStock(argThat { medicationId == medId && amount == 30 })
+        verify(addStockUseCase).addStock(argThat {
+            medicationId == medId && amount == 30 && userId == this@MedicationControllerTest.userId
+        })
     }
 
     @Test
