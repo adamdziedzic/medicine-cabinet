@@ -1,7 +1,9 @@
 package com.github.pigeon.security;
 
+import jakarta.servlet.SessionCookieConfig;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -74,8 +76,21 @@ class WebSecurityConfiguration {
     }
 
     @Bean
+    ServletContextInitializer sessionCookieInitializer(
+            @Value("${pillstack.cookies.secure:false}") boolean secureCookies
+    ) {
+        return servletContext -> {
+            SessionCookieConfig cookie = servletContext.getSessionCookieConfig();
+            cookie.setHttpOnly(true);
+            cookie.setSecure(secureCookies);
+            cookie.setAttribute("SameSite", "Lax");
+        };
+    }
+
+    @Bean
     RememberMeServices rememberMeServices(
-            @Value("${pillstack.remember-me.key:dev-only-key}") String rememberMeKey
+            @Value("${pillstack.remember-me.key:dev-only-key}") String rememberMeKey,
+            @Value("${pillstack.cookies.secure:false}") boolean secureCookies
     ) {
         UserDetailsService userDetailsService = username -> User.withUsername(username)
                 .password(username)
@@ -84,6 +99,10 @@ class WebSecurityConfiguration {
         TokenBasedRememberMeServices services = new TokenBasedRememberMeServices(rememberMeKey, userDetailsService);
         services.setAlwaysRemember(true);
         services.setTokenValiditySeconds(30 * 24 * 60 * 60);
+        services.setCookieCustomizer(cookie -> {
+            cookie.setSecure(secureCookies);
+            cookie.setAttribute("SameSite", "Lax");
+        });
         return services;
     }
 

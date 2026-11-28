@@ -101,6 +101,7 @@ Add the following variables:
 | `DATABASE_PASSWORD` | `${{Postgres.PGPASSWORD}}` | Railway reference to PostgreSQL password |
 | `PILLSTACK_BASE_URL` | `https://your-app.up.railway.app` | Your Railway public URL |
 | `PILLSTACK_REMEMBER_ME_KEY` | long random string | Secret used to sign the 30-day remember-me cookie; changing it logs everyone out |
+| `PILLSTACK_COOKIES_SECURE` | `true` (prod) | Adds `Secure` to `JSESSIONID` and `remember-me`; set `false` only for local HTTP |
 | `SENDGRID_API_KEY` | `SG.xxxxx...` | From SendGrid step 1.3 |
 | `SENDGRID_FROM_EMAIL` | `yourname@gmail.com` | Verified sender email from step 1.2 |
 | `VAPID_PUBLIC_KEY` | `BDd3_hVL9fZi...` | From step 2 |
@@ -248,6 +249,7 @@ Expected: `{"status":"UP"}`
 | `DATABASE_PASSWORD` | No | from URL | Database password |
 | `PILLSTACK_BASE_URL` | Yes | — | Public URL of the app |
 | `PILLSTACK_REMEMBER_ME_KEY` | Yes | `dev-only-key` (dev only) | Secret signing the 30-day remember-me cookie |
+| `PILLSTACK_COOKIES_SECURE` | No | `true` in prod, `false` in dev | Adds `Secure` and `SameSite=Lax` to session and remember-me cookies |
 | `SENDGRID_API_KEY` | Yes | — | SendGrid API key |
 | `SENDGRID_FROM_EMAIL` | Yes | — | Verified sender email |
 | `VAPID_PUBLIC_KEY` | No | — | Web push VAPID public key |

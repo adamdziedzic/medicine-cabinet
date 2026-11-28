@@ -83,6 +83,14 @@
 - `PRODUCTION_GUIDE.md`: zamiast „8:00/20:00 UTC" podano `Europe/Warsaw`
 - Pozostaje otwarte: harmonogram nadal nie czyta indywidualnych `TimeSlotConfiguration` użytkownika (wybrano minimalną zmianę)
 
+**Twardnienie ciasteczek (✅ DONE)**
+- Powód: `JSESSIONID` i `remember-me` miały tylko `HttpOnly`; brakowało `Secure` i `SameSite`
+- `WebSecurityConfiguration` dodaje `ServletContextInitializer` dla ciasteczka sesyjnego oraz `setCookieCustomizer` dla `remember-me`: `Secure` i `SameSite=Lax`, gdy `pillstack.cookies.secure` jest włączone
+- `application.yaml`: domyślnie `false` (lokalny HTTP działa); `application-prod.yaml`: `true` z możliwością nadpisania przez `PILLSTACK_COOKIES_SECURE`
+- Test TDD (RED na brak nowych metod i flag, GREEN po implementacji) sprawdza oba ciasteczka; zaktualizowano `SPEC.md` (FR-1d) i przewodnik produkcyjny
+- CSRF pozostaje wyłączone – `SameSite` jest tylko częściową ochroną, pełne CSRF wymagałoby odrębnej zmiany w frontendzie
+- Weryfikacja: pełny build oraz realne `Set-Cookie` z JAR-a z włączonym `Secure`
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:
