@@ -46,7 +46,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-10:** System przy dodawaniu zakupu musi oferować szybki wybór (np. 30, 60, 90 szt.) oraz pole do wpisania niestandardowej liczby.
 * **FR-10a:** System musi udostępniać endpoint i UI do dodawania zapasu leku (Dodaj Zapas) — użytkownik wybiera lek i podaje liczbę jednostek do dodania.
 * **FR-11:** System musi codziennie przeliczać przewidywaną datę wyczerpania zapasu dla każdego leku (Aktualny stan / Suma dawek dziennych).
-* **FR-12:** System musi wysłać powiadomienie ostrzegawcze dokładnie na 14 dni przed przewidywaną datą wyczerpania zapasu leku.
+* **FR-12:** System musi wysłać powiadomienie ostrzegawcze dokładnie na 14 dni przed przewidywaną datą wyczerpania zapasu leku. Harmonogram przypomnień slotowych działa w strefie czasowej `Europe/Warsaw`.
 
 ### 4.5. Historia i Logi (Audit Log)
 * **FR-13:** System musi rejestrować każde zdarzenie (zażycie, pominięcie, zakup, edycja stanu) w formie tekstowej listy.

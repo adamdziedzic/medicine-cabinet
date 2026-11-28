@@ -76,6 +76,13 @@
 - Testy TDD: RED na brak `loginSuccess` w verify i na brak komponentu, GREEN po implementacji; zaktualizowano `SPEC.md` (FR-1c)
 - Weryfikacja: testy backendu i frontendu, pełny build, realne HTTP z cookie remember-me po restarcie backendu
 
+**Strefa czasowa powiadomień (✅ DONE)**
+- Powód: cron 8:00/20:00 działał w domyślnej strefie serwera (UTC na Railway), więc w Polsce powiadomienia przychodziły ok. 10:00/22:00 latem
+- `@Scheduled` w `DoseReminderScheduler` ma teraz `zone = "Europe/Warsaw"` dla obu slotów
+- Test jednostkowy (TDD: RED na brak strefy, GREEN po zmianie) sprawdza adnotację obu metod
+- `PRODUCTION_GUIDE.md`: zamiast „8:00/20:00 UTC" podano `Europe/Warsaw`
+- Pozostaje otwarte: harmonogram nadal nie czyta indywidualnych `TimeSlotConfiguration` użytkownika (wybrano minimalną zmianę)
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:
@@ -563,7 +570,7 @@ info.adamdziedzic.pillstack/
 
 2. **Grupowe akcje slotowe:** Każdy slot (Rano / Wieczór) ma oddzielną stronę z listą leków i dwoma przyciskami: "Weź" (przyjmij całą grupę) i "Pomiń" (pomiń całą grupę). Nie ma akcji per lek ani przycisku "Wziąłem wszystkie" na jednym ekranie. Leki z niewystarczającym stanem są automatycznie pomijane przy Weź.
 
-3. **Strefa czasowa:** Godziny powiadomień są przechowywane i przetwarzane w UTC.
+3. **Strefa czasowa:** Harmonogram powiadomień (08:00/20:00) działa w strefie `Europe/Warsaw`. Godziny w `TimeSlotConfiguration` są `LocalTime` i obecnie nie są używane przez harmonogram.
 
 4. **Wielokrotne urządzenia:** Użytkownik może być zalogowany na wielu urządzeniach. Powiadomienia Push idą na wszystkie urządzenia. **Kluczowe:** System musi zapewnić idempotencję – dwa kliknięcia "Weź" na ten sam slot powinny zdjąć dawki tylko raz, nie dwa razy.
 
