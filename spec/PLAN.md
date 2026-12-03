@@ -98,6 +98,17 @@
 - Weryfikacja: 30 testów frontendu, `npm run lint`, `npm run build` i pełny `./gradlew build` przechodzą
 - Zaktualizowano `SPEC.md` (NFR-S9)
 
+**Jedno konto właściciela (✅ DONE)**
+- Powód: `MagicLinkService.generateLink` zakładał konto i domyślne sloty dla każdego nieznanego adresu, więc samo logowanie tworzyło użytkowników
+- `MagicLinkService` tylko szuka istniejącego użytkownika; nieznany e-mail kończy się bez wysyłki i bez zapisu, a kontroler nadal zwraca tę samą odpowiedź
+- Nowy `OwnerAccountInitializer` przy starcie tworzy konto z `PILLSTACK_OWNER_EMAIL` (lub używa istniejącego) i uzupełnia sloty 08:00/20:00; ID jest zgodne z danymi seedowanymi w dev
+- `application.yaml` ma domyślny adres dev, `application-prod.yaml` wymaga `PILLSTACK_OWNER_EMAIL`
+- Zmiana `PILLSTACK_OWNER_EMAIL` przemianowuje istniejące konto (po adresie, stałym ID albo jedynemu kontu), zamiast zakładać nowe i tracić dane
+- Testy TDD: RED na zakładanie konta dla nieznanego adresu, brak inicjalizatora i zmianę adresu właściciela; GREEN po implementacji
+- `PillStackDataSeederConfiguration` działa tylko poza profilem `prod`, więc produkcja nie dostaje przykładowych leków; test w `SpaRoutingTest` pilnuje pustej listy leków
+- Zaktualizowano `SPEC.md` (FR-2) i przewodnik produkcyjny
+- Weryfikacja: pełny build oraz realne HTTP w profilach `dev` i `prod` (nieznany e-mail bez maila; właściciel dostaje link i może się zweryfikować; po restarcie konto istnieje; produkcja ma pustą listę leków)
+
 ## Architektura Pakietów
 
 Struktura pakietów dla `info.adamdziedzic.pillstack`:

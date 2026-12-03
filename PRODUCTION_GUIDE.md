@@ -100,6 +100,7 @@ Add the following variables:
 | `DATABASE_USERNAME` | `${{Postgres.PGUSER}}` | Railway reference to PostgreSQL user |
 | `DATABASE_PASSWORD` | `${{Postgres.PGPASSWORD}}` | Railway reference to PostgreSQL password |
 | `PILLSTACK_BASE_URL` | `https://your-app.up.railway.app` | Your Railway public URL |
+| `PILLSTACK_OWNER_EMAIL` | `yourname@gmail.com` | The only account allowed to log in; created automatically at startup |
 | `PILLSTACK_REMEMBER_ME_KEY` | long random string | Secret used to sign the 30-day remember-me cookie; changing it logs everyone out |
 | `PILLSTACK_COOKIES_SECURE` | `true` (prod) | Adds `Secure` to `JSESSIONID` and `remember-me`; set `false` only for local HTTP |
 | `SENDGRID_API_KEY` | `SG.xxxxx...` | From SendGrid step 1.3 |
@@ -172,11 +173,13 @@ Expected: `{"status":"UP"}`
 ### 5.2 Test Magic Link Login
 
 1. Open `https://your-app.up.railway.app` in a browser
-2. Enter your email address
+2. Enter the address from `PILLSTACK_OWNER_EMAIL`
 3. Click login
 4. Check your inbox for the PillStack login email
 5. Click the "ZALOGUJ SIĘ" button
 6. You should be authenticated and see the dashboard
+
+> PillStack has exactly one account and no registration. Other addresses receive the same generic confirmation but no email. Changing `PILLSTACK_OWNER_EMAIL` renames the existing account instead of creating a new one, so all data is preserved.
 
 ### 5.3 Test Push Notifications
 
@@ -248,6 +251,7 @@ Expected: `{"status":"UP"}`
 | `DATABASE_USERNAME` | No | from URL | Database username |
 | `DATABASE_PASSWORD` | No | from URL | Database password |
 | `PILLSTACK_BASE_URL` | Yes | — | Public URL of the app |
+| `PILLSTACK_OWNER_EMAIL` | Yes | `adam@example.com` (dev only) | The only account allowed to log in |
 | `PILLSTACK_REMEMBER_ME_KEY` | Yes | `dev-only-key` (dev only) | Secret signing the 30-day remember-me cookie |
 | `PILLSTACK_COOKIES_SECURE` | No | `true` in prod, `false` in dev | Adds `Secure` and `SameSite=Lax` to session and remember-me cookies |
 | `SENDGRID_API_KEY` | Yes | — | SendGrid API key |

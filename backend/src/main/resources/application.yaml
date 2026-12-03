@@ -14,6 +14,8 @@ spring:
 pillstack:
   app:
     base-url: ${PILLSTACK_BASE_URL:http://localhost:5173}
+  owner:
+    email: ${PILLSTACK_OWNER_EMAIL:adam@example.com}
   remember-me:
     key: ${PILLSTACK_REMEMBER_ME_KEY:dev-only-key}
   cookies:

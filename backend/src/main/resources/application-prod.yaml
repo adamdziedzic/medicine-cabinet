@@ -11,6 +11,8 @@ spring:
 pillstack:
   app:
     base-url: ${PILLSTACK_BASE_URL}
+  owner:
+    email: ${PILLSTACK_OWNER_EMAIL}
   sendgrid:
     api-key: ${SENDGRID_API_KEY}
     from-email: ${SENDGRID_FROM_EMAIL}

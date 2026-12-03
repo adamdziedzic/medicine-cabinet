@@ -1,5 +1,6 @@
 package com.github.pigeon;
 
+import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -7,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -17,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 "DATABASE_URL=h2:mem:spa;DB_CLOSE_DELAY=-1",
                 "DATABASE_USERNAME=sa",
                 "PILLSTACK_BASE_URL=http://localhost:8080",
+                "PILLSTACK_OWNER_EMAIL=owner@example.com",
                 "SENDGRID_API_KEY=SG.dummy",
                 "SENDGRID_FROM_EMAIL=test@example.com",
                 "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect"
@@ -28,6 +31,14 @@ class SpaRoutingTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private MedicationRepository medicationRepository;
+
+    @Test
+    void doesNotSeedDemoDataInProduction() {
+        assertThat(medicationRepository.findAll()).isEmpty();
+    }
 
     @Test
     void servesLoginDeepLink() throws Exception {

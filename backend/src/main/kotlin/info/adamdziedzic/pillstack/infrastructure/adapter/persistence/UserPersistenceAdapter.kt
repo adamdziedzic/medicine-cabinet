@@ -13,6 +13,10 @@ class UserPersistenceAdapter(
         return springDataRepository.findByEmail(email)?.toDomain()
     }
 
+    override fun findAll(): List<AppUser> {
+        return springDataRepository.findAll().map { it.toDomain() }
+    }
+
     override fun save(user: AppUser): AppUser {
         val entity = user.toEntity()
         val savedEntity = springDataRepository.save(entity)
