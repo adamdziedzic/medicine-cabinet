@@ -39,6 +39,14 @@
 - Zaktualizowano `PRODUCTION_GUIDE.md` (jawna nazwa jar-a i obraz bazowy)
 - Weryfikacja: `docker build -t pillstack:verify .` zakończony sukcesem; kontener uruchomiony z `SPRING_PROFILES_ACTIVE=dev` ma Javę 25 LTS, `/actuator/health` = UP, `/login` = 200 (deep-link SPA działa w kontenerze)
 
+**Wieloetapowy Dockerfile (✅ DONE)**
+- Powód: obraz kopiował JAR z hosta, więc Railway/Docker wymagał wcześniejszego `./gradlew build`; brak jawnego toolchainu frontendu powodował konflikt JVM 21 (backend) vs 25 (obraz budujący)
+- Dockerfile buduje teraz JAR w etapie `eclipse-temurin:21-jdk`, a uruchamia go na `eclipse-temurin:25-jre`
+- `frontend/build.gradle.kts` ma jawny toolchain 21, a `settings.gradle.kts` stałą `rootProject.name = "medicine-cabinet"` (powtarzalna nazwa JAR-a niezależnie od katalogu)
+- `.dockerignore` wyklucza `**/.gradle`, `**/node_modules`, `**/build` i `screenshots`
+- Zaktualizowano `PRODUCTION_GUIDE.md` (rozdział 3.4 i konfiguracja frontendu bez `VITE_VAPID_PUBLIC_KEY`)
+- Weryfikacja: `docker build -t pillstack:verify .` przechodzi, kontener startuje w profilu `prod` z H2, `/actuator/health` = UP; pełny `./gradlew build` zielony
+
 **Normalizacja DATABASE_URL (✅ DONE)**
 - Powód: `application-prod.yaml` używało `${DATABASE_URL}` bez prefiksu `jdbc:`, którego wymaga Hikari; Railway dostarcza `postgresql://…`
 - Zmiana na `${DATABASE_JDBC_URL:jdbc:${DATABASE_URL}}` – opcjonalna zmiana pozwala nadpisać URL (np. dla schematu `postgres://…`)

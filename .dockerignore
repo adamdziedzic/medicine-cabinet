@@ -1,8 +1,5 @@
 .git
+**/.gradle
 **/node_modules
-frontend/build
+**/build
 screenshots
-build/*
-!build/libs
-build/libs/*
-!build/libs/medicine-cabinet.jar

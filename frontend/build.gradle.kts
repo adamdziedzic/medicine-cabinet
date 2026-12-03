@@ -10,6 +10,12 @@ node {
     version = "24.10.0"
 }
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
 tasks.build {
     dependsOn(tasks.named("npmInstall"))
     dependsOn(tasks.named("npmBuild"))

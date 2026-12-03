@@ -114,24 +114,18 @@ Add the following variables:
 > `postgres://…` (without `ql`) or you want to supply a complete JDBC URL, set the optional
 > `DATABASE_JDBC_URL` variable – it takes precedence over `DATABASE_URL`.
 
-### 3.4 Configure Build Command
+### 3.4 Build and Start
 
-Railway needs to build the fat JAR before Docker builds the image. In your Railway service settings:
+**Option A — Dockerfile (Recommended)**:
+Railway auto-detects the Dockerfile. The multi-stage build compiles the fat JAR with `eclipse-temurin:21-jdk` and runs it on `eclipse-temurin:25-jre`, so no local build or Railway build command is needed. The image already sets `SPRING_PROFILES_ACTIVE=prod`.
 
-**Option A — Nixpacks (Recommended)**:
-Railway auto-detects Gradle. Set these in service **Settings**:
+**Option B — Nixpacks**:
+If you prefer a native build, Railway auto-detects Gradle. In service **Settings** set:
 
 - **Build Command**: `./gradlew build -x test`
 - **Start Command**: `java -jar build/libs/medicine-cabinet.jar`
 
-With this approach, Railway builds natively without Docker. Make sure `SPRING_PROFILES_ACTIVE=prod` is in your env vars.
-
-**Option B — Dockerfile**:
-If using the Dockerfile, you need to pre-build the JAR. Update the Dockerfile to a multi-stage build, or use Railway's build command:
-
-- **Build Command**: `./gradlew build -x test`
-
-The existing Dockerfile uses `eclipse-temurin:25-jre`, copies `build/libs/medicine-cabinet.jar` and sets `SPRING_PROFILES_ACTIVE=prod`.
+With this approach, Railway builds without Docker. Make sure `SPRING_PROFILES_ACTIVE=prod` is in your env vars.
 
 ### 3.5 Generate a Domain
 
@@ -148,15 +142,7 @@ Railway auto-deploys on every push to your main branch. You can also trigger a m
 
 ## 4. Frontend Configuration
 
-The frontend needs the VAPID public key for push notification subscriptions.
-
-In `frontend/.env.production` (or as a Railway build-time env var):
-
-```
-VITE_VAPID_PUBLIC_KEY=BDd3_hVL9fZi...
-```
-
-This must match the `VAPID_PUBLIC_KEY` you set on Railway.
+No frontend environment variable or rebuild is needed. The frontend fetches the VAPID public key from `GET /api/push/vapid-key`, so just set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on the backend (step 3.3). Keep the same key pair — changing it invalidates all existing push subscriptions.
 
 ---
 
@@ -256,6 +242,6 @@ Expected: `{"status":"UP"}`
 | `PILLSTACK_COOKIES_SECURE` | No | `true` in prod, `false` in dev | Adds `Secure` and `SameSite=Lax` to session and remember-me cookies |
 | `SENDGRID_API_KEY` | Yes | — | SendGrid API key |
 | `SENDGRID_FROM_EMAIL` | Yes | — | Verified sender email |
-| `VAPID_PUBLIC_KEY` | No | — | Web push VAPID public key |
-| `VAPID_PRIVATE_KEY` | No | — | Web push VAPID private key |
+| `VAPID_PUBLIC_KEY` | No (required for push) | — | Web push VAPID public key |
+| `VAPID_PRIVATE_KEY` | No (required for push) | — | Web push VAPID private key |
 | `PORT` | No | `8080` | HTTP port (set by Railway) |
