@@ -80,6 +80,12 @@ Click on your app service (not the database) → **Variables** tab.
 > `jdbc:` automatically: `${DATABASE_JDBC_URL:jdbc:${DATABASE_URL}}`. If your provider uses
 > `postgres://…` (without `ql`) or you want to supply a complete JDBC URL, set the optional
 > `DATABASE_JDBC_URL` variable – it takes precedence over `DATABASE_URL`.
+>
+> **Railway note**: Railway's `${{Postgres.DATABASE_URL}}` embeds credentials in the authority
+> (`postgresql://postgres:password@postgres.railway.internal:5432/railway`), which the PostgreSQL
+> JDBC driver does not parse. On Railway set `DATABASE_JDBC_URL` to
+> `jdbc:postgresql://postgres.railway.internal:5432/railway` and pass credentials separately via
+> `DATABASE_USERNAME` / `DATABASE_PASSWORD`.
 
 ### 2.4 Build and Start
 
