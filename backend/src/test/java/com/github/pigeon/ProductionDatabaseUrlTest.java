@@ -39,9 +39,7 @@ class ProductionDatabaseUrlTest {
     private ConfigurableApplicationContext run(String... properties) {
         List<String> all = new ArrayList<>(List.of(
                 "spring.profiles.active=prod",
-                "PILLSTACK_BASE_URL=http://localhost",
-                "SENDGRID_API_KEY=SG.dummy",
-                "SENDGRID_FROM_EMAIL=test@example.com"
+                "PILLSTACK_OWNER_PASSWORD=test-password"
         ));
         all.addAll(List.of(properties));
         return new SpringApplicationBuilder(MinimalApplication.class)

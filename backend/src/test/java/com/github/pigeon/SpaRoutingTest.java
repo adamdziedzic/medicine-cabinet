@@ -20,8 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 "DATABASE_USERNAME=sa",
                 "PILLSTACK_BASE_URL=http://localhost:8080",
                 "PILLSTACK_OWNER_EMAIL=owner@example.com",
-                "SENDGRID_API_KEY=SG.dummy",
-                "SENDGRID_FROM_EMAIL=test@example.com",
+                "PILLSTACK_OWNER_PASSWORD=test-password",
                 "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect"
         }
 )
@@ -51,7 +50,6 @@ class SpaRoutingTest {
     void servesSlotAndAuditDeepLinks() throws Exception {
         mockMvc.perform(get("/slot/morning")).andExpect(forwardedUrl("/index.html"));
         mockMvc.perform(get("/audit-log")).andExpect(forwardedUrl("/index.html"));
-        mockMvc.perform(get("/auth/verify?token=abc")).andExpect(forwardedUrl("/index.html"));
     }
 
     @Test

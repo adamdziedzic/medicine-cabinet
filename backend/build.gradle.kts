@@ -23,7 +23,6 @@ dependencies {
     implementation(libs.webpush)
     implementation(libs.bouncycastle)
     implementation(libs.httpclient)
-    implementation(libs.sendgrid)
 
     implementation(libs.flyway.core)
     implementation(libs.flyway.database.postgresql)

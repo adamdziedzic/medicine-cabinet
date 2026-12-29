@@ -3,11 +3,17 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import LoginPage from "./LoginPage.tsx";
 
-function mockFetch(ok: boolean) {
+const navigateMock = vi.fn();
+
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => navigateMock,
+}));
+
+function mockFetch(status: number) {
   const fn = vi.fn().mockResolvedValue({
-    ok,
-    status: ok ? 200 : 500,
-    statusText: ok ? "OK" : "Internal Server Error",
+    ok: status >= 200 && status < 300,
+    status,
+    statusText: "",
     type: "basic",
     clone() {
       return this;
@@ -21,18 +27,17 @@ function mockFetch(ok: boolean) {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  navigateMock.mockClear();
 });
 
 describe("LoginPage", () => {
-  it("should submit email and call login endpoint", async () => {
-    const fetchMock = mockFetch(true);
+  it("should submit password and navigate to dashboard", async () => {
+    const fetchMock = mockFetch(200);
     render(<LoginPage />);
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText(/adres email/i), "test@example.com");
-    await user.click(
-      screen.getByRole("button", { name: /wyślij link logowania/i }),
-    );
+    await user.type(screen.getByLabelText(/hasło/i), "Kot-Stol-1666");
+    await user.click(screen.getByRole("button", { name: /zaloguj się/i }));
 
     await waitFor(() => {
       const postCall = (fetchMock.mock.calls as [string, RequestInit][]).find(
@@ -40,34 +45,33 @@ describe("LoginPage", () => {
           url.includes("/api/auth/login") && opts?.method === "POST",
       );
       expect(postCall).toBeTruthy();
-      const body = JSON.parse(postCall![1].body as string);
-      expect(body.email).toBe("test@example.com");
+      expect(JSON.parse(postCall![1].body as string).password).toBe(
+        "Kot-Stol-1666",
+      );
+      expect(navigateMock).toHaveBeenCalledWith({ to: "/" });
     });
   });
 
-  it("should display success message after submission", async () => {
-    mockFetch(true);
+  it("should display error for wrong password", async () => {
+    mockFetch(401);
     render(<LoginPage />);
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText(/adres email/i), "test@example.com");
-    await user.click(
-      screen.getByRole("button", { name: /wyślij link logowania/i }),
-    );
+    await user.type(screen.getByLabelText(/hasło/i), "wrong");
+    await user.click(screen.getByRole("button", { name: /zaloguj się/i }));
 
-    expect(await screen.findByText(/sprawdź swoją skrzynkę/i)).toBeTruthy();
+    expect(await screen.findByText(/nieprawidłowe hasło/i)).toBeTruthy();
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  it("should display error message on failure", async () => {
-    mockFetch(false);
+  it("should display generic error on server failure", async () => {
+    mockFetch(500);
     render(<LoginPage />);
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText(/adres email/i), "test@example.com");
-    await user.click(
-      screen.getByRole("button", { name: /wyślij link logowania/i }),
-    );
+    await user.type(screen.getByLabelText(/hasło/i), "secret");
+    await user.click(screen.getByRole("button", { name: /zaloguj się/i }));
 
-    expect(await screen.findByText(/nie udało się wysłać linku/i)).toBeTruthy();
+    expect(await screen.findByText(/nie udało się zalogować/i)).toBeTruthy();
   });
 });

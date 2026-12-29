@@ -52,7 +52,7 @@ class WebSecurityConfiguration {
             );
         } else {
             http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
-                    .requestMatchers("/api/auth/login", "/api/auth/verify").permitAll()
+                    .requestMatchers("/api/auth/login").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
                     .requestMatchers("/api/**").authenticated()
                     .requestMatchers("/", "/login", "/auth/verify", "/slot/**", "/audit-log").permitAll()
@@ -61,7 +61,7 @@ class WebSecurityConfiguration {
             if (environment.matchesProfiles("default")) {
                 http.formLogin(Customizer.withDefaults());
             } else if (environment.matchesProfiles("prod")) {
-                // Session-based auth for magic link flow
+                // Session-based auth for password login
                 http.sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 );

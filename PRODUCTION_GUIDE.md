@@ -1,56 +1,18 @@
 # PillStack Production Deployment Guide
 
-Step-by-step guide to deploy PillStack on Railway with PostgreSQL and SendGrid.
+Step-by-step guide to deploy PillStack on Railway with PostgreSQL. Authentication uses a single owner password — no external email service is required.
 
-**Cost target**: $0/month (Railway free tier: $5 credit/month, SendGrid free: 100 emails/day)
+**Cost target**: $0/month (Railway free tier: $5 credit/month)
 
 ## Prerequisites
 
 - GitHub account (repository with PillStack code)
 - Railway account (https://railway.app — sign up with GitHub)
-- SendGrid account (https://sendgrid.com — free tier)
+- Railway CLI (`npm i -g @railway/cli`) if deploying from the command line
 
 ---
 
-## 1. SendGrid Setup
-
-### 1.1 Create a SendGrid Account
-
-1. Go to https://signup.sendgrid.com/
-2. Sign up for a free account (100 emails/day)
-3. Complete email verification
-
-### 1.2 Verify a Sender Identity
-
-SendGrid requires sender verification before you can send emails.
-
-**Single Sender Verification** (quickest for personal projects):
-
-1. Go to **Settings → Sender Authentication → Single Sender Verification**
-2. Click **Create a Sender**
-3. Fill in:
-   - **From Name**: `PillStack`
-   - **From Email**: your personal email (e.g., `yourname@gmail.com`)
-   - **Reply To**: same email
-   - **Company Address**: your address (required by CAN-SPAM)
-4. Click **Create**
-5. Check your inbox and click the verification link
-
-### 1.3 Create an API Key
-
-1. Go to **Settings → API Keys**
-2. Click **Create API Key**
-3. Name it `pillstack-production`
-4. Select **Restricted Access**:
-   - **Mail Send → Mail Send**: Full Access
-   - Everything else: No Access
-5. Click **Create & View**
-6. **Copy the API key immediately** — you won't be able to see it again
-7. Save it securely (you'll need it for Railway env vars)
-
----
-
-## 2. Generate VAPID Keys (Push Notifications)
+## 1. Generate VAPID Keys (Push Notifications)
 
 VAPID keys are required for web push notifications.
 
@@ -70,28 +32,34 @@ Save both keys — set them as Railway variables (`VAPID_PUBLIC_KEY`, `VAPID_PRI
 
 ---
 
-## 3. Railway Setup
+## 2. Railway Setup
 
-### 3.1 Create a Railway Project
+### 2.1 Create a Railway Project
 
 1. Go to https://railway.app/new
 2. Click **Deploy from GitHub Repo**
 3. Select your PillStack repository
 4. Railway will auto-detect the Dockerfile
 
-### 3.2 Add PostgreSQL Database
+Or via CLI:
+```bash
+railway login
+railway init --name pillstack
+railway add -d postgres
+railway add --repo adamdziedzic/medicine-cabinet --branch main
+```
+
+### 2.2 Add PostgreSQL Database
 
 1. In your Railway project, click **+ New**
 2. Select **Database → PostgreSQL**
 3. Railway provisions the database automatically
 4. Click on the PostgreSQL service → **Variables** tab
-5. Note the `DATABASE_URL` — Railway makes this available automatically
+5. Note `DATABASE_URL`, `PGUSER` and `PGPASSWORD` — Railway exposes them as references
 
-### 3.3 Configure Environment Variables
+### 2.3 Configure Environment Variables
 
 Click on your app service (not the database) → **Variables** tab.
-
-Add the following variables:
 
 | Variable | Value | Description |
 |----------|-------|-------------|
@@ -99,14 +67,13 @@ Add the following variables:
 | `DATABASE_JDBC_URL` | _(optional)_ | Full JDBC URL override, e.g. `jdbc:postgresql://host:5432/db` |
 | `DATABASE_USERNAME` | `${{Postgres.PGUSER}}` | Railway reference to PostgreSQL user |
 | `DATABASE_PASSWORD` | `${{Postgres.PGPASSWORD}}` | Railway reference to PostgreSQL password |
-| `PILLSTACK_BASE_URL` | `https://your-app.up.railway.app` | Your Railway public URL |
-| `PILLSTACK_OWNER_EMAIL` | `yourname@gmail.com` | The only account allowed to log in; created automatically at startup |
+| `SPRING_PROFILES_ACTIVE` | `prod` | Spring profile (also set in the Dockerfile) |
+| `PILLSTACK_OWNER_EMAIL` | `yourname@gmail.com` | The only account; created automatically at startup |
+| `PILLSTACK_OWNER_PASSWORD` | your passphrase | Password used by `POST /api/auth/login` (stored as BCrypt hash in memory) |
 | `PILLSTACK_REMEMBER_ME_KEY` | long random string | Secret used to sign the 30-day remember-me cookie; changing it logs everyone out |
 | `PILLSTACK_COOKIES_SECURE` | `true` (prod) | Adds `Secure` to `JSESSIONID` and `remember-me`; set `false` only for local HTTP |
-| `SENDGRID_API_KEY` | `SG.xxxxx...` | From SendGrid step 1.3 |
-| `SENDGRID_FROM_EMAIL` | `yourname@gmail.com` | Verified sender email from step 1.2 |
-| `VAPID_PUBLIC_KEY` | `BDd3_hVL9fZi...` | From step 2 |
-| `VAPID_PRIVATE_KEY` | `3KzvKMwJF...` | From step 2 |
+| `VAPID_PUBLIC_KEY` | `BDd3_hVL9fZi...` | From step 1 |
+| `VAPID_PRIVATE_KEY` | `3KzvKMwJF...` | From step 1 |
 
 > **Note on DATABASE_URL**: Railway provides `postgresql://user:pass@host:port/dbname`.
 > Spring Boot needs the JDBC form (`jdbc:postgresql://…`), so `application-prod.yaml` prepends
@@ -114,7 +81,7 @@ Add the following variables:
 > `postgres://…` (without `ql`) or you want to supply a complete JDBC URL, set the optional
 > `DATABASE_JDBC_URL` variable – it takes precedence over `DATABASE_URL`.
 
-### 3.4 Build and Start
+### 2.4 Build and Start
 
 **Option A — Dockerfile (Recommended)**:
 Railway auto-detects the Dockerfile. The multi-stage build compiles the fat JAR with `eclipse-temurin:21-jdk` and runs it on `eclipse-temurin:25-jre`, so no local build or Railway build command is needed. The image already sets `SPRING_PROFILES_ACTIVE=prod`.
@@ -127,28 +94,29 @@ If you prefer a native build, Railway auto-detects Gradle. In service **Settings
 
 With this approach, Railway builds without Docker. Make sure `SPRING_PROFILES_ACTIVE=prod` is in your env vars.
 
-### 3.5 Generate a Domain
+### 2.5 Generate a Domain
 
 1. In your service settings → **Networking**
 2. Click **Generate Domain** to get a `*.up.railway.app` URL
-3. Copy this URL
-4. Update the `PILLSTACK_BASE_URL` variable to match (e.g., `https://pillstack-production.up.railway.app`)
+3. Copy this URL (e.g. `https://medicine-cabinet-production.up.railway.app`)
 
-### 3.6 Deploy
+Or via CLI: `railway domain -s <service>`
+
+### 2.6 Deploy
 
 Railway auto-deploys on every push to your main branch. You can also trigger a manual deploy from the Railway dashboard.
 
 ---
 
-## 4. Frontend Configuration
+## 3. Frontend Configuration
 
-No frontend environment variable or rebuild is needed. The frontend fetches the VAPID public key from `GET /api/push/vapid-key`, so just set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on the backend (step 3.3). Keep the same key pair — changing it invalidates all existing push subscriptions.
+No frontend environment variable or rebuild is needed. The frontend fetches the VAPID public key from `GET /api/push/vapid-key`, so just set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on the backend (step 2.3). Keep the same key pair — changing it invalidates all existing push subscriptions.
 
 ---
 
-## 5. Verify Deployment
+## 4. Verify Deployment
 
-### 5.1 Health Check
+### 4.1 Health Check
 
 ```bash
 curl https://your-app.up.railway.app/actuator/health
@@ -156,34 +124,24 @@ curl https://your-app.up.railway.app/actuator/health
 
 Expected: `{"status":"UP"}`
 
-### 5.2 Test Magic Link Login
+### 4.2 Test Password Login
 
 1. Open `https://your-app.up.railway.app` in a browser
-2. Enter the address from `PILLSTACK_OWNER_EMAIL`
-3. Click login
-4. Check your inbox for the PillStack login email
-5. Click the "ZALOGUJ SIĘ" button
-6. You should be authenticated and see the dashboard
+2. Enter the value of `PILLSTACK_OWNER_PASSWORD`
+3. You should be authenticated and see the dashboard
+4. A wrong password returns `401` with `{"error":"Nieprawidłowe hasło"}`
 
-> PillStack has exactly one account and no registration. Other addresses receive the same generic confirmation but no email. Changing `PILLSTACK_OWNER_EMAIL` renames the existing account instead of creating a new one, so all data is preserved.
+> PillStack has exactly one account and no registration. Changing `PILLSTACK_OWNER_EMAIL` renames the existing account instead of creating a new one, so all data is preserved. Changing `PILLSTACK_OWNER_PASSWORD` changes the login password without touching data.
 
-### 5.3 Test Push Notifications
+### 4.3 Test Push Notifications
 
 1. After logging in, allow push notification permission when prompted
 2. Wait for the next scheduled reminder (08:00 or 20:00 `Europe/Warsaw`)
-3. Or check the push subscription was saved via browser dev tools
+3. Or check that the push subscription was saved via browser dev tools
 
 ---
 
-## 6. Troubleshooting
-
-### Emails not sending
-
-1. Check Railway logs for SendGrid errors
-2. Verify `SENDGRID_API_KEY` is correct (starts with `SG.`)
-3. Verify `SENDGRID_FROM_EMAIL` matches a verified sender in SendGrid
-4. Check SendGrid dashboard → **Activity** for delivery status
-5. Check spam folder
+## 5. Troubleshooting
 
 ### Database connection errors
 
@@ -203,23 +161,24 @@ Expected: `{"status":"UP"}`
 
 1. The `prod` profile uses session-based auth (not JWT)
 2. Ensure `SPRING_PROFILES_ACTIVE=prod` is set (the Dockerfile sets this by default)
-3. Check that `/api/auth/login` and `/api/auth/verify` are accessible without auth
+3. Check that `POST /api/auth/login` is accessible without auth
+4. Remember-me cookies are signed with `PILLSTACK_REMEMBER_ME_KEY`; changing it invalidates existing sessions
 
 ### Push notifications not working
 
-1. Verify VAPID keys match between backend env vars and frontend config
+1. Verify VAPID keys are set on the backend
 2. Check browser console for service worker registration errors
 3. Ensure the app is served over HTTPS (Railway provides this by default)
+4. On iOS, add the app to the home screen and enable notifications in the app
 
 ---
 
-## 7. Cost Summary
+## 6. Cost Summary
 
 | Service | Tier | Monthly Cost | Limits |
 |---------|------|-------------|--------|
 | Railway | Free (Trial) | $0 ($5 credit) | 500 hours execution, 512 MB RAM, 1 GB disk |
 | PostgreSQL (Railway) | Included | $0 (from $5 credit) | Shared instance |
-| SendGrid | Free | $0 | 100 emails/day |
 | **Total** | | **$0/month** | |
 
 > **Note**: Railway's free trial provides $5 of credit. A single small app with PostgreSQL
@@ -228,20 +187,18 @@ Expected: `{"status":"UP"}`
 
 ---
 
-## 8. Environment Variables Reference
+## 7. Environment Variables Reference
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `SPRING_PROFILES_ACTIVE` | Yes | `prod` (set in Dockerfile) | Spring profile |
-| `DATABASE_URL` | Yes | — | PostgreSQL JDBC URL |
+| `DATABASE_URL` | Yes | — | PostgreSQL URL (auto-prefixed with `jdbc:`) |
 | `DATABASE_USERNAME` | No | from URL | Database username |
 | `DATABASE_PASSWORD` | No | from URL | Database password |
-| `PILLSTACK_BASE_URL` | Yes | — | Public URL of the app |
 | `PILLSTACK_OWNER_EMAIL` | Yes | `adam@example.com` (dev only) | The only account allowed to log in |
+| `PILLSTACK_OWNER_PASSWORD` | Yes | `dev-only-password` (dev only) | Owner login password |
 | `PILLSTACK_REMEMBER_ME_KEY` | Yes | `dev-only-key` (dev only) | Secret signing the 30-day remember-me cookie |
 | `PILLSTACK_COOKIES_SECURE` | No | `true` in prod, `false` in dev | Adds `Secure` and `SameSite=Lax` to session and remember-me cookies |
-| `SENDGRID_API_KEY` | Yes | — | SendGrid API key |
-| `SENDGRID_FROM_EMAIL` | Yes | — | Verified sender email |
 | `VAPID_PUBLIC_KEY` | No (required for push) | — | Web push VAPID public key |
 | `VAPID_PRIVATE_KEY` | No (required for push) | — | Web push VAPID private key |
 | `PORT` | No | `8080` | HTTP port (set by Railway) |

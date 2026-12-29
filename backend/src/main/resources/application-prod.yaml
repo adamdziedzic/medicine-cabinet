@@ -9,13 +9,9 @@ spring:
     lazy-initialization: false
 
 pillstack:
-  app:
-    base-url: ${PILLSTACK_BASE_URL}
   owner:
     email: ${PILLSTACK_OWNER_EMAIL}
-  sendgrid:
-    api-key: ${SENDGRID_API_KEY}
-    from-email: ${SENDGRID_FROM_EMAIL}
+    password: ${PILLSTACK_OWNER_PASSWORD}
   vapid:
     public-key: ${VAPID_PUBLIC_KEY:}
     private-key: ${VAPID_PRIVATE_KEY:}

@@ -9,7 +9,6 @@ import Dashboard from "./Dashboard.tsx";
 import SlotPage from "./SlotPage.tsx";
 import AuditLogView from "./AuditLogView.tsx";
 import LoginPage from "./LoginPage.tsx";
-import VerifyPage from "./VerifyPage.tsx";
 import api from "./api.ts";
 
 async function checkAuth() {
@@ -47,15 +46,6 @@ const loginRoute = createRoute({
   component: LoginPage,
 });
 
-const verifyRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/auth/verify",
-  component: VerifyPage,
-  validateSearch: (search: Record<string, unknown>) => ({
-    token: (search.token as string) || "",
-  }),
-});
-
 async function requireAuth() {
   const isAuthenticated = await checkAuth();
   if (!isAuthenticated) {
@@ -89,7 +79,6 @@ const routeTree = rootRoute.addChildren([
   slotRoute,
   auditLogRoute,
   loginRoute,
-  verifyRoute,
 ]);
 
 export const router = createRouter({ routeTree });

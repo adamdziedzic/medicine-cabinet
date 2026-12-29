@@ -1,38 +1,30 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "@tanstack/react-router";
 import api from "./api.ts";
 
 interface LoginFormData {
-  email: string;
+  password: string;
 }
 
 export default function LoginPage() {
-  const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
   const { register, handleSubmit, formState } = useForm<LoginFormData>();
 
   async function onSubmit(data: LoginFormData) {
     setError(null);
     try {
       await api.url("/api/auth/login").post(data).res();
-      setSubmitted(true);
-    } catch {
-      setError("Nie udało się wysłać linku logowania. Spróbuj ponownie.");
+      navigate({ to: "/" });
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      setError(
+        status === 401
+          ? "Nieprawidłowe hasło."
+          : "Nie udało się zalogować. Spróbuj ponownie.",
+      );
     }
-  }
-
-  if (submitted) {
-    return (
-      <div className="text-center space-y-4">
-        <h2 className="text-xl font-semibold text-slate-100">
-          Sprawdź swoją skrzynkę
-        </h2>
-        <p className="text-slate-300">
-          Link logowania został wysłany na podany adres email. Kliknij w link,
-          aby się zalogować.
-        </p>
-      </div>
-    );
   }
 
   return (
@@ -49,21 +41,22 @@ export default function LoginPage() {
 
       <div>
         <label
-          htmlFor="email"
+          htmlFor="password"
           className="block text-sm font-medium text-slate-300 mb-1"
         >
-          Adres email
+          Hasło
         </label>
         <input
-          id="email"
-          type="email"
-          {...register("email", { required: "Email jest wymagany" })}
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          {...register("password", { required: "Hasło jest wymagane" })}
           className="w-full rounded-lg bg-slate-700/50 border border-slate-600 px-4 py-2.5 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-          placeholder="twoj@email.com"
+          placeholder="Wpisz hasło"
         />
-        {formState.errors.email && (
+        {formState.errors.password && (
           <p className="mt-1 text-sm text-red-400">
-            {formState.errors.email.message}
+            {formState.errors.password.message}
           </p>
         )}
       </div>
@@ -73,7 +66,7 @@ export default function LoginPage() {
         disabled={formState.isSubmitting}
         className="w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white hover:bg-blue-500 active:bg-blue-700 disabled:opacity-50 transition-colors"
       >
-        {formState.isSubmitting ? "Wysyłanie..." : "Wyślij link logowania"}
+        {formState.isSubmitting ? "Logowanie..." : "Zaloguj się"}
       </button>
     </form>
   );

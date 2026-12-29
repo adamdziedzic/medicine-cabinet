@@ -28,7 +28,6 @@ flyway-database-postgresql = { group = "org.flywaydb", name = "flyway-database-p
 h2 = { group = "com.h2database", name = "h2" }
 httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version = "4.5.14" }
 postgresql = { group = "org.postgresql", name = "postgresql" }
-sendgrid = { group = "com.sendgrid", name = "sendgrid-java", version = "4.10.3" }
 webpush = { group = "nl.martijndwars", name = "web-push", version = "5.1.2" }
 
 [plugins]

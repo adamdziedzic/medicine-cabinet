@@ -2,6 +2,13 @@
 
 ## Status Migracji
 
+**Logowanie hasłem właściciela bez maila (✅ DONE)**
+- Powód: rezygnacja z zewnętrznego dostawcy poczty (SendGrid) upraszcza produkcję do jednej usługi Railway + PostgreSQL
+- Backend: `OwnerPasswordAuthenticator` (BCrypt z `PILLSTACK_OWNER_PASSWORD`), `InvalidPasswordException`, `POST /api/auth/login` przyjmuje `{"password":"..."}` i ustawia sesję + 30-dniowe remember-me
+- Usunięto cały przepływ magic link, e-maili, `TokenCleanupScheduler`, zależność `sendgrid-java` i wymagane zmienne `SENDGRID_*` / `PILLSTACK_BASE_URL`
+- Frontend: `LoginPage` z polem hasła i obsługą błędu 401; usunięto `VerifyPage` i trasę `/auth/verify`
+- Testy: `OwnerPasswordAuthenticatorTest`, `AuthControllerTest`, `LoginPage.test.tsx`; zaktualizowano testySPA/produkcyjne; `./gradlew build` przechodzi
+
 **Migracja Java → Kotlin (✅ DONE - Commit: 7aece8a)**
 - Zmigrowaniu wszystkich komponentów z Java do Kotlin
 - Przełączenie z Java 25 na Java 21 (ze względu na kompatybilność z Kotlin 2.1.0)

@@ -22,7 +22,7 @@ class SpaDeepLinkIntegrationTest {
 
     @Test
     void servesAllSpaDeepLinks() {
-        for (String path : new String[]{"/", "/login", "/auth/verify", "/slot/morning", "/audit-log"}) {
+        for (String path : new String[]{"/", "/login", "/slot/morning", "/audit-log"}) {
             ResponseEntity<String> response = restTemplate.getForEntity(path, String.class);
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(response.getBody()).contains("PillStack");
