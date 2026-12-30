@@ -77,7 +77,7 @@ describe("AuditLogView", () => {
   it("should display empty state when no events", async () => {
     mockFetchResponses([]);
     renderAuditLogView();
-    expect(await screen.findByText(/no events/i)).toBeTruthy();
+    expect(await screen.findByText(/brak zdarzeń/i)).toBeTruthy();
   });
 
   it("should display events in chronological order", async () => {
@@ -94,17 +94,17 @@ describe("AuditLogView", () => {
     mockFetchResponses(SAMPLE_EVENTS);
     renderAuditLogView();
     await screen.findByText("Przyjęto dawki dla slotu Morning");
-    expect(screen.getByText("TAKE")).toBeTruthy();
-    expect(screen.getByText("SKIP")).toBeTruthy();
-    expect(screen.getByText("PURCHASE")).toBeTruthy();
+    expect(screen.getByText("Przyjęcie")).toBeTruthy();
+    expect(screen.getByText("Pominięcie")).toBeTruthy();
+    expect(screen.getByText("Zakup")).toBeTruthy();
   });
 
   it("should display slot name when present", async () => {
     mockFetchResponses(SAMPLE_EVENTS);
     renderAuditLogView();
     await screen.findByText("Przyjęto dawki dla slotu Morning");
-    expect(screen.getAllByText("Morning").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("Evening").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Rano").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Wieczór").length).toBeGreaterThanOrEqual(1);
   });
 
   it("should format timestamps", async () => {

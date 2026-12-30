@@ -2,6 +2,12 @@
 
 ## Status Migracji
 
+**Spolszczenie UI, układ dashboardu i favicon (✅ DONE)**
+- Frontend: pełne spolszczenie widoków (dashboard, lista leków, formularz, slot, historia, stany ładowania/puste/błędy); klucze slotów API (`Morning/Evening`) bez zmian
+- Dashboard: lista leków jako główna sekcja; formularz dodawania zwijany pod „+ Dodaj lek”; jednorazowe/rzadkie akcje (powiadomienia/wyloguj/historia) przeniesione do dyskretnego paska na dole
+- Favicon/ikony: dodano `favicon.svg`, podpięto w `index.html`, odświeżono SVG/PNG ikon PWA
+- Testy: zaktualizowano testy frontendu do polskich etykiet; `npm run test -- --run` i `:frontend:build` przechodzą
+
 **Logowanie hasłem właściciela bez maila (✅ DONE)**
 - Powód: rezygnacja z zewnętrznego dostawcy poczty (SendGrid) upraszcza produkcję do jednej usługi Railway + PostgreSQL
 - Backend: `OwnerPasswordAuthenticator` (BCrypt z `PILLSTACK_OWNER_PASSWORD`), `InvalidPasswordException`, `POST /api/auth/login` przyjmuje `{"password":"..."}` i ustawia sesję + 30-dniowe remember-me

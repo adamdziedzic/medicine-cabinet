@@ -27,7 +27,7 @@ function AddStockButton({ medicationId }: { medicationId: string }) {
         onClick={() => setOpen(true)}
         className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg transition-colors"
       >
-        Add Stock
+        + Zapas
       </button>
     );
   }
@@ -44,7 +44,7 @@ function AddStockButton({ medicationId }: { medicationId: string }) {
       <input
         type="number"
         min="1"
-        placeholder="Amount"
+        placeholder="Ilość"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
         className="w-20 bg-slate-600 text-slate-100 text-sm rounded-lg px-2 py-1 border border-slate-500 focus:border-indigo-400 focus:outline-none"
@@ -53,7 +53,7 @@ function AddStockButton({ medicationId }: { medicationId: string }) {
         type="submit"
         className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg transition-colors"
       >
-        Confirm
+        Dodaj
       </button>
       <button
         type="button"
@@ -63,7 +63,7 @@ function AddStockButton({ medicationId }: { medicationId: string }) {
         }}
         className="text-xs text-slate-400 hover:text-slate-200 px-2 py-1"
       >
-        Cancel
+        Anuluj
       </button>
     </form>
   );
@@ -77,20 +77,23 @@ export default function MedicationList() {
   });
 
   if (medicationsQuery.isLoading) {
-    return <p className="text-slate-400">Loading medications...</p>;
+    return <p className="text-slate-400">Ładowanie leków...</p>;
   }
 
   if (!medicationsQuery.data || medicationsQuery.data.length === 0) {
     return (
-      <p className="text-slate-400 text-center py-8">
-        No medications yet. Add your first medication to get started.
-      </p>
+      <div className="text-center py-8">
+        <p className="text-slate-200 font-medium">Brak leków</p>
+        <p className="mt-1 text-sm text-slate-400">
+          Dodaj swój pierwszy lek przyciskiem poniżej.
+        </p>
+      </div>
     );
   }
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-slate-100 mb-4">Medications</h2>
+      <h2 className="text-lg font-semibold text-slate-100 mb-4">Leki</h2>
       <ul className="space-y-3">
         {medicationsQuery.data.map((med) => (
           <li
@@ -100,7 +103,7 @@ export default function MedicationList() {
             <span className="font-medium text-slate-100">{med.name}</span>
             <div className="flex items-center gap-3">
               <span className="text-sm text-slate-300">
-                Stock:{" "}
+                Zapas:{" "}
                 <span className="font-semibold text-indigo-400">
                   {med.stock}
                 </span>

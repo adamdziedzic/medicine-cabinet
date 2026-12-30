@@ -34,7 +34,7 @@ describe("MedicationList", () => {
   it("should display empty state when no medications", async () => {
     mockFetchResponses([]);
     renderWithQuery(<MedicationList />);
-    expect(await screen.findByText(/no medications/i)).toBeTruthy();
+    expect(await screen.findByText(/brak leków/i)).toBeTruthy();
   });
 
   it("should display medication list with stock", async () => {
@@ -53,7 +53,7 @@ describe("MedicationList", () => {
     mockFetchResponses([{ id: "abc-123", name: "Aspirin", stock: 100 }]);
     renderWithQuery(<MedicationList />);
     await screen.findByText("Aspirin");
-    expect(screen.getByRole("button", { name: /add stock/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /zapas/i })).toBeTruthy();
   });
 
   it("should submit stock amount and update list", async () => {
@@ -65,10 +65,10 @@ describe("MedicationList", () => {
     );
     renderWithQuery(<MedicationList />);
     await screen.findByText("Aspirin");
-    await user.click(screen.getByRole("button", { name: /add stock/i }));
-    const input = screen.getByPlaceholderText(/amount/i);
+    await user.click(screen.getByRole("button", { name: /zapas/i }));
+    const input = screen.getByPlaceholderText(/ilość/i);
     await user.type(input, "30");
-    await user.click(screen.getByRole("button", { name: /confirm/i }));
+    await user.click(screen.getByRole("button", { name: /dodaj/i }));
     await waitFor(() => {
       const call = (fetchMock.mock.calls as [string, RequestInit][]).find(
         (c) => typeof c[0] === "string" && c[0].includes("/stock"),

@@ -5,11 +5,26 @@ import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "./api.ts";
 
+const numberField = (requiredMessage: string, integerMessage: string) =>
+  z.number({ message: requiredMessage }).int(integerMessage);
+
 const medicationSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  stock: z.number().int().min(0).optional(),
-  morningQuantity: z.number().int().min(1).optional(),
-  eveningQuantity: z.number().int().min(1).optional(),
+  name: z.string().min(1, "Nazwa jest wymagana"),
+  stock: numberField("Zapas musi być liczbą", "Zapas musi być liczbą całkowitą")
+    .min(0, "Zapas nie może być ujemny")
+    .optional(),
+  morningQuantity: numberField(
+    "Ilość musi być liczbą",
+    "Ilość musi być liczbą całkowitą",
+  )
+    .min(1, "Ilość musi być większa od 0")
+    .optional(),
+  eveningQuantity: numberField(
+    "Ilość musi być liczbą",
+    "Ilość musi być liczbą całkowitą",
+  )
+    .min(1, "Ilość musi być większa od 0")
+    .optional(),
 });
 
 type MedicationFormData = z.infer<typeof medicationSchema>;
@@ -67,7 +82,7 @@ export default function AddMedicationForm() {
       } catch {
         // message is not JSON
       }
-      setServerError("An unexpected error occurred");
+      setServerError("Wystąpił nieoczekiwany błąd");
     },
   });
 
@@ -83,14 +98,14 @@ export default function AddMedicationForm() {
           htmlFor="name"
           className="block text-sm font-medium text-slate-300 mb-1"
         >
-          Name
+          Nazwa
         </label>
         <input
           id="name"
           type="text"
           {...register("name")}
           className="w-full rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-2 text-slate-100 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          placeholder="e.g. Aspirin"
+          placeholder="np. Aspiryna"
         />
         {errors.name && (
           <p className="mt-1 text-sm text-red-400">{errors.name.message}</p>
@@ -102,7 +117,7 @@ export default function AddMedicationForm() {
           htmlFor="stock"
           className="block text-sm font-medium text-slate-300 mb-1"
         >
-          Stock
+          Zapas (szt.)
         </label>
         <input
           id="stock"
@@ -119,14 +134,14 @@ export default function AddMedicationForm() {
 
       <fieldset className="rounded-lg border border-slate-600 p-3">
         <legend className="text-sm font-medium text-slate-300 px-1">
-          Morning Slot
+          Slot poranny
         </legend>
         <div>
           <label
             htmlFor="morningQuantity"
             className="block text-xs text-slate-400 mb-1"
           >
-            Quantity
+            Ilość tabletek
           </label>
           <input
             id="morningQuantity"
@@ -136,19 +151,24 @@ export default function AddMedicationForm() {
             placeholder="1"
             min={1}
           />
+          {errors.morningQuantity && (
+            <p className="mt-1 text-sm text-red-400">
+              {errors.morningQuantity.message}
+            </p>
+          )}
         </div>
       </fieldset>
 
       <fieldset className="rounded-lg border border-slate-600 p-3">
         <legend className="text-sm font-medium text-slate-300 px-1">
-          Evening Slot
+          Slot wieczorny
         </legend>
         <div>
           <label
             htmlFor="eveningQuantity"
             className="block text-xs text-slate-400 mb-1"
           >
-            Quantity
+            Ilość tabletek
           </label>
           <input
             id="eveningQuantity"
@@ -158,6 +178,11 @@ export default function AddMedicationForm() {
             placeholder="1"
             min={1}
           />
+          {errors.eveningQuantity && (
+            <p className="mt-1 text-sm text-red-400">
+              {errors.eveningQuantity.message}
+            </p>
+          )}
         </div>
       </fieldset>
 
@@ -166,9 +191,9 @@ export default function AddMedicationForm() {
       <button
         type="submit"
         disabled={createMutation.isPending}
-        className="w-full rounded-xl bg-emerald-500 px-4 py-2 text-sm text-white font-medium shadow-lg shadow-emerald-500/25 hover:bg-emerald-400 active:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50"
+        className="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm text-white font-medium shadow-lg shadow-emerald-500/25 hover:bg-emerald-400 active:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50"
       >
-        Add Medication
+        {createMutation.isPending ? "Dodawanie..." : "Dodaj lek"}
       </button>
     </form>
   );

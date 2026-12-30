@@ -100,7 +100,7 @@ describe("SlotPage", () => {
     await screen.findByText("Aspirin");
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /take/i }));
+    await user.click(screen.getByRole("button", { name: /weź/i }));
 
     await waitFor(() => {
       const postCall = fetchMock.mock.calls.find((call: string[]) =>
@@ -119,7 +119,7 @@ describe("SlotPage", () => {
     await screen.findByText("Aspirin");
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /skip/i }));
+    await user.click(screen.getByRole("button", { name: /pomiń/i }));
 
     await waitFor(() => {
       const postCall = fetchMock.mock.calls.find((call: string[]) =>
@@ -178,7 +178,7 @@ describe("SlotPage", () => {
     expect(await screen.findByText("100")).toBeTruthy();
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /take/i }));
+    await user.click(screen.getByRole("button", { name: /weź/i }));
 
     await waitFor(() => {
       expect(screen.queryByText("100")).toBeNull();

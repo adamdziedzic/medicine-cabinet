@@ -131,6 +131,6 @@ describe("PushNotificationToggle", () => {
 
     render(<PushNotificationToggle />);
 
-    expect(await screen.findByText(/powiadomienia włączone/i)).toBeTruthy();
+    expect(await screen.findByText(/✓ powiadomienia/i)).toBeTruthy();
   });
 });

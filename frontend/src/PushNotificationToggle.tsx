@@ -76,25 +76,17 @@ export default function PushNotificationToggle() {
   }
 
   if (state === "denied") {
-    return (
-      <p className="text-sm text-slate-500 text-center">
-        Powiadomienia zablokowane w ustawieniach przeglądarki
-      </p>
-    );
+    return <span className="text-slate-500">Powiadomienia zablokowane</span>;
   }
 
   if (state === "subscribed") {
-    return (
-      <p className="text-sm text-emerald-400 text-center font-medium">
-        Powiadomienia włączone
-      </p>
-    );
+    return <span className="text-emerald-400">✓ Powiadomienia</span>;
   }
 
   return (
     <button
       onClick={handleSubscribe}
-      className="w-full rounded-2xl bg-emerald-600/20 border border-emerald-500/40 px-6 py-4 text-emerald-300 font-semibold hover:bg-emerald-600/30 active:bg-emerald-600/40 transition-colors"
+      className="text-slate-400 hover:text-slate-200 underline underline-offset-2 transition-colors"
     >
       Włącz powiadomienia
     </button>

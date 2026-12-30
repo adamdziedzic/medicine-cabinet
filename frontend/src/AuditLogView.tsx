@@ -11,6 +11,18 @@ const EVENT_TYPE_STYLES: Record<string, string> = {
   EDIT: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
 };
 
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  TAKE: "Przyjęcie",
+  SKIP: "Pominięcie",
+  PURCHASE: "Zakup",
+  EDIT: "Edycja",
+};
+
+const SLOT_LABELS: Record<string, string> = {
+  Morning: "Rano",
+  Evening: "Wieczór",
+};
+
 export default function AuditLogView() {
   const eventsQuery = useQuery({
     queryKey: ["audit-log"],
@@ -24,17 +36,17 @@ export default function AuditLogView() {
           to="/"
           className="text-slate-400 hover:text-slate-200 transition-colors"
         >
-          &larr; Back
+          &larr; Wróć
         </Link>
         <h2 className="text-xl font-semibold text-slate-100">Historia</h2>
       </div>
 
       {eventsQuery.isLoading && (
-        <p className="text-slate-400">Loading events...</p>
+        <p className="text-slate-400">Ładowanie zdarzeń...</p>
       )}
 
       {!eventsQuery.isLoading && (eventsQuery.data ?? []).length === 0 && (
-        <p className="text-slate-400 text-center py-8">No events yet.</p>
+        <p className="text-slate-400 text-center py-8">Brak zdarzeń.</p>
       )}
 
       {(eventsQuery.data ?? []).length > 0 && (
@@ -43,6 +55,11 @@ export default function AuditLogView() {
             const typeStyle =
               EVENT_TYPE_STYLES[event.eventType ?? ""] ??
               "bg-slate-500/20 text-slate-300 border-slate-500/40";
+            const typeLabel =
+              EVENT_TYPE_LABELS[event.eventType ?? ""] ?? event.eventType;
+            const slotLabel = event.slotName
+              ? (SLOT_LABELS[event.slotName] ?? event.slotName)
+              : null;
             return (
               <li
                 key={event.id}
@@ -52,12 +69,10 @@ export default function AuditLogView() {
                   <span
                     className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${typeStyle}`}
                   >
-                    {event.eventType}
+                    {typeLabel}
                   </span>
-                  {event.slotName && (
-                    <span className="text-xs text-slate-400">
-                      {event.slotName}
-                    </span>
+                  {slotLabel && (
+                    <span className="text-xs text-slate-400">{slotLabel}</span>
                   )}
                 </div>
                 <p className="text-slate-100 text-sm">{event.description}</p>

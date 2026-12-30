@@ -67,17 +67,17 @@ function renderApp(initialPath = "/") {
 describe("App", () => {
   it("renders Morning and Evening slot navigation on dashboard", async () => {
     renderApp();
-    expect(await screen.findByText("Morning")).toBeTruthy();
-    expect(screen.getByText("Evening")).toBeTruthy();
+    expect(await screen.findByText("Rano")).toBeTruthy();
+    expect(screen.getByText("Wieczór")).toBeTruthy();
   });
 
   it("navigates to morning slot page", async () => {
     renderApp("/slot/morning");
-    expect(await screen.findByText("Morning Slot")).toBeTruthy();
+    expect(await screen.findByText("Slot: Rano")).toBeTruthy();
   });
 
   it("navigates to evening slot page", async () => {
     renderApp("/slot/evening");
-    expect(await screen.findByText("Evening Slot")).toBeTruthy();
+    expect(await screen.findByText("Slot: Wieczór")).toBeTruthy();
   });
 });

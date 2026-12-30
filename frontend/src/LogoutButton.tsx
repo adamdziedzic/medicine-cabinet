@@ -18,7 +18,7 @@ export default function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      className="w-full rounded-2xl bg-slate-700/40 border border-slate-600 px-6 py-3 text-slate-300 font-medium hover:bg-slate-700/60 active:bg-slate-700/80 transition-colors"
+      className="text-slate-400 hover:text-slate-200 underline underline-offset-2 transition-colors"
     >
       Wyloguj
     </button>

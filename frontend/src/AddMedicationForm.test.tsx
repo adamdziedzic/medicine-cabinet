@@ -38,9 +38,9 @@ describe("AddMedicationForm", () => {
     renderWithQuery(<AddMedicationForm />);
     const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: /add medication/i }));
+    await user.click(screen.getByRole("button", { name: /dodaj lek/i }));
 
-    expect(await screen.findByText(/name is required/i)).toBeTruthy();
+    expect(await screen.findByText(/nazwa jest wymagana/i)).toBeTruthy();
   });
 
   it("should submit valid form", async () => {
@@ -52,9 +52,9 @@ describe("AddMedicationForm", () => {
     renderWithQuery(<AddMedicationForm />);
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText(/name/i), "Aspirin");
-    await user.type(screen.getByLabelText(/stock/i), "50");
-    await user.click(screen.getByRole("button", { name: /add medication/i }));
+    await user.type(screen.getByLabelText(/nazwa/i), "Aspirin");
+    await user.type(screen.getByLabelText(/zapas/i), "50");
+    await user.click(screen.getByRole("button", { name: /dodaj lek/i }));
 
     await waitFor(() => {
       const postCall = fetchMock.mock.calls.find(
@@ -73,10 +73,10 @@ describe("AddMedicationForm", () => {
     renderWithQuery(<AddMedicationForm />);
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText(/name/i), "Aspirin");
-    await user.type(screen.getByLabelText(/stock/i), "50");
+    await user.type(screen.getByLabelText(/nazwa/i), "Aspirin");
+    await user.type(screen.getByLabelText(/zapas/i), "50");
     await user.type(document.getElementById("morningQuantity")!, "2");
-    await user.click(screen.getByRole("button", { name: /add medication/i }));
+    await user.click(screen.getByRole("button", { name: /dodaj lek/i }));
 
     await waitFor(() => {
       const postCall = fetchMock.mock.calls.find(
@@ -92,7 +92,7 @@ describe("AddMedicationForm", () => {
 
   it("should display duplicate name error on 409", async () => {
     const body = JSON.stringify({
-      error: "Medication with name 'Aspirin' already exists for this user",
+      error: "Lek o nazwie 'Aspirin' już istnieje dla tego użytkownika",
     });
     const mockResponse = {
       ok: false,
@@ -110,10 +110,10 @@ describe("AddMedicationForm", () => {
     renderWithQuery(<AddMedicationForm />);
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText(/name/i), "Aspirin");
-    await user.type(screen.getByLabelText(/stock/i), "50");
-    await user.click(screen.getByRole("button", { name: /add medication/i }));
+    await user.type(screen.getByLabelText(/nazwa/i), "Aspirin");
+    await user.type(screen.getByLabelText(/zapas/i), "50");
+    await user.click(screen.getByRole("button", { name: /dodaj lek/i }));
 
-    expect(await screen.findByText(/already exists/i)).toBeTruthy();
+    expect(await screen.findByText(/już istnieje/i)).toBeTruthy();
   });
 });
