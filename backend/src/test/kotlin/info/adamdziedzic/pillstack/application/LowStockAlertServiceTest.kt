@@ -69,7 +69,7 @@ class LowStockAlertServiceTest {
 
         service.checkAndNotify()
 
-        verify(sendNotificationPort).send(eq(subscription), any(), argThat { contains("Aspirin") })
+        verify(sendNotificationPort).send(eq(subscription), any(), argThat { contains("Aspirin") }, any())
     }
 
     @Test
@@ -79,7 +79,7 @@ class LowStockAlertServiceTest {
 
         service.checkAndNotify()
 
-        verify(sendNotificationPort, never()).send(any(), any(), any())
+        verify(sendNotificationPort, never()).send(any(), any(), any(), any())
     }
 
     @Test
@@ -93,7 +93,7 @@ class LowStockAlertServiceTest {
 
         service.checkAndNotify()
 
-        verify(sendNotificationPort).send(eq(subscription), any(), any())
+        verify(sendNotificationPort).send(eq(subscription), any(), any(), any())
     }
 
     @Test
@@ -112,7 +112,8 @@ class LowStockAlertServiceTest {
         verify(sendNotificationPort).send(
             eq(subscription),
             eq("PillStack — Czas uzupełnić zapas leków"),
-            argThat { contains("Witamina D — 12 dni") && contains("Proursan — 60 dni") }
+            argThat { contains("Witamina D — 12 dni") && contains("Proursan — 60 dni") },
+            any()
         )
     }
 
@@ -130,7 +131,7 @@ class LowStockAlertServiceTest {
 
         service.checkAndNotify()
 
-        verify(sendNotificationPort).send(eq(subscription), any(), any())
+        verify(sendNotificationPort).send(eq(subscription), any(), any(), any())
     }
 
     @Test
@@ -140,7 +141,7 @@ class LowStockAlertServiceTest {
 
         service.checkAndNotify()
 
-        verify(sendNotificationPort, never()).send(any(), any(), any())
+        verify(sendNotificationPort, never()).send(any(), any(), any(), any())
     }
 
     @Test
@@ -154,8 +155,8 @@ class LowStockAlertServiceTest {
 
         service.checkAndNotify()
 
-        verify(sendNotificationPort).send(eq(sub1), any(), any())
-        verify(sendNotificationPort).send(eq(sub2), any(), any())
+        verify(sendNotificationPort).send(eq(sub1), any(), any(), any())
+        verify(sendNotificationPort).send(eq(sub2), any(), any(), any())
     }
 
     @Test

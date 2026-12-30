@@ -54,7 +54,8 @@ class LowStockAlertService(
                     sendNotificationPort.send(
                         subscription,
                         title,
-                        body
+                        body,
+                        emptyMap()
                     )
                 } catch (e: Exception) {
                     log.error(

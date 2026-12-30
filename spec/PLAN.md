@@ -1,13 +1,20 @@
 # Plan Implementacji PillStack - TDD & Architektura Heksagonalna
 
+**Akcje i nawigacja powiadomień slotowych (✅ DONE)**
+- Push przypomnienia niesie klucz slotu; kliknięcie treści otwiera `/slot/morning` lub `/slot/evening`
+- Akcje „Weź”/„Pomiń” z service workera wywołują odpowiednie API batcha z ciasteczkami sesji; przy błędzie otwierają ekran slotu
+- Web Push ustawia `Urgency.HIGH`; worker ustawia `requireInteraction` i znacznik czasu jako best effort. Żaden standard webowy nie gwarantuje pozycji powiadomienia w centrum iOS, a iOS może nie pokazać akcji
+- Testy helperów frontendowych oraz testy metadanych przypomnienia backendu; frontendowy build i lint przechodzą
+- Zaktualizowano `SPEC.md` i instrukcję testu push
+
 ## Status Migracji
 
-**Polskie nazwy slotów i przypomnienia o 09:00 / 21:00 (w trakcie — testy frontend/backend ✅)**
+**Polskie nazwy slotów i przypomnienia o 09:00 / 21:00 (✅ DONE)**
 - Historia tłumaczy `Morning`/`Evening` również w opisach starszych zdarzeń; push używa tytułów „Rano” i „Wieczór”; klucze API pozostają bez zmian
 - Przypomnienia dawek działają domyślnie o 09:00 i 21:00 `Europe/Warsaw`; nowa konfiguracja używa tych godzin, a istniejąca domyślna 08:00/20:00 zostanie zaktualizowana bez nadpisywania godzin niestandardowych
 - Codzienny alert niskiego zapasu pozostaje o 12:00
 - Testy harmonogramu, tytułu push, aktualizacji domyślnych godzin i spolszczenia historii; testy frontendowe (38) i backendowe przechodzą
-- Pełny frontendowy build jest obecnie blokowany błędami TypeScript w niezależnie zmienionym `frontend/src/sw.ts`; lint przechodzi
+- Pełny frontendowy build i lint przechodzą
 - Zaktualizowano `SPEC.md` i `PRODUCTION_GUIDE.md`
 
 **Stały przycisk „Wróć” na ekranie historii (frontend ✅, dokumentacja ✅)**

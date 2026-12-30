@@ -36,7 +36,8 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-6c:** Formularz tworzenia i edycji leku ma wszystkie pola widoczne od razu (bez zwijanej sekcji „Więcej"): Nazwa, Zapas, Rano, Wieczór, **Dawka** (opcjonalny tekst na potrzeby recept, np. „500 mg") oraz **Opakowanie (szt.)** (opcjonalna liczba tabletek w opakowaniu, używana do chipu uzupełniania zapasu i informacji o leku). Etykiety slotów w UI to „Rano"/„Wieczór", klucze w API/danych pozostają `Morning`/`Evening`.
 
 ### 4.3. Obsługa Dawek i Powiadomień
-* **FR-7:** System (serwer) musi generować przypomnienia Push slotów codziennie o 09:00 i 21:00 czasu `Europe/Warsaw` (możliwe nadpisanie harmonogramu konfiguracją serwera). Tytuły i widoczne etykiety slotów są po polsku; klucze `Morning`/`Evening` pozostają w API i danych.
+* **FR-7:** System (serwer) musi generować przypomnienia Push slotów codziennie o 09:00 i 21:00 czasu `Europe/Warsaw` (możliwe nadpisanie harmonogramu konfiguracją serwera). Tytuły i widoczne etykiety slotów są po polsku; klucze `Morning`/`Evening` pozostają w API i danych. Kliknięcie treści powiadomienia slotowego otwiera odpowiadający mu ekran slotu.
+* **FR-7a:** Przypomnienia slotowe żądają wysokiej pilności dostarczenia Web Push i trwałego wyświetlenia, a w przeglądarkach obsługujących akcje powiadomień udostępniają „Weź” i „Pomiń”. Akcje wywołują odpowiednie API batcha; błąd lub brak autoryzacji otwiera ekran slotu. Dostępność akcji i ich prezentacja oraz kolejność powiadomień w centrum iOS pozostają pod kontrolą systemu i nie są gwarantowane przez PWA.
 * **FR-8:** Każdy slot (Rano / Wieczór) ma oddzielną stronę wyświetlającą listę leków przypisanych do tego slotu, z dwoma akcjami dotyczącymi całego batcha:
     * **Weź:** Odejmuje zadeklarowane dawki wszystkich leków w slocie od ich stanów magazynowych. Leki z niewystarczającym stanem są pomijane.
     * **Pomiń:** Nie zmienia stanów magazynowych, odnotowuje pominięcie w logu.

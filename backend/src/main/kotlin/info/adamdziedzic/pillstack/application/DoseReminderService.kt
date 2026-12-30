@@ -31,7 +31,8 @@ class DoseReminderService(
                     sendNotificationPort.send(
                         subscription,
                         "PillStack — ${displaySlotName(slotName)}",
-                        "Czas na dawkę! Otwórz aplikację, aby potwierdzić."
+                        "Czas na dawkę! Otwórz aplikację, aby potwierdzić.",
+                        mapOf("slot" to slotName)
                     )
                 } catch (e: Exception) {
                     log.error("Failed to send push to {} for user {}", subscription.endpoint, config.userId, e)

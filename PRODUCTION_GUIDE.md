@@ -141,9 +141,11 @@ Expected: `{"status":"UP"}`
 
 ### 4.3 Test Push Notifications
 
-1. After logging in, allow push notification permission when prompted
-2. Wait for the next scheduled reminder (09:00 or 21:00 `Europe/Warsaw`)
-3. Or check that the push subscription was saved via browser dev tools
+1. On iOS, install PillStack from Safari using **Add to Home Screen**, open it from its icon, and allow notifications. Push does not work for an ordinary Safari tab on iOS.
+2. After logging in, enable push notifications. Check that the subscription was saved via browser dev tools if needed.
+3. Wait for the next scheduled reminder (09:00 or 21:00 `Europe/Warsaw`). Tapping the notification body should open the matching slot screen.
+4. If the OS displays **Weź** / **Pomiń**, test one action and verify the corresponding audit event and stock change. If the buttons are not displayed, that is an iOS/Safari capability limitation; the app cannot force them to appear.
+5. Web Push `Urgency: high` requests timely delivery, not top placement in Notification Center. iOS controls notification ordering and may ignore persistent-display options.
 
 ---
 

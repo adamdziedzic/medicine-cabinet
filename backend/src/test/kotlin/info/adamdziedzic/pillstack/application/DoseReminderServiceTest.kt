@@ -60,7 +60,19 @@ class DoseReminderServiceTest {
 
         service.sendRemindersForSlot("Morning")
 
-        verify(sendNotificationPort).send(eq(subscription), eq("PillStack — Rano"), any())
+        verify(sendNotificationPort).send(eq(subscription), eq("PillStack — Rano"), any(), any())
+    }
+
+    @Test
+    fun `should include slot name in reminder data`() {
+        val userId = UserId.random()
+        val subscription = aSubscription(userId)
+        whenever(timeSlotConfigurationRepository.findAll()).thenReturn(listOf(aConfig(userId)))
+        whenever(pushSubscriptionRepository.findAllByUserId(userId)).thenReturn(listOf(subscription))
+
+        service.sendRemindersForSlot("Morning")
+
+        verify(sendNotificationPort).send(eq(subscription), eq("PillStack — Rano"), any(), eq(mapOf("slot" to "Morning")))
     }
 
     @Test
@@ -71,7 +83,7 @@ class DoseReminderServiceTest {
 
         service.sendRemindersForSlot("Morning")
 
-        verify(sendNotificationPort, never()).send(any(), any(), any())
+        verify(sendNotificationPort, never()).send(any(), any(), any(), any())
     }
 
     @Test
@@ -86,7 +98,7 @@ class DoseReminderServiceTest {
 
         service.sendRemindersForSlot("Morning")
 
-        verify(sendNotificationPort).send(eq(sub1), any(), any())
-        verify(sendNotificationPort).send(eq(sub2), any(), any())
+        verify(sendNotificationPort).send(eq(sub1), any(), any(), any())
+        verify(sendNotificationPort).send(eq(sub2), any(), any(), any())
     }
 }
