@@ -157,80 +157,21 @@ describe("SlotPage", () => {
     });
   });
 
-  it("should update stock optimistically after Take", async () => {
-    const updatedMeds: MedicationResponse[] = [
-      {
-        id: "med-1",
-        name: "Aspirin",
-        stock: 98,
-        dosageSchedule: { Morning: { quantity: 2 } },
-      },
-      {
-        id: "med-2",
-        name: "Vitamin D",
-        stock: 49,
-        dosageSchedule: { Morning: { quantity: 1 }, Evening: { quantity: 1 } },
-      },
-      {
-        id: "med-3",
-        name: "Melatonin",
-        stock: 30,
-        dosageSchedule: { Evening: { quantity: 1 } },
-      },
-    ];
-    let medsFetchCount = 0;
-    const fn = vi.fn((url: string) => {
-      const urlStr = url.toString();
-      if (urlStr.includes("/api/slots")) {
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve(SLOTS_CONFIG),
-        } as Response);
-      }
-      if (urlStr.includes("/api/medications")) {
-        medsFetchCount++;
-        const data = medsFetchCount === 1 ? MORNING_MEDS : updatedMeds;
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve(data),
-        } as Response);
-      }
-      return Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve([]),
-      } as Response);
-    });
-    global.fetch = fn as unknown as typeof global.fetch;
-
-    renderSlotPage("morning");
-    expect(await screen.findByText("100")).toBeTruthy();
-
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /weź/i }));
-
-    await waitFor(() => {
-      expect(screen.queryByText("100")).toBeNull();
-    });
-  });
-
-  it("should display days of stock remaining in the slot", async () => {
+  it("should show medication names and dosage without stock details", async () => {
     mockFetchByUrl({
       "/api/slots": SLOTS_CONFIG,
-      "/api/medications": [
-        {
-          id: "med-1",
-          name: "Aspirin",
-          stock: 60,
-          daysRemaining: 30,
-          dosageSchedule: { Morning: { quantity: 2 } },
-        },
-      ],
+      "/api/medications": MORNING_MEDS,
     });
     renderSlotPage("morning");
-    expect(await screen.findByText(/na 30 dni/)).toBeTruthy();
+    expect(await screen.findByText("Aspirin")).toBeTruthy();
+    expect(screen.getByText("tabletki").closest("li")?.textContent).toContain(
+      "2 tabletki",
+    );
+    expect(screen.queryByText(/zapas:/i)).toBeNull();
+    expect(screen.queryByText(/na \d+ dni/i)).toBeNull();
   });
 
-  it("should show today's take context and disable primary Take", async () => {
+  it("should replace both action buttons with one full-width take status", async () => {
     mockFetchByUrl({
       "/api/slots": SLOTS_CONFIG,
       "/api/medications": MORNING_MEDS,
@@ -238,14 +179,13 @@ describe("SlotPage", () => {
     });
     renderSlotPage("morning");
     expect(await screen.findByText(/Wzięto dziś o 08:05/)).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Wzięto ✓" }).hasAttribute("disabled"),
-    ).toBe(true);
-    expect(screen.getByRole("button", { name: "Weź ponownie" })).toBeTruthy();
-    expect(screen.getByText(/Przyjęcie/)).toBeTruthy();
+    expect(screen.getByRole("status").className).toContain("w-full");
+    expect(screen.queryByRole("button", { name: /weź/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /pomiń/i })).toBeNull();
+    expect(screen.queryByText("Dziś w tym slocie")).toBeNull();
   });
 
-  it("should show today's skip context and allow taking anyway", async () => {
+  it("should replace both action buttons with one full-width skip status", async () => {
     mockFetchByUrl({
       "/api/slots": SLOTS_CONFIG,
       "/api/medications": MORNING_MEDS,
@@ -253,15 +193,9 @@ describe("SlotPage", () => {
     });
     renderSlotPage("morning");
     expect(await screen.findByText(/Pominięto dziś o 08:05/)).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Weź" }).hasAttribute("disabled"),
-    ).toBe(false);
-    expect(
-      screen
-        .getByRole("button", { name: "Pominięto ✓" })
-        .hasAttribute("disabled"),
-    ).toBe(true);
-    expect(screen.getByRole("button", { name: "Weź mimo to" })).toBeTruthy();
+    expect(screen.getByRole("status").className).toContain("w-full");
+    expect(screen.queryByRole("button", { name: /weź/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /pomiń/i })).toBeNull();
   });
 
   it("should not treat yesterday's events as taken today", async () => {

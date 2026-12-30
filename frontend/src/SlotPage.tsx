@@ -16,22 +16,6 @@ const SLOT_LABELS: Record<string, string> = {
   Evening: "Wieczór",
 };
 
-const EVENT_LABELS: Record<string, string> = {
-  TAKE: "Przyjęcie",
-  SKIP: "Pominięcie",
-  PURCHASE: "Zakup",
-  EDIT: "Edycja",
-};
-
-function eventDescription(description?: string): string {
-  if (!description) return "";
-  return description.replace(/^(Przyjęto|Pominięto) leki w slocie [^:]+: /, "");
-}
-
-function formatDaysRemaining(days: number): string {
-  return days === 1 ? "dzień" : "dni";
-}
-
 function formatPills(quantity: number): string {
   if (quantity === 1) return "tabletka";
   if (
@@ -69,16 +53,18 @@ export default function SlotPage() {
     queryFn: () => api.url("/api/audit-log").get().json<AuditLogResponse[]>(),
   });
 
-  const todayEvents = (auditLogQuery.data ?? []).filter(
-    (event) =>
-      event.slotName === capitalizedSlotName &&
-      (event.eventType === "TAKE" || event.eventType === "SKIP") &&
-      event.timestamp &&
-      dayjs(event.timestamp).isSame(dayjs(), "day"),
-  );
-  const takenToday = todayEvents.some((e) => e.eventType === "TAKE");
-  const skippedToday = todayEvents.some((e) => e.eventType === "SKIP");
-  const latestEvent = todayEvents[todayEvents.length - 1];
+  const latestEvent = (auditLogQuery.data ?? [])
+    .filter(
+      (event) =>
+        event.slotName === capitalizedSlotName &&
+        (event.eventType === "TAKE" || event.eventType === "SKIP") &&
+        event.timestamp &&
+        dayjs(event.timestamp).isSame(dayjs(), "day"),
+    )
+    .sort(
+      (first, second) =>
+        dayjs(second.timestamp).valueOf() - dayjs(first.timestamp).valueOf(),
+    )[0];
 
   const slotMedications = (medicationsQuery.data ?? []).filter(
     (med) => med.dosageSchedule && capitalizedSlotName in med.dosageSchedule,
@@ -158,59 +144,29 @@ export default function SlotPage() {
           <h2 className="text-xl font-semibold text-slate-100">{slotLabel}</h2>
         </div>
         <p className="text-sm text-slate-400 mt-1 ml-9">
-          {dayjs().format("dddd, D MMMM YYYY")} · dziś
+          {slotConfig?.[capitalizedSlotName]}
         </p>
       </div>
 
       {latestEvent && latestEvent.timestamp && (
         <div
-          className={`rounded-xl px-4 py-3 border ${
+          role="status"
+          aria-live="polite"
+          className={`w-full rounded-xl px-4 py-3 border flex items-center gap-2 font-semibold text-sm ${
             latestEvent.eventType === "TAKE"
-              ? "bg-emerald-500/10 border-emerald-500/35"
-              : "bg-slate-500/10 border-slate-500/35"
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+              : "bg-slate-500/10 border-slate-500/30 text-slate-200"
           }`}
         >
-          <div
-            className={`font-semibold text-sm ${
-              latestEvent.eventType === "TAKE"
-                ? "text-emerald-300"
-                : "text-slate-200"
-            }`}
-          >
+          <span aria-hidden="true">
+            {latestEvent.eventType === "TAKE" ? "✓" : "—"}
+          </span>
+          <span>
             {latestEvent.eventType === "TAKE"
-              ? "✓ Wzięto dziś o "
-              : "— Pominięto dziś o "}
+              ? "Wzięto dziś o "
+              : "Pominięto dziś o "}
             {dayjs(latestEvent.timestamp).format("HH:mm")}
-          </div>
-          <div className="flex gap-3 mt-2 text-xs text-slate-400">
-            {takenToday && (
-              <button
-                onClick={() => takeBatchMutation.mutate(batchRequest)}
-                disabled={isBusy}
-                className="underline underline-offset-2 hover:text-slate-200"
-              >
-                Weź ponownie
-              </button>
-            )}
-            {latestEvent.eventType === "SKIP" && !takenToday && (
-              <button
-                onClick={() => takeBatchMutation.mutate(batchRequest)}
-                disabled={isBusy}
-                className="underline underline-offset-2 hover:text-slate-200"
-              >
-                Weź mimo to
-              </button>
-            )}
-            {skippedToday && (
-              <button
-                onClick={() => skipBatchMutation.mutate(batchRequest)}
-                disabled={isBusy}
-                className="underline underline-offset-2 hover:text-slate-200"
-              >
-                Pomiń ponownie
-              </button>
-            )}
-          </div>
+          </span>
         </div>
       )}
 
@@ -229,115 +185,47 @@ export default function SlotPage() {
           <ul className="space-y-3">
             {slotMedications.map((med) => {
               const dosage = med.dosageSchedule?.[capitalizedSlotName];
-              const lowStock = (med.stock ?? 0) < (dosage?.quantity ?? 0);
               return (
                 <li
                   key={med.id}
-                  className={`flex items-center justify-between rounded-xl px-4 py-3 border ${lowStock ? "bg-red-900/30 border-red-700/50" : "bg-slate-700/50 border-slate-600"}`}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-slate-700/50 border border-slate-600 px-4 py-3"
                 >
-                  <div>
-                    <span className="font-medium text-slate-100">
-                      {med.name}
+                  <span className="min-w-0 break-words font-medium text-slate-100">
+                    {med.name}
+                  </span>
+                  {dosage && (
+                    <span className="shrink-0 text-right text-sm text-slate-300">
+                      <strong className="text-slate-100">
+                        {dosage.quantity}
+                      </strong>{" "}
+                      {formatPills(dosage.quantity ?? 0)}
                     </span>
-                    {dosage && (
-                      <span className="ml-2 text-sm text-slate-400">
-                        ({dosage.quantity} {formatPills(dosage.quantity ?? 0)})
-                      </span>
-                    )}
-                    {med.dose && (
-                      <span className="ml-2 text-xs text-slate-500">
-                        {med.dose}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm text-slate-300">
-                      Zapas:{" "}
-                      <span
-                        className={`font-semibold ${lowStock ? "text-red-400" : "text-indigo-400"}`}
-                      >
-                        {med.stock}
-                      </span>
-                      {typeof med.daysRemaining === "number" && (
-                        <span
-                          className={`ml-1 font-medium ${
-                            med.daysRemaining <= 14
-                              ? "text-amber-300"
-                              : "text-emerald-400"
-                          }`}
-                        >
-                          · na {med.daysRemaining}{" "}
-                          {formatDaysRemaining(med.daysRemaining)}
-                        </span>
-                      )}
-                    </span>
-                    {lowStock && (
-                      <span className="text-xs text-red-400">Mało</span>
-                    )}
-                  </div>
+                  )}
                 </li>
               );
             })}
           </ul>
 
-          <div className="flex gap-4">
-            <button
-              onClick={() => takeBatchMutation.mutate(batchRequest)}
-              disabled={isBusy || takenToday}
-              className={`flex-1 rounded-xl px-4 py-3 font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-900 ${
-                takenToday
-                  ? "bg-slate-800 text-slate-400 border border-slate-600"
-                  : "bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-500 active:bg-emerald-700"
-              }`}
-            >
-              {takenToday ? "Wzięto ✓" : "Weź"}
-            </button>
-            <button
-              onClick={() => skipBatchMutation.mutate(batchRequest)}
-              disabled={isBusy || skippedToday}
-              className={`flex-1 rounded-xl px-4 py-3 font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2 focus:ring-offset-slate-900 ${
-                skippedToday
-                  ? "bg-slate-800 text-slate-400 border border-slate-600"
-                  : "bg-slate-600 text-white shadow-lg hover:bg-slate-500 active:bg-slate-700"
-              }`}
-            >
-              {skippedToday ? "Pominięto ✓" : "Pomiń"}
-            </button>
-          </div>
+          {!latestEvent && (
+            <div className="flex gap-4">
+              <button
+                onClick={() => takeBatchMutation.mutate(batchRequest)}
+                disabled={isBusy}
+                className="flex-1 rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white shadow-lg shadow-emerald-600/25 transition-colors hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50"
+              >
+                Weź
+              </button>
+              <button
+                onClick={() => skipBatchMutation.mutate(batchRequest)}
+                disabled={isBusy}
+                className="flex-1 rounded-xl bg-slate-600 px-4 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-slate-500 active:bg-slate-700 disabled:opacity-50"
+              >
+                Pomiń
+              </button>
+            </div>
+          )}
         </>
       )}
-
-      <div className="bg-slate-800/60 border border-slate-700 rounded-2xl px-4 py-3">
-        <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wide mb-2">
-          Dziś w tym slocie
-        </h3>
-        {todayEvents.length === 0 ? (
-          <p className="text-sm text-slate-400">Brak wpisów na dziś.</p>
-        ) : (
-          <ul className="space-y-2">
-            {todayEvents.map((event, index) => (
-              <li
-                key={event.id ?? index}
-                className="flex items-baseline gap-3 text-xs text-slate-300"
-              >
-                <span className="text-slate-500 whitespace-nowrap">
-                  {event.timestamp
-                    ? dayjs(event.timestamp).format("HH:mm")
-                    : ""}
-                </span>
-                <span>
-                  <span className="font-semibold text-emerald-300">
-                    {EVENT_LABELS[event.eventType ?? ""] ?? event.eventType}
-                  </span>
-                  {eventDescription(event.description)
-                    ? ` · ${eventDescription(event.description)}`
-                    : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
     </main>
   );
 }
