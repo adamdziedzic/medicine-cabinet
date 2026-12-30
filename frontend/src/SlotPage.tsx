@@ -28,6 +28,10 @@ function eventDescription(description?: string): string {
   return description.replace(/^(Przyjęto|Pominięto) leki w slocie [^:]+: /, "");
 }
 
+function formatDaysRemaining(days: number): string {
+  return days === 1 ? "dzień" : "dni";
+}
+
 function formatPills(quantity: number): string {
   if (quantity === 1) return "tabletka";
   if (
@@ -254,6 +258,18 @@ export default function SlotPage() {
                       >
                         {med.stock}
                       </span>
+                      {typeof med.daysRemaining === "number" && (
+                        <span
+                          className={`ml-1 font-medium ${
+                            med.daysRemaining <= 14
+                              ? "text-amber-300"
+                              : "text-emerald-400"
+                          }`}
+                        >
+                          · na {med.daysRemaining}{" "}
+                          {formatDaysRemaining(med.daysRemaining)}
+                        </span>
+                      )}
                     </span>
                     {lowStock && (
                       <span className="text-xs text-red-400">Mało</span>

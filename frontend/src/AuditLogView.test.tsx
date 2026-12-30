@@ -96,7 +96,34 @@ describe("AuditLogView", () => {
     await screen.findByText("Przyjęto dawki dla slotu Morning");
     expect(screen.getByText("Przyjęcie")).toBeTruthy();
     expect(screen.getByText("Pominięcie")).toBeTruthy();
-    expect(screen.getByText("Zakup")).toBeTruthy();
+    expect(screen.getByText("Zwiększenie zapasu")).toBeTruthy();
+  });
+
+  it("should label medication creation and edit events in Polish", async () => {
+    mockFetchResponses([
+      {
+        id: "evt-4",
+        eventType: "CREATE",
+        description: "Dodano lek Aspiryna (zapas 30 szt.)",
+        timestamp: "2026-02-20T10:00:00",
+      },
+      {
+        id: "evt-5",
+        eventType: "EDIT",
+        description: "Zmieniono lek Aspiryna: zapas 10 → 30 szt.",
+        timestamp: "2026-02-20T10:05:00",
+      },
+      {
+        id: "evt-6",
+        eventType: "NOTIFICATION",
+        description: "Wysłano alert o niskim zapasie",
+        timestamp: "2026-02-20T10:10:00",
+      },
+    ]);
+    renderAuditLogView();
+    expect(await screen.findByText("Dodanie leku")).toBeTruthy();
+    expect(screen.getByText("Edycja")).toBeTruthy();
+    expect(screen.getByText("Powiadomienie")).toBeTruthy();
   });
 
   it("should display slot name when present", async () => {

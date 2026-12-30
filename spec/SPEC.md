@@ -44,11 +44,13 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-9:** System musi umożliwiać ręczną edycję stanu magazynowego leku w dowolnym momencie (korekta błędu).
 * **FR-9a:** Strona slotu musi pokazywać kontekst bieżącego dnia: nazwę slotu, datę z oznaczeniem „dziś" oraz status na podstawie wpisów audytowych z dzisiejszego dnia („Wzięto dziś o HH:mm" albo „Pominięto dziś o HH:mm"). Jeśli dawka została już wzięta/pominięta dziś, główny przycisk jest nieaktywny, a obok statusu dostępne są dyskretne akcje „Weź ponownie"/„Weź mimo to"/„Pomiń ponownie". Sekcja „Dziś w tym slocie" wypisuje dzisiejsze zdarzenia. Backend nie blokuje powtórnego przyjęcia ani pominięcia.
 * **FR-9b:** Użytkownik musi móc edytować istniejący lek inline na liście leków (`PUT /api/medications/{id}`) — nazwę, zapas, dawkowanie w slotach, dawkę i wielkość opakowania. Edycja cudzego leku lub nieistniejącego ID zwraca `404`.
+* **FR-9c:** Historia audytu rejestruje dodanie leku (`CREATE`), edycję leku (`EDIT`), każde zwiększenie zapasu (`PURCHASE`), przyjęcie i pominięcie dawek oraz wysłanie alertu. Interfejs prezentuje zdarzenia po polsku; `PURCHASE` jest opisane jako „Zwiększenie zapasu".
 
 ### 4.4. Zarządzanie Zapasami i Alerty
 * **FR-10:** System przy dodawaniu zakupu musi oferować szybki wybór (np. 30, 60, 90 szt.) oraz pole do wpisania niestandardowej liczby.
 * **FR-10a:** System musi udostępniać endpoint `POST /api/medications/{id}/stock` i UI do dodawania zapasu leku — użytkownik podaje liczbę jednostek do dodania.
 * **FR-10b:** Uzupełnianie zapasów odbywa się jednym przyciskiem „Uzupełnij zapasy" w nagłówku listy leków (nie per wiersz). W trybie uzupełniania przy każdym leku dostępne są: chip `+1 opak. (+N)` (gdy znane jest `Opakowanie (szt.)`) oraz opcja „Inna ilość". Zmiany dla wielu leków są zbierane bez natychmiastowego zapisu; podsumowanie wypisuje każdy lek razem z dodaną ilością (bez sumy wszystkich tabletek). Jedno kliknięcie „Zapisz zmiany" zapisuje wszystkie wybrane zmiany; „Odrzuć"/„Zakończ uzupełnianie" porzuca niezapisane zmiany.
+* **FR-10c:** Odpowiedź leku zawiera `daysRemaining`: liczbę pełnych dni, przez które wystarczy aktualny zapas, obliczaną jako `zapas / suma dawek dziennych` (dzielenie całkowite). Gdy lek nie ma dawkowania, wartość jest pusta. Dashboard i strona slotu pokazują zapas oraz liczbę dni; zapas na 14 dni lub mniej jest wizualnie wyróżniony.
 * **FR-11:** System musi codziennie przeliczać przewidywaną datę wyczerpania zapasu dla każdego leku (Aktualny stan / Suma dawek dziennych).
 * **FR-12:** System musi wysłać powiadomienie ostrzegawcze dokładnie na 14 dni przed przewidywaną datą wyczerpania zapasu leku. Harmonogram przypomnień slotowych działa w strefie czasowej `Europe/Warsaw`.
 

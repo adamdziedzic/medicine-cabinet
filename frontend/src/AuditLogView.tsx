@@ -9,13 +9,17 @@ const EVENT_TYPE_STYLES: Record<string, string> = {
   SKIP: "bg-slate-500/20 text-slate-300 border-slate-500/40",
   PURCHASE: "bg-amber-500/20 text-amber-300 border-amber-500/40",
   EDIT: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
+  CREATE: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
+  NOTIFICATION: "bg-slate-500/20 text-slate-300 border-slate-500/40",
 };
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   TAKE: "Przyjęcie",
   SKIP: "Pominięcie",
-  PURCHASE: "Zakup",
+  PURCHASE: "Zwiększenie zapasu",
   EDIT: "Edycja",
+  CREATE: "Dodanie leku",
+  NOTIFICATION: "Powiadomienie",
 };
 
 const SLOT_LABELS: Record<string, string> = {

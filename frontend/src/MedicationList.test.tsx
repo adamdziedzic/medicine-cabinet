@@ -58,6 +58,22 @@ describe("MedicationList", () => {
     expect(screen.getByText(/500 mg · opak\. 30 szt\./)).toBeTruthy();
   });
 
+  it("should display how many days the stock will last", async () => {
+    mockFetchResponses([
+      { id: "abc-123", name: "Aspirin", stock: 60, daysRemaining: 30 },
+      { id: "def-456", name: "Vitamin D", stock: 5, daysRemaining: 1 },
+      { id: "ghi-789", name: "Magnez", stock: 10 },
+    ]);
+    renderWithQuery(<MedicationList />);
+    expect(await screen.findByText(/na 30 dni/)).toBeTruthy();
+    expect(screen.getByText(/na 1 dzień/).className).toContain(
+      "text-amber-300",
+    );
+    expect(screen.getByText("Magnez").closest("li")?.textContent).not.toContain(
+      "na ",
+    );
+  });
+
   it("should show one restock button for the whole list", async () => {
     mockFetchResponses([
       { id: "abc-123", name: "Aspirin", stock: 100, packageSize: 30 },

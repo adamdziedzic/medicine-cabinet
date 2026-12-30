@@ -213,6 +213,23 @@ describe("SlotPage", () => {
     });
   });
 
+  it("should display days of stock remaining in the slot", async () => {
+    mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": [
+        {
+          id: "med-1",
+          name: "Aspirin",
+          stock: 60,
+          daysRemaining: 30,
+          dosageSchedule: { Morning: { quantity: 2 } },
+        },
+      ],
+    });
+    renderSlotPage("morning");
+    expect(await screen.findByText(/na 30 dni/)).toBeTruthy();
+  });
+
   it("should show today's take context and disable primary Take", async () => {
     mockFetchByUrl({
       "/api/slots": SLOTS_CONFIG,

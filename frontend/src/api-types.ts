@@ -54,6 +54,8 @@ export interface LoginRequest {
 }
 
 export interface MedicationResponse {
+  /** @format int32 */
+  daysRemaining?: number;
   dosageSchedule?: Record<string, DosageSlotResponse>;
   dose?: string;
   id?: string;

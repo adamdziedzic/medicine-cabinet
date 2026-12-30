@@ -10,6 +10,10 @@ import {
 
 type PendingChanges = Record<string, number[]>;
 
+function formatDaysRemaining(days: number): string {
+  return days === 1 ? "dzień" : "dni";
+}
+
 function errorMessage(error: Error, fallback: string): string {
   try {
     const body = JSON.parse(error.message) as { error?: string };
@@ -199,6 +203,18 @@ export default function MedicationList() {
                     <span className="font-semibold text-indigo-400">
                       {med.stock}
                     </span>
+                    {typeof med.daysRemaining === "number" && (
+                      <span
+                        className={`font-medium ml-1 ${
+                          med.daysRemaining <= 14
+                            ? "text-amber-300"
+                            : "text-emerald-400"
+                        }`}
+                      >
+                        · na {med.daysRemaining}{" "}
+                        {formatDaysRemaining(med.daysRemaining)}
+                      </span>
+                    )}
                     {pendingTotal > 0 && (
                       <span className="font-semibold text-emerald-400 ml-1">
                         +{pendingTotal}

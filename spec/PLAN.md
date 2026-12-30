@@ -2,6 +2,13 @@
 
 ## Status Migracji
 
+**Historia dodania/edycji leku i dni zapasu (w trakcie — backend ✅, frontend ✅, dokumentacja ✅)**
+- Backend: dodano typ zdarzenia `CREATE`; tworzenie leku zapisuje zdarzenie audytu, edycja (`EDIT`) zapisuje zdarzenie z opisem zmiany zapasu, a `PURCHASE` nadal zapisuje każde zwiększenie zapasu
+- API: `MedicationResponse.daysRemaining` zwraca pełne dni zapasu na podstawie sumy dawek slotowych; `null`, jeśli lek nie ma dawkowania; typy frontendowe wygenerowane ponownie z OpenAPI
+- Frontend: historia rozróżnia „Dodanie leku”, „Edycja”, „Zwiększenie zapasu” i „Powiadomienie”; dashboard i strona slotu pokazują, na ile dni wystarczy zapas (≤14 dni wyróżnione)
+- Testy: testy use case'ów tworzenia/edycji, kontrolera API, historii i widoków; `./gradlew build`, `npm run lint`, `npm run test -- --run` (36 testów) i `npm run build` przechodzą
+- Zaktualizowano `SPEC.md` (FR-9c, FR-10c)
+
 **Poprawki UX: walidacja, Dawka/Opakowanie, edycja, zbiorcze zapasy, kontekst dnia (✅ DONE)**
 - Backend: migracja `V2__medication_details.sql` (`dose`, `package_size`); pola w `Medication`, `CreateMedicationCommand`, `CreateMedicationRequest`, `MedicationResponse`, `MedicationEntity`/`MedicationMapper`; nowy `UpdateMedicationUseCase` + `PUT /api/medications/{id}` z kontrolą właściciela i unikalności nazwy
 - Frontend: współdzielony `MedicationForm` (wszystkie pola od razu, „Dawka", „Opakowanie (szt.)", puste/`0` w slotach = nieplanowane); edycja inline w `MedicationList`; jeden przycisk „Uzupełnij zapasy" z chipem `+1 opak.`, „Inna ilość", zbieraniem zmian dla wielu leków i jednym „Zapisz zmiany" (podsumowanie bez sumy tabletek); `SlotPage` z kontekstem dnia, statusem z audytu i sekcją „Dziś w tym slocie"
