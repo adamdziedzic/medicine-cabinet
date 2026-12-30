@@ -7,6 +7,7 @@ import info.adamdziedzic.pillstack.domain.model.UserId
 import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.UpdateMedicationUseCase
 import info.adamdziedzic.pillstack.application.DuplicateMedicationNameException
 import info.adamdziedzic.pillstack.PillStackWebTestApplication
 import org.mockito.kotlin.any
@@ -23,6 +24,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
@@ -46,11 +48,14 @@ class MedicationControllerTest {
     @MockitoBean
     private lateinit var addStockUseCase: AddStockUseCase
 
+    @MockitoBean
+    private lateinit var updateMedicationUseCase: UpdateMedicationUseCase
+
     private val userId = UserId.fromString(TEST_USER_ID)
 
     private fun aMedication(name: String, stock: Int) = Medication(
         id = MedicationId.random(), userId = userId, name = name, stock = stock,
-        dosageSchedule = mapOf("Morning" to Dosage(1))
+        dosageSchedule = mapOf("Morning" to Dosage(1)), dose = "500 mg", packageSize = 30
     )
 
     @Test
@@ -70,6 +75,8 @@ class MedicationControllerTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(medication.id.value.toString()))
             .andExpect(jsonPath("$[0].name").value("Aspirin")).andExpect(jsonPath("$[0].stock").value(100))
             .andExpect(jsonPath("$[0].dosageSchedule.Morning.quantity").value(1))
+            .andExpect(jsonPath("$[0].dose").value("500 mg"))
+            .andExpect(jsonPath("$[0].packageSize").value(30))
     }
 
     @Test
@@ -133,5 +140,51 @@ class MedicationControllerTest {
             .contentType(MediaType.APPLICATION_JSON).content("""{"name":"Aspirin","stock":100}"""))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.error").value("Medication with name 'Aspirin' already exists for this user"))
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER_ID)
+    fun `should create medication with dose and package size`() {
+        whenever(createMedicationUseCase.createMedication(any())).thenReturn(aMedication("Aspirin", 100))
+        mockMvc.perform(post("/api/medications").with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content("""{"name":"Aspirin","stock":100,"dose":"500 mg","packageSize":30}"""))
+            .andExpect(status().isCreated())
+        verify(createMedicationUseCase).createMedication(argThat {
+            dose == "500 mg" && packageSize == 30
+        })
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER_ID)
+    fun `should update medication`() {
+        val medId = MedicationId.random()
+        whenever(updateMedicationUseCase.updateMedication(any())).thenReturn(aMedication("Aspirin", 50))
+        mockMvc.perform(put("/api/medications/${medId.value}").with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""{"name":"Aspirin","stock":50,"dose":"500 mg","packageSize":30,"dosageSchedule":{"Morning":2}}"""))
+            .andExpect(status().isOk())
+        verify(updateMedicationUseCase).updateMedication(argThat {
+            medicationId == medId && name == "Aspirin" && stock == 50 && dose == "500 mg" &&
+                packageSize == 30 && dosageSchedule["Morning"]?.quantity == 2
+        })
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER_ID)
+    fun `should return 404 when updating non-existent medication`() {
+        val medId = MedicationId.random()
+        whenever(updateMedicationUseCase.updateMedication(any())).thenThrow(IllegalArgumentException("Medication not found"))
+        mockMvc.perform(put("/api/medications/${medId.value}").with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content("""{"name":"Aspirin","stock":50}"""))
+            .andExpect(status().isNotFound())
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER_ID)
+    fun `should reject update with blank name`() {
+        val medId = MedicationId.random()
+        mockMvc.perform(put("/api/medications/${medId.value}").with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content("""{"name":"","stock":50}"""))
+            .andExpect(status().isBadRequest())
     }
 }

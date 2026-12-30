@@ -27,7 +27,9 @@ fun Medication.toEntity(): MedicationEntity {
         userId = this.userId.value,
         name = this.name,
         stock = this.stock,
-        dosageScheduleJson = dosageScheduleJson
+        dosageScheduleJson = dosageScheduleJson,
+        dose = this.dose,
+        packageSize = this.packageSize
     )
 }
 
@@ -52,6 +54,8 @@ fun MedicationEntity.toDomain(): Medication {
         userId = UserId(this.userId),
         name = this.name,
         stock = this.stock,
-        dosageSchedule = dosageSchedule
+        dosageSchedule = dosageSchedule,
+        dose = this.dose,
+        packageSize = this.packageSize
     )
 }

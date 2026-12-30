@@ -15,12 +15,15 @@ data class Medication(
     val userId: UserId,
     val name: String,
     val stock: Int,
-    val dosageSchedule: Map<String, Dosage> = emptyMap()
+    val dosageSchedule: Map<String, Dosage> = emptyMap(),
+    val dose: String? = null,
+    val packageSize: Int? = null
 ) {
 
     init {
         require(name.isNotBlank()) { "Medication name cannot be blank" }
         require(stock >= 0) { "Medication stock cannot be negative" }
+        require(packageSize == null || packageSize > 0) { "Package size must be positive" }
     }
 
     /**

@@ -197,4 +197,19 @@ class MedicationTest {
 
         assertEquals(0, daysRemaining)
     }
+
+    @Test
+    fun `should store dose and package size`() {
+        val medication = Medication(testId, testUserId, "Aspirin", 30, dose = "500 mg", packageSize = 30)
+
+        assertEquals("500 mg", medication.dose)
+        assertEquals(30, medication.packageSize)
+    }
+
+    @Test
+    fun `should reject non-positive package size`() {
+        assertThrows<IllegalArgumentException> {
+            Medication(testId, testUserId, "Aspirin", 30, packageSize = 0)
+        }
+    }
 }

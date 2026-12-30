@@ -10,7 +10,9 @@ data class MedicationResponse(
     val id: String,
     val name: String,
     val stock: Int,
-    val dosageSchedule: Map<String, DosageSlotResponse> = emptyMap()
+    val dosageSchedule: Map<String, DosageSlotResponse> = emptyMap(),
+    val dose: String? = null,
+    val packageSize: Int? = null
 ) {
     companion object {
         fun fromDomain(medication: Medication): MedicationResponse {
@@ -20,7 +22,9 @@ data class MedicationResponse(
                 stock = medication.stock,
                 dosageSchedule = medication.dosageSchedule.map { (slotName, dosage) ->
                     slotName to DosageSlotResponse(quantity = dosage.quantity)
-                }.toMap()
+                }.toMap(),
+                dose = medication.dose,
+                packageSize = medication.packageSize
             )
         }
     }

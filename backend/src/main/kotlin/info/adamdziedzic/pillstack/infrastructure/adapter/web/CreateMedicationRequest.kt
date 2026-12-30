@@ -14,5 +14,10 @@ data class CreateMedicationRequest @JsonCreator constructor(
     val stock: Int,
     @field:JsonProperty("dosageSchedule")
     @param:JsonProperty("dosageSchedule")
-    val dosageSchedule: Map<String, Int>? = null
+    val dosageSchedule: Map<String, Int>? = null,
+    @param:JsonProperty("dose")
+    val dose: String? = null,
+    @field:Min(1, message = "packageSize must be at least 1")
+    @param:JsonProperty("packageSize")
+    val packageSize: Int? = null
 )

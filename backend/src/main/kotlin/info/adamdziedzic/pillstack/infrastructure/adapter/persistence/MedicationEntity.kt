@@ -27,8 +27,14 @@ class MedicationEntity(
      * Format: [{"timeSlotName": "Morning", "timeSlotHour": 8, "dosageQuantity": 2}, ...]
      */
     @Column(nullable = false, columnDefinition = "TEXT")
-    var dosageScheduleJson: String
+    var dosageScheduleJson: String,
+
+    @Column
+    var dose: String? = null,
+
+    @Column
+    var packageSize: Int? = null
 ) {
     // JPA requires a no-arg constructor
-    protected constructor() : this(UUID.randomUUID(), UUID.randomUUID(), "", 0, "[]")
+    protected constructor() : this(UUID.randomUUID(), UUID.randomUUID(), "", 0, "[]", null, null)
 }

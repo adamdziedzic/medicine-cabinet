@@ -9,6 +9,8 @@ import info.adamdziedzic.pillstack.domain.port.`in`.AddStockUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.ListMedicationsUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.UpdateMedicationCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.UpdateMedicationUseCase
 import jakarta.validation.Valid
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.MethodArgumentNotValidException
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -31,7 +34,8 @@ import java.util.UUID
 class MedicationController(
     private val listMedicationsUseCase: ListMedicationsUseCase,
     private val createMedicationUseCase: CreateMedicationUseCase,
-    private val addStockUseCase: AddStockUseCase
+    private val addStockUseCase: AddStockUseCase,
+    private val updateMedicationUseCase: UpdateMedicationUseCase
 ) {
 
     @GetMapping
@@ -51,9 +55,25 @@ class MedicationController(
             Dosage(quantity)
         }
         val medication = createMedicationUseCase.createMedication(
-            CreateMedicationCommand(userId, request.name, request.stock, dosageSchedule)
+            CreateMedicationCommand(userId, request.name, request.stock, dosageSchedule, request.dose, request.packageSize)
         )
         return ResponseEntity.created(URI.create("/api/medications/${medication.id.value}")).build()
+    }
+
+    @PutMapping("/{id}")
+    fun updateMedication(
+        principal: Principal,
+        @PathVariable id: UUID,
+        @Valid @RequestBody request: UpdateMedicationRequest
+    ): ResponseEntity<Void> {
+        val userId = UserId.fromString(principal.name)
+        val dosageSchedule = request.dosageSchedule.orEmpty().mapValues { (_, quantity) ->
+            Dosage(quantity)
+        }
+        updateMedicationUseCase.updateMedication(
+            UpdateMedicationCommand(userId, MedicationId(id), request.name, request.stock, dosageSchedule, request.dose, request.packageSize)
+        )
+        return ResponseEntity.ok().build()
     }
 
     @PostMapping("/{id}/stock")

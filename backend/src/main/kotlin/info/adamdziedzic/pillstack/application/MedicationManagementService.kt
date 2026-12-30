@@ -17,6 +17,8 @@ import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.SkipDoseBatchUseCase
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.TakeDoseBatchUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.UpdateMedicationCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.UpdateMedicationUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
 
@@ -30,7 +32,7 @@ class MedicationManagementService(
     private val medicationRepository: MedicationRepository,
     private val timeSlotConfigurationRepository: TimeSlotConfigurationRepository,
     private val recordEventUseCase: RecordEventUseCase
-) : CreateMedicationUseCase, TakeDoseBatchUseCase, SkipDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase, GetSlotsUseCase {
+) : CreateMedicationUseCase, TakeDoseBatchUseCase, SkipDoseBatchUseCase, AddStockUseCase, ListMedicationsUseCase, GetSlotsUseCase, UpdateMedicationUseCase {
 
     override fun createMedication(command: CreateMedicationCommand): Medication {
         val existingMedications = medicationRepository.findAllByUserId(command.userId)
@@ -43,10 +45,36 @@ class MedicationManagementService(
             userId = command.userId,
             name = command.name,
             stock = command.stock,
-            dosageSchedule = command.dosageSchedule
+            dosageSchedule = command.dosageSchedule,
+            dose = command.dose,
+            packageSize = command.packageSize
         )
         
         return medicationRepository.save(medication)
+    }
+
+    override fun updateMedication(command: UpdateMedicationCommand): Medication {
+        val existing = medicationRepository.findById(command.medicationId)
+            ?: throw IllegalArgumentException("Medication not found with ID: ${command.medicationId.value}")
+
+        if (existing.userId != command.userId) {
+            throw IllegalArgumentException("Medication not found with ID: ${command.medicationId.value}")
+        }
+
+        val duplicate = medicationRepository.findAllByUserId(command.userId)
+            .any { it.id != command.medicationId && it.name.equals(command.name, ignoreCase = true) }
+        if (duplicate) {
+            throw DuplicateMedicationNameException(command.name)
+        }
+
+        val updated = existing.copy(
+            name = command.name,
+            stock = command.stock,
+            dosageSchedule = command.dosageSchedule,
+            dose = command.dose,
+            packageSize = command.packageSize
+        )
+        return medicationRepository.save(updated)
     }
 
     override fun takeDoseBatch(command: TakeDoseBatchCommand): List<Medication> {
