@@ -9,6 +9,13 @@
 - Testy: testy use case'ów tworzenia/edycji, kontrolera API, historii i widoków; `./gradlew build`, `npm run lint`, `npm run test -- --run` (36 testów) i `npm run build` przechodzą
 - Zaktualizowano `SPEC.md` (FR-9c, FR-10c)
 
+**Czytelna lista leków i codzienny alert uzupełnienia zapasu (w trakcie implementacji)**
+- Frontend: karty leków z pełną, niezacinaną nazwą; dawka/opakowanie, sloty, zapas i dni mają oddzielne wiersze; niski zapas wyróżniony; brak dawkowania pokazuje wyjaśnienie
+- Backend: codzienny próg `daysRemaining <= 60`; jeden zbiorczy Push per konto i subskrypcja, sortowany od najpilniejszego, do trzech nazw plus liczba pozostałych; brak harmonogramu pomijany; zdarzenie audytu zbiorcze
+- Scheduler: codziennie o 12:00 `Europe/Warsaw`; kliknięcie push nawiguje do dashboardu
+- Testy: `LowStockAlertServiceTest`, `LowStockAlertSchedulerTest`, testy karty listy; pełny build i testy wymagają końcowej weryfikacji
+- Zaktualizowano `SPEC.md` (FR-12)
+
 **Poprawki UX: walidacja, Dawka/Opakowanie, edycja, zbiorcze zapasy, kontekst dnia (✅ DONE)**
 - Backend: migracja `V2__medication_details.sql` (`dose`, `package_size`); pola w `Medication`, `CreateMedicationCommand`, `CreateMedicationRequest`, `MedicationResponse`, `MedicationEntity`/`MedicationMapper`; nowy `UpdateMedicationUseCase` + `PUT /api/medications/{id}` z kontrolą właściciela i unikalności nazwy
 - Frontend: współdzielony `MedicationForm` (wszystkie pola od razu, „Dawka", „Opakowanie (szt.)", puste/`0` w slotach = nieplanowane); edycja inline w `MedicationList`; jeden przycisk „Uzupełnij zapasy" z chipem `+1 opak.`, „Inna ilość", zbieraniem zmian dla wielu leków i jednym „Zapisz zmiany" (podsumowanie bez sumy tabletek); `SlotPage` z kontekstem dnia, statusem z audytu i sekcją „Dziś w tym slocie"
@@ -634,7 +641,7 @@ info.adamdziedzic.pillstack/
 
 4. **Wielokrotne urządzenia:** Użytkownik może być zalogowany na wielu urządzeniach. Powiadomienia Push idą na wszystkie urządzenia. **Kluczowe:** System musi zapewnić idempotencję – dwa kliknięcia "Weź" na ten sam slot powinny zdjąć dawki tylko raz, nie dwa razy.
 
-5. **Minimalny stan magazynowy:** System ostrzega tylko przy 14 dniach do wyczerpania zapasu.
+5. **Minimalny stan magazynowy:** Codzienny alert zakupu wysyłany jest przy zapasie na 60 dni lub mniej; UI osobno wyróżnia zapas na 14 dni lub mniej.
 
 6. **Edycja dawkowania:** Zmiana dawkowania działa jedynie "tylko w przód" – nie przelicza historii ani przeszłych alertów.
 

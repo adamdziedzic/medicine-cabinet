@@ -12,7 +12,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **Przypomnienia Slotowe:** Powiadomienia dwa razy dziennie (Rano / Wieczór) grupujące leki przypisane do danego slotu czasowego.
 * **Grupowe Akcje Slotowe:** Każdy slot (Rano / Wieczór) ma oddzielną stronę z listą leków i dwoma przyciskami: "Weź" — przyjmuje cały batch slotu, oraz "Pomiń" — pomija cały batch. Nie ma jednego ekranu ze wszystkimi lekami ani akcji per lek.
 * **Dynamiczne Śledzenie Zapasów:** Automatyczne odejmowanie leków ze stanu po potwierdzeniu przyjęcia dawki.
-* **Predykcyjne Alerty:** Powiadomienie Push o kończącym się zapasie, wysyłane na 14 dni przed przewidywanym wyczerpaniem leku.
+* **Predykcyjne Alerty:** Codzienne zbiorcze powiadomienie Push o lekach, których zapas wystarczy na 60 dni lub mniej.
 * **Proste Zarządzanie Zapasami:** Szybkie dodawanie zakupionych opakowań (predefiniowane wielkości + opcja niestandardowa).
 * **Dziennik Audytu:** Chronologiczna lista zdarzeń (przyjęcia, pominięcia, zakupy, edycje stanu).
 * **Chmura i PWA:** Dane przechowywane w chmurze (dostęp webowy), instalacja na ekranie głównym (PWA), powiadomienia niezależne od stanu urządzenia.
@@ -52,7 +52,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-10b:** Uzupełnianie zapasów odbywa się jednym przyciskiem „Uzupełnij zapasy" w nagłówku listy leków (nie per wiersz). W trybie uzupełniania przy każdym leku dostępne są: chip `+1 opak. (+N)` (gdy znane jest `Opakowanie (szt.)`) oraz opcja „Inna ilość". Zmiany dla wielu leków są zbierane bez natychmiastowego zapisu; podsumowanie wypisuje każdy lek razem z dodaną ilością (bez sumy wszystkich tabletek). Jedno kliknięcie „Zapisz zmiany" zapisuje wszystkie wybrane zmiany; „Odrzuć"/„Zakończ uzupełnianie" porzuca niezapisane zmiany.
 * **FR-10c:** Odpowiedź leku zawiera `daysRemaining`: liczbę pełnych dni, przez które wystarczy aktualny zapas, obliczaną jako `zapas / suma dawek dziennych` (dzielenie całkowite). Gdy lek nie ma dawkowania, wartość jest pusta. Dashboard i strona slotu pokazują zapas oraz liczbę dni; zapas na 14 dni lub mniej jest wizualnie wyróżniony.
 * **FR-11:** System musi codziennie przeliczać przewidywaną datę wyczerpania zapasu dla każdego leku (Aktualny stan / Suma dawek dziennych).
-* **FR-12:** System musi wysłać powiadomienie ostrzegawcze dokładnie na 14 dni przed przewidywaną datą wyczerpania zapasu leku. Harmonogram przypomnień slotowych działa w strefie czasowej `Europe/Warsaw`.
+* **FR-12:** System codziennie o 12:00 czasu `Europe/Warsaw` musi sprawdzić leki z ustawionym dawkowaniem i wysłać jedno zbiorcze powiadomienie Push na każde konto, jeśli co najmniej jeden lek wystarczy na 60 dni lub mniej. Powiadomienie wymienia leki od najpilniejszego i liczbę dni zapasu; przy długiej liście pokazuje trzy pierwsze i liczbę pozostałych. Leki bez dawkowania są pomijane, a gdy nie ma pasujących leków, powiadomienie nie jest wysyłane. Alert powtarza się codziennie, dopóki warunek jest spełniony. Kliknięcie prowadzi do dashboardu. Harmonogram przypomnień slotowych działa w strefie czasowej `Europe/Warsaw`.
 
 ### 4.5. Historia i Logi (Audit Log)
 * **FR-13:** System musi rejestrować każde zdarzenie (zażycie, pominięcie, zakup, edycja stanu) w formie tekstowej listy.

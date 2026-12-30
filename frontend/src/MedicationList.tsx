@@ -147,13 +147,6 @@ export default function MedicationList() {
           const medId = med.id!;
           const pendingAmounts = pending[medId] ?? [];
           const pendingTotal = pendingAmounts.reduce((sum, a) => sum + a, 0);
-          const details = [
-            med.dose,
-            med.packageSize ? `opak. ${med.packageSize} szt.` : null,
-          ]
-            .filter(Boolean)
-            .join(" · ");
-
           if (editingId === medId) {
             return (
               <li
@@ -186,53 +179,85 @@ export default function MedicationList() {
                   : "border-slate-600"
               }`}
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="font-medium text-slate-100 truncate">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <h3 className="break-words font-semibold leading-snug text-slate-100">
                     {med.name}
+                  </h3>
+                  <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs text-slate-400">
+                    {med.dose && <span>Dawka: {med.dose}</span>}
+                    {med.packageSize ? (
+                      <span>
+                        {med.dose ? "· " : ""}Opakowanie: {med.packageSize} szt.
+                      </span>
+                    ) : (
+                      <span>{med.dose ? "· " : ""}Opakowanie: niepodane</span>
+                    )}
                   </div>
-                  {details && (
-                    <div className="text-xs text-slate-400 mt-0.5 truncate">
-                      {details}
-                    </div>
-                  )}
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-sm text-slate-300 whitespace-nowrap">
-                    Zapas:{" "}
-                    <span className="font-semibold text-indigo-400">
-                      {med.stock}
-                    </span>
-                    {typeof med.daysRemaining === "number" && (
+                {!restockMode && (
+                  <button
+                    onClick={() => {
+                      setEditError(null);
+                      setEditingId(medId);
+                    }}
+                    className="shrink-0 rounded-lg border border-slate-600 px-2.5 py-1 text-xs text-slate-400 transition-colors hover:text-slate-200"
+                  >
+                    Edytuj
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-2 border-b border-slate-600/70 pb-3">
+                {Object.entries(med.dosageSchedule ?? {}).length > 0 ? (
+                  Object.entries(med.dosageSchedule ?? {}).map(
+                    ([slot, dosage]) => (
                       <span
-                        className={`font-medium ml-1 ${
-                          med.daysRemaining <= 14
-                            ? "text-amber-300"
-                            : "text-emerald-400"
-                        }`}
+                        key={slot}
+                        className="rounded-lg border border-slate-600 bg-slate-800/60 px-2 py-1 text-xs text-slate-300"
                       >
-                        · na {med.daysRemaining}{" "}
-                        {formatDaysRemaining(med.daysRemaining)}
+                        {slot === "Morning"
+                          ? "Rano"
+                          : slot === "Evening"
+                            ? "Wieczór"
+                            : slot}{" "}
+                        · {dosage.quantity} szt.
                       </span>
-                    )}
-                    {pendingTotal > 0 && (
-                      <span className="font-semibold text-emerald-400 ml-1">
-                        +{pendingTotal}
-                      </span>
-                    )}
+                    ),
+                  )
+                ) : (
+                  <span className="text-xs text-slate-500">
+                    Nie ustawiono dawkowania
                   </span>
-                  {!restockMode && (
-                    <button
-                      onClick={() => {
-                        setEditError(null);
-                        setEditingId(medId);
-                      }}
-                      className="text-xs text-slate-400 hover:text-slate-200 border border-slate-600 rounded-lg px-2.5 py-1 transition-colors"
-                    >
-                      Edytuj
-                    </button>
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm text-slate-300">
+                  Zapas{" "}
+                  <span className="text-lg font-semibold text-indigo-300">
+                    {med.stock}
+                  </span>{" "}
+                  szt.
+                  {pendingTotal > 0 && (
+                    <span className="ml-1 font-semibold text-emerald-400">
+                      (+{pendingTotal})
+                    </span>
                   )}
                 </div>
+                {typeof med.daysRemaining === "number" ? (
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      med.daysRemaining <= 14
+                        ? "bg-amber-500/15 text-amber-300"
+                        : "bg-emerald-500/15 text-emerald-300"
+                    }`}
+                  >
+                    Na {med.daysRemaining}{" "}
+                    {formatDaysRemaining(med.daysRemaining)}
+                    {med.daysRemaining <= 14 ? " · niski zapas" : ""}
+                  </span>
+                ) : null}
               </div>
 
               {restockMode && (

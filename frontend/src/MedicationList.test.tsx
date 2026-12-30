@@ -55,7 +55,32 @@ describe("MedicationList", () => {
     expect(screen.getByText("Ibuprofen")).toBeTruthy();
     expect(screen.getByText("100")).toBeTruthy();
     expect(screen.getByText("50")).toBeTruthy();
-    expect(screen.getByText(/500 mg · opak\. 30 szt\./)).toBeTruthy();
+    expect(screen.getByText("Dawka: 500 mg")).toBeTruthy();
+    expect(screen.getByText("· Opakowanie: 30 szt.")).toBeTruthy();
+  });
+
+  it("should not visually truncate long medication names or details", async () => {
+    mockFetchResponses([
+      {
+        id: "abc-123",
+        name: "Witamina D — długa nazwa preparatu 2000 jednostek",
+        stock: 24,
+        dose: "2000 IU",
+        packageSize: 60,
+      },
+    ]);
+    renderWithQuery(<MedicationList />);
+
+    const name = await screen.findByText(
+      "Witamina D — długa nazwa preparatu 2000 jednostek",
+    );
+    expect(name.className).not.toContain("truncate");
+    expect(screen.getByText("Dawka: 2000 IU").className).not.toContain(
+      "truncate",
+    );
+    expect(screen.getByText("· Opakowanie: 60 szt.").className).not.toContain(
+      "truncate",
+    );
   });
 
   it("should display how many days the stock will last", async () => {
@@ -65,8 +90,8 @@ describe("MedicationList", () => {
       { id: "ghi-789", name: "Magnez", stock: 10 },
     ]);
     renderWithQuery(<MedicationList />);
-    expect(await screen.findByText(/na 30 dni/)).toBeTruthy();
-    expect(screen.getByText(/na 1 dzień/).className).toContain(
+    expect(await screen.findByText(/Na 30 dni/)).toBeTruthy();
+    expect(screen.getByText(/Na 1 dzień/).className).toContain(
       "text-amber-300",
     );
     expect(screen.getByText("Magnez").closest("li")?.textContent).not.toContain(
