@@ -132,20 +132,22 @@ export default function SlotPage() {
   const isBusy = takeBatchMutation.isPending || skipBatchMutation.isPending;
 
   return (
-    <main className="space-y-5">
+    <main className="space-y-5 pt-14">
       <div>
-        <div className="flex items-center gap-4">
+        <nav aria-label="Nawigacja wstecz" className="fixed left-4 top-4 z-50">
           <Link
             to="/"
-            className="text-slate-400 hover:text-slate-200 transition-colors"
+            className="inline-flex items-center rounded-lg border border-slate-600 bg-slate-900/95 px-3 py-2 text-sm text-slate-300 shadow-lg backdrop-blur transition-colors hover:border-slate-500 hover:text-white"
           >
             &larr; Wróć
           </Link>
+        </nav>
+        <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold text-slate-100">{slotLabel}</h2>
+          <span className="text-sm text-slate-400">
+            {slotConfig?.[capitalizedSlotName]}
+          </span>
         </div>
-        <p className="text-sm text-slate-400 mt-1 ml-9">
-          {slotConfig?.[capitalizedSlotName]}
-        </p>
       </div>
 
       {latestEvent && latestEvent.timestamp && (

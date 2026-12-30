@@ -119,6 +119,24 @@ describe("SlotPage", () => {
     expect(screen.queryByText("Melatonin")).toBeNull();
   });
 
+  it("should keep back navigation fixed at the top-left while content scrolls", async () => {
+    mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": MORNING_MEDS,
+    });
+    renderSlotPage("morning");
+
+    await screen.findByRole("heading", { name: "Rano" });
+    const backNavigation = screen.getByRole("navigation", {
+      name: "Nawigacja wstecz",
+    });
+
+    expect(backNavigation.className).toContain("fixed");
+    expect(backNavigation.className).toContain("top-4");
+    expect(backNavigation.className).toContain("left-4");
+    expect(screen.getByRole("main").className).toContain("pt-14");
+  });
+
   it("should call take-batch on Take button click", async () => {
     const fetchMock = mockFetchByUrl({
       "/api/slots": SLOTS_CONFIG,

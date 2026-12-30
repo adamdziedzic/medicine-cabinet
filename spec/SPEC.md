@@ -42,7 +42,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
     * **Pomiń:** Nie zmienia stanów magazynowych, odnotowuje pominięcie w logu.
   Nie ma jednego ekranu ze wszystkimi lekami — użytkownik nawiguje do konkretnego slotu (Rano / Wieczór).
 * **FR-9:** System musi umożliwiać ręczną edycję stanu magazynowego leku w dowolnym momencie (korekta błędu).
-* **FR-9a:** Widok slotu pokazuje nazwę slotu, skonfigurowaną godzinę, listę przypisanych leków i dawkowanie każdego z nich. Nie pokazuje zapasu, liczby dni, daty ani osobnej historii dnia. Przed akcją dostępne są przyciski „Weź" i „Pomiń". Po pierwszym dzisiejszym przyjęciu lub pominięciu oba przyciski zostają zastąpione jednym pełnoszerokim statusem („Wzięto dziś o HH:mm" albo „Pominięto dziś o HH:mm"); nie ma akcji powtórzenia. Status bierze się z najnowszego zdarzenia audytu dla slotu z bieżącego dnia. Po rozpoczęciu następnego dnia znów są dostępne oba przyciski.
+* **FR-9a:** Widok slotu pokazuje przycisk „Wróć" przyklejony do lewego górnego rogu ekranu, widoczny także podczas przewijania. Dalej pokazuje nazwę slotu i skonfigurowaną godzinę, listę przypisanych leków oraz dawkowanie każdego z nich. Nie pokazuje zapasu, liczby dni, daty ani osobnej historii dnia. Przed akcją dostępne są przyciski „Weź" i „Pomiń". Po pierwszym dzisiejszym przyjęciu lub pominięciu oba przyciski zostają zastąpione jednym pełnoszerokim statusem („Wzięto dziś o HH:mm" albo „Pominięto dziś o HH:mm"); nie ma akcji powtórzenia. Status bierze się z najnowszego zdarzenia audytu dla slotu z bieżącego dnia. Po rozpoczęciu następnego dnia znów są dostępne oba przyciski.
 * **FR-9b:** Użytkownik musi móc edytować istniejący lek inline na liście leków (`PUT /api/medications/{id}`) — nazwę, zapas, dawkowanie w slotach, dawkę i wielkość opakowania. Edycja cudzego leku lub nieistniejącego ID zwraca `404`.
 * **FR-9c:** Historia audytu rejestruje dodanie leku (`CREATE`), edycję leku (`EDIT`), każde zwiększenie zapasu (`PURCHASE`), przyjęcie i pominięcie dawek oraz wysłanie alertu. Interfejs prezentuje zdarzenia po polsku; `PURCHASE` jest opisane jako „Zwiększenie zapasu".
 
@@ -81,6 +81,7 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * Dyskretny pasek na dole: „Historia", „Włącz powiadomienia", „Wyloguj".
 
 ### 6.2. Ekran Slotu (Rano / Wieczór)
+* Przycisk „Wróć" przypięty w lewym górnym rogu ekranu, zawsze widoczny podczas przewijania.
 * Nagłówek z nazwą slotu i skonfigurowaną godziną.
 * Prosta lista leków przypisanych do slotu, zawierająca nazwę i dawkowanie.
 * Przed akcją dwa przyciski na dole: [Weź] i [Pomiń] — dotyczą całego batcha slotu. Po wykonaniu którejś akcji oba przyciski zastępuje jeden pełnoszeroki pasek statusu z godziną.

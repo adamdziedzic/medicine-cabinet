@@ -5,7 +5,8 @@
 **Uproszczenie widoku slotu i blokada obu akcji po zdarzeniu (frontend ✅, dokumentacja ✅)**
 - `SlotPage`: pokazuje nazwę slotu, skonfigurowaną godzinę oraz listę nazw leków z dawkowaniem; usunięto zapasy/dni, datę i historię dnia
 - Po dzisiejszym TAKE albo SKIP obie akcje są zastąpione pełnoszerokim statusem wariantu 1 z godziną; usunięto „Weź ponownie”/„Weź mimo to”/„Pomiń ponownie”; wyświetlany jest najnowszy status dla slotu
-- Testy `SlotPage.test.tsx` obejmują dawkowanie bez zapasu oraz zastąpienie obu przycisków po TAKE/SKIP; testy i lint przechodzą
+- Przycisk „Wróć" jest stale przyklejony do lewego górnego rogu ekranu; dodatkowy odstęp chroni nagłówek slotu przed zasłonięciem
+- Testy `SlotPage.test.tsx` obejmują oddzielny wiersz nawigacji, dawkowanie bez zapasu oraz zastąpienie obu przycisków po TAKE/SKIP; testy i lint przechodzą
 - Zaktualizowano `SPEC.md` (FR-9a, widok 6.2)
 
 **Historia dodania/edycji leku i dni zapasu (w trakcie — backend ✅, frontend ✅, dokumentacja ✅)**
