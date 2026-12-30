@@ -80,20 +80,36 @@ describe("AuditLogView", () => {
     expect(await screen.findByText(/brak zdarzeń/i)).toBeTruthy();
   });
 
+  it("should keep back navigation fixed at the top-left while history scrolls", async () => {
+    mockFetchResponses([]);
+    renderAuditLogView();
+
+    await screen.findByText(/brak zdarzeń/i);
+    const backNavigation = screen.getByRole("navigation", {
+      name: "Nawigacja wstecz",
+    });
+
+    expect(backNavigation.className).toContain("fixed");
+    expect(backNavigation.className).toContain("top-4");
+    expect(backNavigation.className).toContain("left-4");
+    expect(screen.getByRole("main").className).toContain("pt-14");
+  });
+
   it("should display events in chronological order", async () => {
     mockFetchResponses(SAMPLE_EVENTS);
     renderAuditLogView();
     expect(
-      await screen.findByText("Przyjęto dawki dla slotu Morning"),
+      await screen.findByText("Przyjęto dawki dla slotu Rano"),
     ).toBeTruthy();
-    expect(screen.getByText("Pominięto dawki dla slotu Evening")).toBeTruthy();
+    expect(screen.getByText("Pominięto dawki dla slotu Wieczór")).toBeTruthy();
     expect(screen.getByText("Dokupiono 30 szt. leku Aspirin")).toBeTruthy();
+    expect(screen.queryByText(/Morning|Evening/)).toBeNull();
   });
 
   it("should display event type for each entry", async () => {
     mockFetchResponses(SAMPLE_EVENTS);
     renderAuditLogView();
-    await screen.findByText("Przyjęto dawki dla slotu Morning");
+    await screen.findByText("Przyjęto dawki dla slotu Rano");
     expect(screen.getByText("Przyjęcie")).toBeTruthy();
     expect(screen.getByText("Pominięcie")).toBeTruthy();
     expect(screen.getByText("Zwiększenie zapasu")).toBeTruthy();
@@ -129,7 +145,7 @@ describe("AuditLogView", () => {
   it("should display slot name when present", async () => {
     mockFetchResponses(SAMPLE_EVENTS);
     renderAuditLogView();
-    await screen.findByText("Przyjęto dawki dla slotu Morning");
+    await screen.findByText("Przyjęto dawki dla slotu Rano");
     expect(screen.getAllByText("Rano").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("Wieczór").length).toBeGreaterThanOrEqual(1);
   });
@@ -137,7 +153,7 @@ describe("AuditLogView", () => {
   it("should format timestamps", async () => {
     mockFetchResponses(SAMPLE_EVENTS);
     renderAuditLogView();
-    await screen.findByText("Przyjęto dawki dla slotu Morning");
+    await screen.findByText("Przyjęto dawki dla slotu Rano");
     expect(screen.getByText(/19.02.2026/)).toBeTruthy();
     expect(screen.getByText(/18.02.2026/)).toBeTruthy();
     expect(screen.getByText(/17.02.2026/)).toBeTruthy();

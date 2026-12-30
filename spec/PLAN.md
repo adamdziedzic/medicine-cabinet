@@ -2,6 +2,20 @@
 
 ## Status Migracji
 
+**Polskie nazwy slotów i przypomnienia o 09:00 / 21:00 (w trakcie — testy frontend/backend ✅)**
+- Historia tłumaczy `Morning`/`Evening` również w opisach starszych zdarzeń; push używa tytułów „Rano” i „Wieczór”; klucze API pozostają bez zmian
+- Przypomnienia dawek działają domyślnie o 09:00 i 21:00 `Europe/Warsaw`; nowa konfiguracja używa tych godzin, a istniejąca domyślna 08:00/20:00 zostanie zaktualizowana bez nadpisywania godzin niestandardowych
+- Codzienny alert niskiego zapasu pozostaje o 12:00
+- Testy harmonogramu, tytułu push, aktualizacji domyślnych godzin i spolszczenia historii; testy frontendowe (38) i backendowe przechodzą
+- Pełny frontendowy build jest obecnie blokowany błędami TypeScript w niezależnie zmienionym `frontend/src/sw.ts`; lint przechodzi
+- Zaktualizowano `SPEC.md` i `PRODUCTION_GUIDE.md`
+
+**Stały przycisk „Wróć” na ekranie historii (frontend ✅, dokumentacja ✅)**
+- Przejrzano frontend: znaleziono dwa przyciski „Wróć” — na ekranie slotu i historii; przycisk slotu był już przypięty do lewego górnego rogu
+- Przypięto przycisk historii do lewego górnego rogu i dodano odstęp nad treścią
+- Test `AuditLogView.test.tsx` weryfikuje pozycję stałą i odstęp treści; testy i lint przechodzą
+- Zaktualizowano `SPEC.md` (FR-14a, widok 6.3)
+
 **Uproszczenie widoku slotu i blokada obu akcji po zdarzeniu (frontend ✅, dokumentacja ✅)**
 - `SlotPage`: pokazuje nazwę slotu, skonfigurowaną godzinę oraz listę nazw leków z dawkowaniem; usunięto zapasy/dni, datę i historię dnia
 - Po dzisiejszym TAKE albo SKIP obie akcje są zastąpione pełnoszerokim statusem wariantu 1 z godziną; usunięto „Weź ponownie”/„Weź mimo to”/„Pomiń ponownie”; wyświetlany jest najnowszy status dla slotu
@@ -97,7 +111,7 @@
 **Domyślne sloty dla nowego użytkownika (✅ DONE)**
 - Powód: `MagicLinkService.generateLink()` tworzyło `AppUser` bez `TimeSlotConfiguration`; `GET /api/slots` zwracało 404, strona slotu pokazywała „Unknown slot", a `DoseReminderService` nie widział nowego użytkownika
 - Wstrzyknięto `TimeSlotConfigurationRepository` do `MagicLinkService` i do beana w `PillStackConfiguration`
-- Przy rejestracji nowego użytkownika zapisywana jest konfiguracja 08:00 / 20:00; istniejący użytkownik nie jest nadpisywany
+- Przy rejestracji nowego użytkownika zapisywana jest konfiguracja domyślna; istniejący użytkownik nie jest nadpisywany (obecnie stare domyślne godziny są migrowane przy starcie)
 - Dodano testy jednostkowe (TDD: RED na brakującym parametrze konstruktora → GREEN), zaktualizowano `SPEC.md` (FR-4)
 - Weryfikacja: `./gradlew build` przechodzi
 

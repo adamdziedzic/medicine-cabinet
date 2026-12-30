@@ -60,7 +60,7 @@ class DoseReminderServiceTest {
 
         service.sendRemindersForSlot("Morning")
 
-        verify(sendNotificationPort).send(eq(subscription), any(), any())
+        verify(sendNotificationPort).send(eq(subscription), eq("PillStack — Rano"), any())
     }
 
     @Test

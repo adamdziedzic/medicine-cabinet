@@ -27,6 +27,12 @@ const SLOT_LABELS: Record<string, string> = {
   Evening: "Wieczór",
 };
 
+function translateSlotNames(description: string): string {
+  return description
+    .replace(/\bMorning\b/g, SLOT_LABELS.Morning)
+    .replace(/\bEvening\b/g, SLOT_LABELS.Evening);
+}
+
 export default function AuditLogView() {
   const eventsQuery = useQuery({
     queryKey: ["audit-log"],
@@ -34,14 +40,16 @@ export default function AuditLogView() {
   });
 
   return (
-    <main className="space-y-6">
-      <div className="flex items-center gap-4">
+    <main className="space-y-6 pt-14">
+      <nav aria-label="Nawigacja wstecz" className="fixed left-4 top-4 z-50">
         <Link
           to="/"
-          className="text-slate-400 hover:text-slate-200 transition-colors"
+          className="inline-flex items-center rounded-lg border border-slate-600 bg-slate-900/95 px-3 py-2 text-sm text-slate-300 shadow-lg backdrop-blur transition-colors hover:border-slate-500 hover:text-white"
         >
           &larr; Wróć
         </Link>
+      </nav>
+      <div>
         <h2 className="text-xl font-semibold text-slate-100">Historia</h2>
       </div>
 
@@ -79,7 +87,9 @@ export default function AuditLogView() {
                     <span className="text-xs text-slate-400">{slotLabel}</span>
                   )}
                 </div>
-                <p className="text-slate-100 text-sm">{event.description}</p>
+                <p className="text-slate-100 text-sm">
+                  {translateSlotNames(event.description ?? "")}
+                </p>
                 <p className="text-xs text-slate-400 mt-1">
                   {dayjs(event.timestamp).format("DD.MM.YYYY HH:mm")}
                 </p>

@@ -36,11 +36,11 @@ class PillStackDataSeeder(
 
         val config = TimeSlotConfiguration(
             userId = userId,
-            morningTime = LocalTime.of(8, 0),
-            eveningTime = LocalTime.of(20, 0)
+            morningTime = LocalTime.of(9, 0),
+            eveningTime = LocalTime.of(21, 0)
         )
         timeSlotConfigurationRepository.save(config)
-        log.info("Seeded time slot configuration for default user (Morning=08:00, Evening=20:00)")
+        log.info("Seeded time slot configuration for default user (Rano=09:00, Wieczór=21:00)")
     }
 
     private fun seedMedications(userId: UserId) {

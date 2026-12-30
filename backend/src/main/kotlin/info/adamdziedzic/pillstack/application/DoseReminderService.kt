@@ -14,6 +14,12 @@ class DoseReminderService(
 
     private val log = LoggerFactory.getLogger(DoseReminderService::class.java)
 
+    private fun displaySlotName(slotName: String) = when (slotName) {
+        "Morning" -> "Rano"
+        "Evening" -> "Wieczór"
+        else -> slotName
+    }
+
     override fun sendRemindersForSlot(slotName: String) {
         val configs = timeSlotConfigurationRepository.findAll()
         log.info("Sending {} slot reminders to {} users", slotName, configs.size)
@@ -24,7 +30,7 @@ class DoseReminderService(
                 try {
                     sendNotificationPort.send(
                         subscription,
-                        "PillStack — $slotName",
+                        "PillStack — ${displaySlotName(slotName)}",
                         "Czas na dawkę! Otwórz aplikację, aby potwierdzić."
                     )
                 } catch (e: Exception) {

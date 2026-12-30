@@ -47,16 +47,31 @@ class OwnerAccountInitializerTest {
 
         verify(userRepository).save(argThat<AppUser> { email == ownerEmail })
         verify(timeSlotConfigurationRepository).save(argThat<TimeSlotConfiguration> {
-            morningTime == LocalTime.of(8, 0) && eveningTime == LocalTime.of(20, 0)
+            morningTime == LocalTime.of(9, 0) && eveningTime == LocalTime.of(21, 0)
         })
     }
 
     @Test
-    fun `does not duplicate an existing owner or time slots`() {
+    fun `updates an existing default schedule when reminder times change`() {
         val owner = anOwner()
         whenever(userRepository.findByEmail(ownerEmail)).thenReturn(owner)
         whenever(timeSlotConfigurationRepository.findByUserId(owner.id)).thenReturn(
             TimeSlotConfiguration(owner.id, LocalTime.of(8, 0), LocalTime.of(20, 0))
+        )
+
+        anInitializer().run(mock<ApplicationArguments>())
+
+        verify(timeSlotConfigurationRepository).save(argThat<TimeSlotConfiguration> {
+            morningTime == LocalTime.of(9, 0) && eveningTime == LocalTime.of(21, 0)
+        })
+    }
+
+    @Test
+    fun `preserves a customized schedule`() {
+        val owner = anOwner()
+        whenever(userRepository.findByEmail(ownerEmail)).thenReturn(owner)
+        whenever(timeSlotConfigurationRepository.findByUserId(owner.id)).thenReturn(
+            TimeSlotConfiguration(owner.id, LocalTime.of(7, 30), LocalTime.of(20, 30))
         )
 
         anInitializer().run(mock<ApplicationArguments>())

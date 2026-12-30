@@ -27,7 +27,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-3:** Aplikacja musi być dostępna jako PWA (iOS 16.4+ / Android) z możliwością wysyłania powiadomień Push. Publiczny klucz VAPID jest pobierany przez klienta z `GET /api/push/vapid-key` w formacie JSON (`publicKey`), a do rejestracji subskrypcji używana jest wartość tego pola. PWA musi mieć ikony PNG (192×192, 512×512) oraz `apple-touch-icon` (180×180), aby „Dodaj do ekranu głównego" na iOS dawało poprawną ikonę.
 
 ### 4.2. Konfiguracja Slotów i Dawkowania
-* **FR-4:** Użytkownik musi mieć możliwość zdefiniowania własnych godzin dla dwóch slotów przypomnień (np. Rano: 08:00, Wieczór: 20:00). Godziny slotów są konfigurowane JEDNORAZOWO per użytkownik poprzez `TimeSlotConfiguration` (predefiniowane sloty) i udostępniane przez endpoint `GET /api/slots`. Domyślna konfiguracja (08:00 / 20:00) jest tworzona automatycznie przy inicjalizacji konta właściciela (`OwnerAccountInitializer`).
+* **FR-4:** Użytkownik musi mieć możliwość zdefiniowania własnych godzin dla dwóch slotów przypomnień (domyślnie Rano: 09:00, Wieczór: 21:00). Godziny slotów są konfigurowane per użytkownik poprzez `TimeSlotConfiguration` i udostępniane przez endpoint `GET /api/slots`. Domyślna konfiguracja (09:00 / 21:00) jest tworzona automatycznie przy inicjalizacji konta właściciela (`OwnerAccountInitializer`); starsza domyślna konfiguracja 08:00 / 20:00 jest aktualizowana, a inne konfiguracje pozostają bez zmian.
 * **FR-5:** Konfiguracja leku musi zawierać mapę dawkowania: przypisanie liczby jednostek (tabletki/kapsułki) do nazw slotów (np. "Morning" → 2, "Evening" → 1). Godziny slotów NIE są definiowane per lek — pochodzą z konfiguracji użytkownika (`TimeSlotConfiguration`).
 * **FR-5a:** Formularz dodawania leku musi umożliwiać opcjonalne zdefiniowanie harmonogramu dawkowania (nazwa slotu + ilość, BEZ godziny) dla jednego lub wielu slotów. Jeśli harmonogram nie jest podany, lek jest tworzony bez przypisania do slotów.
 * **FR-6:** System musi pozwalać na pozostawienie slotu pustego (dawka = 0) dla leków przyjmowanych tylko raz dziennie.
@@ -36,7 +36,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-6c:** Formularz tworzenia i edycji leku ma wszystkie pola widoczne od razu (bez zwijanej sekcji „Więcej"): Nazwa, Zapas, Rano, Wieczór, **Dawka** (opcjonalny tekst na potrzeby recept, np. „500 mg") oraz **Opakowanie (szt.)** (opcjonalna liczba tabletek w opakowaniu, używana do chipu uzupełniania zapasu i informacji o leku). Etykiety slotów w UI to „Rano"/„Wieczór", klucze w API/danych pozostają `Morning`/`Evening`.
 
 ### 4.3. Obsługa Dawek i Powiadomień
-* **FR-7:** System (serwer) musi generować powiadomienia Push dokładnie o godzinach zdefiniowanych w FR-4.
+* **FR-7:** System (serwer) musi generować przypomnienia Push slotów codziennie o 09:00 i 21:00 czasu `Europe/Warsaw` (możliwe nadpisanie harmonogramu konfiguracją serwera). Tytuły i widoczne etykiety slotów są po polsku; klucze `Morning`/`Evening` pozostają w API i danych.
 * **FR-8:** Każdy slot (Rano / Wieczór) ma oddzielną stronę wyświetlającą listę leków przypisanych do tego slotu, z dwoma akcjami dotyczącymi całego batcha:
     * **Weź:** Odejmuje zadeklarowane dawki wszystkich leków w slocie od ich stanów magazynowych. Leki z niewystarczającym stanem są pomijane.
     * **Pomiń:** Nie zmienia stanów magazynowych, odnotowuje pominięcie w logu.
@@ -57,6 +57,7 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 ### 4.5. Historia i Logi (Audit Log)
 * **FR-13:** System musi rejestrować każde zdarzenie (zażycie, pominięcie, zakup, edycja stanu) w formie tekstowej listy.
 * **FR-14:** Każdy wpis w logu musi zawierać datę, godzinę, nazwę slotu oraz parametry zmiany (np. "Batch Rano: przyjęto, Aspirin -1, Vitamin D -1", "Lek X: +30 szt.").
+* **FR-14a:** Przycisk „Wróć” na ekranach slotu i historii jest przypięty do lewego górnego rogu ekranu, pozostaje widoczny podczas przewijania, a treść ma odstęp zapobiegający zasłonięciu przez przycisk.
 
 ## 5. Wymagania Niefunkcjonalne
 Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
@@ -69,7 +70,7 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * **NFR-S7 (Routing):** W deployu jako pojedynczej usługi backend musi obsługiwać bezpośrednie wejścia na trasy SPA (`/`, `/login`, `/slot/{slotName}`, `/audit-log`) przez `index.html`. Niezalogowany dostęp do tych tras jest dozwolony (przekierowanie do logowania odbywa się w kliencie), natomiast `/api/**` pozostaje chronione.
 * **NFR-S8 (Izolacja danych):** Każdy endpoint operujący na zasobie identyfikowanym przez ID musi weryfikować, że zasób należy do zalogowanego użytkownika, przed jakąkolwiek modyfikacją i zapisem zdarzenia audytowego. Próba dostępu do cudzego zasobu musi zwracać `404`, aby nie ujawniać jego istnienia.
 * **NFR-S9 (Zależności):** Produkcyjne zależności frontendu muszą być wolne od znanych podatności (`npm audit --omit=dev` = 0). Pozostałe podatności wyłącznie w narzędziach dev są dopuszczalne, jeśli ich naprawa wymaga obniżenia wersji lub zmiany łamiącej.
-* **NFR-S10 (UX i spolszczenie):** Cały interfejs jest w języku polskim (bez mieszanki PL/EN). Najważniejsza jest lista leków; formularz dodawania jest ukryty na końcu pod „+ Dodaj lek", a rzadkie akcje („Włącz powiadomienia", „Historia", „Wyloguj") są mało eksponowane w dyskretnym pasku na dole. Aplikacja ma favicon i spójne ikony PWA.
+* **NFR-S10 (UX i spolszczenie):** Cały interfejs i tytuły powiadomień są w języku polskim (bez mieszanki PL/EN); nazwy slotów w opisach historii są tłumaczone na „Rano”/„Wieczór”, natomiast klucze API pozostają bez zmian. Najważniejsza jest lista leków; formularz dodawania jest ukryty na końcu pod „+ Dodaj lek", a rzadkie akcje („Włącz powiadomienia", „Historia", „Wyloguj") są mało eksponowane w dyskretnym pasku na dole. Aplikacja ma favicon i spójne ikony PWA.
 
 ## 6. Makiety (Propozycja)
 
@@ -89,6 +90,7 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * Po kliknięciu [Pomiń] — nic się nie zmienia w stanach magazynowych, pominięcie jest logowane.
 
 ### 6.3. Widok Historii (Audit Log)
+* Przycisk „Wróć” przypięty w lewym górnym rogu ekranu, zawsze widoczny podczas przewijania.
 * Prosta, przewijalna lista:
     * *Dzisiaj, 08:05 - Przyjęto batch Rano (Aspirin -1, Ibuprofen -2, Vitamin D -1)*
     * *Wczoraj, 21:10 - Pominięto batch Wieczór*

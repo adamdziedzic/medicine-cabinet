@@ -142,7 +142,7 @@ Expected: `{"status":"UP"}`
 ### 4.3 Test Push Notifications
 
 1. After logging in, allow push notification permission when prompted
-2. Wait for the next scheduled reminder (08:00 or 20:00 `Europe/Warsaw`)
+2. Wait for the next scheduled reminder (09:00 or 21:00 `Europe/Warsaw`)
 3. Or check that the push subscription was saved via browser dev tools
 
 ---

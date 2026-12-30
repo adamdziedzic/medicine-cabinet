@@ -19,7 +19,7 @@ vi.stubGlobal(
     if (urlStr.includes("/api/slots")) {
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ Morning: "08:00", Evening: "20:00" }),
+        json: () => Promise.resolve({ Morning: "09:00", Evening: "21:00" }),
       } as Response);
     }
     return Promise.resolve({

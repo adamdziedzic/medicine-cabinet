@@ -12,13 +12,13 @@ class DoseReminderScheduler(
 
     private val log = LoggerFactory.getLogger(DoseReminderScheduler::class.java)
 
-    @Scheduled(cron = "\${pillstack.schedule.morning:0 0 8 * * *}", zone = "Europe/Warsaw")
+    @Scheduled(cron = "\${pillstack.schedule.morning:0 0 9 * * *}", zone = "Europe/Warsaw")
     fun sendMorningReminders() {
         log.info("Triggering Morning dose reminders")
         sendDoseReminderUseCase.sendRemindersForSlot("Morning")
     }
 
-    @Scheduled(cron = "\${pillstack.schedule.evening:0 0 20 * * *}", zone = "Europe/Warsaw")
+    @Scheduled(cron = "\${pillstack.schedule.evening:0 0 21 * * *}", zone = "Europe/Warsaw")
     fun sendEveningReminders() {
         log.info("Triggering Evening dose reminders")
         sendDoseReminderUseCase.sendRemindersForSlot("Evening")

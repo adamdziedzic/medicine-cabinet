@@ -12,7 +12,7 @@ import {
 import SlotPage from "./SlotPage.tsx";
 import type { AuditLogResponse, MedicationResponse } from "./api-types.ts";
 
-const SLOTS_CONFIG = { Morning: "08:00", Evening: "20:00" };
+const SLOTS_CONFIG = { Morning: "09:00", Evening: "21:00" };
 
 function mockFetchByUrl(responses: Record<string, unknown>) {
   const fn = vi.fn((url: string) => {

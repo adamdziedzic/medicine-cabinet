@@ -31,12 +31,23 @@ class OwnerAccountInitializer(
             userRepository.save(owner.copy(email = email))
         }
 
-        if (timeSlotConfigurationRepository.findByUserId(owner.id) == null) {
+        val existingSlots = timeSlotConfigurationRepository.findByUserId(owner.id)
+        if (existingSlots == null) {
             timeSlotConfigurationRepository.save(
                 TimeSlotConfiguration(
                     userId = owner.id,
-                    morningTime = LocalTime.of(8, 0),
-                    eveningTime = LocalTime.of(20, 0)
+                    morningTime = LocalTime.of(9, 0),
+                    eveningTime = LocalTime.of(21, 0)
+                )
+            )
+        } else if (
+            existingSlots.morningTime == LocalTime.of(8, 0) &&
+            existingSlots.eveningTime == LocalTime.of(20, 0)
+        ) {
+            timeSlotConfigurationRepository.save(
+                existingSlots.copy(
+                    morningTime = LocalTime.of(9, 0),
+                    eveningTime = LocalTime.of(21, 0)
                 )
             )
         }
