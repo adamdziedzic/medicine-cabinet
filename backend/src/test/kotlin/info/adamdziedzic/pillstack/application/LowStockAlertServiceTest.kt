@@ -60,9 +60,9 @@ class LowStockAlertServiceTest {
     )
 
     @Test
-    fun `should send alert when medication has exactly 14 days remaining`() {
+    fun `should send alert when medication has exactly 60 days remaining`() {
         val userId = UserId.random()
-        val medication = aMedication(userId = userId, stock = 42, schedule = mapOf("Morning" to Dosage(2), "Evening" to Dosage(1)))
+        val medication = aMedication(userId = userId, stock = 180, schedule = mapOf("Morning" to Dosage(2), "Evening" to Dosage(1)))
         val subscription = aSubscription(userId)
         whenever(medicationRepository.findAll()).thenReturn(listOf(medication))
         whenever(pushSubscriptionRepository.findAllByUserId(userId)).thenReturn(listOf(subscription))
@@ -73,8 +73,8 @@ class LowStockAlertServiceTest {
     }
 
     @Test
-    fun `should not send alert when medication has more than 14 days remaining`() {
-        val medication = aMedication(stock = 100, schedule = mapOf("Morning" to Dosage(2)))
+    fun `should not send alert when medication has more than 60 days remaining`() {
+        val medication = aMedication(stock = 61, schedule = mapOf("Morning" to Dosage(1)))
         whenever(medicationRepository.findAll()).thenReturn(listOf(medication))
 
         service.checkAndNotify()
@@ -83,13 +83,54 @@ class LowStockAlertServiceTest {
     }
 
     @Test
-    fun `should not send alert when medication has fewer than 14 days remaining`() {
+    fun `should send alert when medication has fewer than 14 days remaining`() {
+        val userId = UserId.random()
         val medication = aMedication(stock = 10, schedule = mapOf("Morning" to Dosage(1)))
+            .copy(userId = userId)
+        val subscription = aSubscription(userId)
         whenever(medicationRepository.findAll()).thenReturn(listOf(medication))
+        whenever(pushSubscriptionRepository.findAllByUserId(userId)).thenReturn(listOf(subscription))
 
         service.checkAndNotify()
 
-        verify(sendNotificationPort, never()).send(any(), any(), any())
+        verify(sendNotificationPort).send(eq(subscription), any(), any())
+    }
+
+    @Test
+    fun `should send one combined notification for all matching medications`() {
+        val userId = UserId.random()
+        val subscription = aSubscription(userId)
+        val medicines = listOf(
+            aMedication(userId = userId, name = "Proursan", stock = 60, schedule = mapOf("Morning" to Dosage(1))),
+            aMedication(userId = userId, name = "Witamina D", stock = 12, schedule = mapOf("Morning" to Dosage(1)))
+        )
+        whenever(medicationRepository.findAll()).thenReturn(medicines)
+        whenever(pushSubscriptionRepository.findAllByUserId(userId)).thenReturn(listOf(subscription))
+
+        service.checkAndNotify()
+
+        verify(sendNotificationPort).send(
+            eq(subscription),
+            eq("PillStack — Czas uzupełnić zapas leków"),
+            argThat { contains("Witamina D — 12 dni") && contains("Proursan — 60 dni") }
+        )
+    }
+
+    @Test
+    fun `should send only one push per subscription for multiple matching medications`() {
+        val userId = UserId.random()
+        val subscription = aSubscription(userId)
+        whenever(medicationRepository.findAll()).thenReturn(
+            listOf(
+                aMedication(userId = userId, name = "Aspirin", stock = 30, schedule = mapOf("Morning" to Dosage(1))),
+                aMedication(userId = userId, name = "Ibuprofen", stock = 20, schedule = mapOf("Morning" to Dosage(1)))
+            )
+        )
+        whenever(pushSubscriptionRepository.findAllByUserId(userId)).thenReturn(listOf(subscription))
+
+        service.checkAndNotify()
+
+        verify(sendNotificationPort).send(eq(subscription), any(), any())
     }
 
     @Test

@@ -19,37 +19,61 @@ class LowStockAlertService(
     private val log = LoggerFactory.getLogger(LowStockAlertService::class.java)
 
     companion object {
-        const val LOW_STOCK_THRESHOLD_DAYS = 14
+        const val LOW_STOCK_THRESHOLD_DAYS = 60
+        private const val MAX_MEDICATIONS_IN_NOTIFICATION = 3
     }
 
     override fun checkAndNotify() {
         val medications = medicationRepository.findAll()
         log.info("Checking low stock for {} medications", medications.size)
 
-        val lowStockMedications = medications.filter { it.calculateDaysRemaining() == LOW_STOCK_THRESHOLD_DAYS }
+        val lowStockByUser = medications
+            .filter { it.calculateDailyConsumption() > 0 }
+            .map { it to it.calculateDaysRemaining() }
+            .filter { (_, daysRemaining) -> daysRemaining <= LOW_STOCK_THRESHOLD_DAYS }
+            .groupBy { (medication, _) -> medication.userId }
 
-        for (medication in lowStockMedications) {
-            val subscriptions = pushSubscriptionRepository.findAllByUserId(medication.userId)
+        for ((userId, medicationDays) in lowStockByUser) {
+            val sortedMedicationDays = medicationDays.sortedBy { it.second }
+            val subscriptions = pushSubscriptionRepository.findAllByUserId(userId)
+            val title = "PillStack — Czas uzupełnić zapas leków"
+            val listedMedications = sortedMedicationDays
+                .take(MAX_MEDICATIONS_IN_NOTIFICATION)
+                .joinToString("\n") { (medication, days) ->
+                    "${medication.name} — $days ${formatDays(days)}"
+                }
+            val additionalCount = sortedMedicationDays.size - MAX_MEDICATIONS_IN_NOTIFICATION
+            val body = if (additionalCount > 0) {
+                "$listedMedications\ni $additionalCount innych leków"
+            } else {
+                listedMedications
+            }
+
             for (subscription in subscriptions) {
                 try {
                     sendNotificationPort.send(
                         subscription,
-                        "PillStack — Niski zapas",
-                        "Lek ${medication.name} wystarczy na $LOW_STOCK_THRESHOLD_DAYS dni. Czas uzupełnić zapas!"
+                        title,
+                        body
                     )
                 } catch (e: Exception) {
                     log.error(
-                        "Failed to send low stock alert for {} to {}",
-                        medication.name, subscription.endpoint, e
+                        "Failed to send low stock alert to {}",
+                        subscription.endpoint, e
                     )
                 }
             }
 
             recordEventUseCase.record(RecordEventCommand(
-                userId = medication.userId,
+                userId = userId,
                 eventType = EventType.NOTIFICATION,
-                description = "Wysłano alert o niskim zapasie leku ${medication.name} (pozostało $LOW_STOCK_THRESHOLD_DAYS dni)"
+                description = "Alert o uzupełnieniu zapasu: " +
+                    sortedMedicationDays.joinToString(", ") { (medication, days) ->
+                        "${medication.name} ($days ${formatDays(days)})"
+                    }
             ))
         }
     }
+
+    private fun formatDays(days: Int): String = if (days == 1) "dzień" else "dni"
 }

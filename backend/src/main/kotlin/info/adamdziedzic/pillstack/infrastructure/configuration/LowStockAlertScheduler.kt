@@ -12,7 +12,10 @@ class LowStockAlertScheduler(
 
     private val log = LoggerFactory.getLogger(LowStockAlertScheduler::class.java)
 
-    @Scheduled(cron = "\${pillstack.schedule.low-stock-check:0 0 9 * * *}")
+    @Scheduled(
+        cron = "\${pillstack.schedule.low-stock-check:0 0 12 * * *}",
+        zone = "Europe/Warsaw"
+    )
     fun checkLowStock() {
         log.info("Triggering daily low stock check")
         checkLowStockUseCase.checkAndNotify()
