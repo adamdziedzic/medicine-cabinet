@@ -9,7 +9,9 @@ function mockFetchResponses(...responses: unknown[]) {
   responses.forEach((data) => {
     fn.mockResolvedValueOnce({
       ok: true,
+      status: 200,
       json: () => Promise.resolve(data),
+      text: () => Promise.resolve(JSON.stringify(data)),
     } as Response);
   });
   global.fetch = fn;
@@ -37,9 +39,15 @@ describe("MedicationList", () => {
     expect(await screen.findByText(/brak leków/i)).toBeTruthy();
   });
 
-  it("should display medication list with stock", async () => {
+  it("should display medication list with stock and details", async () => {
     mockFetchResponses([
-      { id: "abc-123", name: "Aspirin", stock: 100 },
+      {
+        id: "abc-123",
+        name: "Aspirin",
+        stock: 100,
+        dose: "500 mg",
+        packageSize: 30,
+      },
       { id: "def-456", name: "Ibuprofen", stock: 50 },
     ]);
     renderWithQuery(<MedicationList />);
@@ -47,34 +55,100 @@ describe("MedicationList", () => {
     expect(screen.getByText("Ibuprofen")).toBeTruthy();
     expect(screen.getByText("100")).toBeTruthy();
     expect(screen.getByText("50")).toBeTruthy();
+    expect(screen.getByText(/500 mg · opak\. 30 szt\./)).toBeTruthy();
   });
 
-  it("should display add stock button for each medication", async () => {
-    mockFetchResponses([{ id: "abc-123", name: "Aspirin", stock: 100 }]);
+  it("should show one restock button for the whole list", async () => {
+    mockFetchResponses([
+      { id: "abc-123", name: "Aspirin", stock: 100, packageSize: 30 },
+    ]);
     renderWithQuery(<MedicationList />);
     await screen.findByText("Aspirin");
-    expect(screen.getByRole("button", { name: /zapas/i })).toBeTruthy();
+    expect(
+      screen.getAllByRole("button", { name: "Uzupełnij zapasy" }),
+    ).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: /^\+ zapas/i })).toBeNull();
   });
 
-  it("should submit stock amount and update list", async () => {
+  it("should collect restock amounts for multiple medications and save once", async () => {
     const user = userEvent.setup();
     const fetchMock = mockFetchResponses(
-      [{ id: "abc-123", name: "Aspirin", stock: 100 }],
+      [
+        { id: "abc-123", name: "Aspirin", stock: 100, packageSize: 30 },
+        { id: "def-456", name: "Magnez", stock: 8, packageSize: 60 },
+      ],
       undefined,
-      [{ id: "abc-123", name: "Aspirin", stock: 130 }],
+      undefined,
     );
     renderWithQuery(<MedicationList />);
     await screen.findByText("Aspirin");
-    await user.click(screen.getByRole("button", { name: /zapas/i }));
-    const input = screen.getByPlaceholderText(/ilość/i);
-    await user.type(input, "30");
-    await user.click(screen.getByRole("button", { name: /dodaj/i }));
+    await user.click(screen.getByRole("button", { name: "Uzupełnij zapasy" }));
+
+    await user.click(screen.getByRole("button", { name: "+1 opak. (+30)" }));
+    await user.click(
+      screen.getByRole("button", { name: "Podać inną ilość dla Magnez" }),
+    );
+    await user.type(screen.getByLabelText("Inna ilość dla Magnez"), "14");
+    await user.click(screen.getByRole("button", { name: "Ustaw" }));
+
+    const summaryLine = (text: string) =>
+      screen.getByText(
+        (_, el) => el?.tagName === "SPAN" && el.textContent === text,
+      );
+    expect(summaryLine("Aspirin +30 szt.")).toBeTruthy();
+    expect(summaryLine("Magnez +14 szt.")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
+
     await waitFor(() => {
-      const call = (fetchMock.mock.calls as [string, RequestInit][]).find(
+      const calls = (fetchMock.mock.calls as [string, RequestInit][]).filter(
         (c) => typeof c[0] === "string" && c[0].includes("/stock"),
       );
+      expect(calls).toHaveLength(2);
+      const amounts = calls
+        .map((c) => JSON.parse(c[1].body as string).amount)
+        .sort((a, b) => a - b);
+      expect(amounts).toEqual([14, 30]);
+    });
+  });
+
+  it("should edit medication inline", async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockFetchResponses(
+      [
+        {
+          id: "abc-123",
+          name: "Aspirin",
+          stock: 12,
+          dose: "500 mg",
+          packageSize: 30,
+          dosageSchedule: { Morning: { quantity: 1 } },
+        },
+      ],
+      undefined,
+    );
+    renderWithQuery(<MedicationList />);
+    await screen.findByText("Aspirin");
+
+    await user.click(screen.getByRole("button", { name: "Edytuj" }));
+    const nameInput = screen.getByLabelText(/nazwa/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, "Aspiryna");
+    await user.click(screen.getByRole("button", { name: "Zapisz" }));
+
+    await waitFor(() => {
+      const call = (fetchMock.mock.calls as [string, RequestInit][]).find(
+        (c) =>
+          typeof c[0] === "string" &&
+          c[0].endsWith("/api/medications/abc-123") &&
+          c[1]?.method === "PUT",
+      );
       expect(call).toBeTruthy();
-      expect(JSON.parse(call![1].body as string)).toEqual({ amount: 30 });
+      const body = JSON.parse(call![1].body as string);
+      expect(body.name).toBe("Aspiryna");
+      expect(body.stock).toBe(12);
+      expect(body.dose).toBe("500 mg");
+      expect(body.packageSize).toBe(30);
     });
   });
 });

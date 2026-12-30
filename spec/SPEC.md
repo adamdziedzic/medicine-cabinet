@@ -31,7 +31,9 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
 * **FR-5:** Konfiguracja leku musi zawierać mapę dawkowania: przypisanie liczby jednostek (tabletki/kapsułki) do nazw slotów (np. "Morning" → 2, "Evening" → 1). Godziny slotów NIE są definiowane per lek — pochodzą z konfiguracji użytkownika (`TimeSlotConfiguration`).
 * **FR-5a:** Formularz dodawania leku musi umożliwiać opcjonalne zdefiniowanie harmonogramu dawkowania (nazwa slotu + ilość, BEZ godziny) dla jednego lub wielu slotów. Jeśli harmonogram nie jest podany, lek jest tworzony bez przypisania do slotów.
 * **FR-6:** System musi pozwalać na pozostawienie slotu pustego (dawka = 0) dla leków przyjmowanych tylko raz dziennie.
-* **FR-6a:** Nazwy leków muszą być unikalne w obrębie jednego użytkownika. System musi odrzucać próbę utworzenia leku o nazwie, która już istnieje dla danego użytkownika.
+* **FR-6a:** Nazwy leków muszą być unikalne w obrębie jednego użytkownika. System musi odrzucać próbę utworzenia lub edycji leku o nazwie, która już istnieje dla danego użytkownika (`409 Conflict`).
+* **FR-6b:** Puste pole lub wartość `0` w kolumnach „Rano"/„Wieczór" oznacza brak dawki w tym slocie (lek nie jest przypisany do slotu). Wartość `0` jest też dozwolona jako zapas początkowy; formularz nie sugeruje mylącej domyślnej dawki.
+* **FR-6c:** Formularz tworzenia i edycji leku ma wszystkie pola widoczne od razu (bez zwijanej sekcji „Więcej"): Nazwa, Zapas, Rano, Wieczór, **Dawka** (opcjonalny tekst na potrzeby recept, np. „500 mg") oraz **Opakowanie (szt.)** (opcjonalna liczba tabletek w opakowaniu, używana do chipu uzupełniania zapasu i informacji o leku). Etykiety slotów w UI to „Rano"/„Wieczór", klucze w API/danych pozostają `Morning`/`Evening`.
 
 ### 4.3. Obsługa Dawek i Powiadomień
 * **FR-7:** System (serwer) musi generować powiadomienia Push dokładnie o godzinach zdefiniowanych w FR-4.
@@ -40,10 +42,13 @@ PillStack to progresywna aplikacja internetowa (PWA) służąca do precyzyjnego 
     * **Pomiń:** Nie zmienia stanów magazynowych, odnotowuje pominięcie w logu.
   Nie ma jednego ekranu ze wszystkimi lekami — użytkownik nawiguje do konkretnego slotu (Rano / Wieczór).
 * **FR-9:** System musi umożliwiać ręczną edycję stanu magazynowego leku w dowolnym momencie (korekta błędu).
+* **FR-9a:** Strona slotu musi pokazywać kontekst bieżącego dnia: nazwę slotu, datę z oznaczeniem „dziś" oraz status na podstawie wpisów audytowych z dzisiejszego dnia („Wzięto dziś o HH:mm" albo „Pominięto dziś o HH:mm"). Jeśli dawka została już wzięta/pominięta dziś, główny przycisk jest nieaktywny, a obok statusu dostępne są dyskretne akcje „Weź ponownie"/„Weź mimo to"/„Pomiń ponownie". Sekcja „Dziś w tym slocie" wypisuje dzisiejsze zdarzenia. Backend nie blokuje powtórnego przyjęcia ani pominięcia.
+* **FR-9b:** Użytkownik musi móc edytować istniejący lek inline na liście leków (`PUT /api/medications/{id}`) — nazwę, zapas, dawkowanie w slotach, dawkę i wielkość opakowania. Edycja cudzego leku lub nieistniejącego ID zwraca `404`.
 
 ### 4.4. Zarządzanie Zapasami i Alerty
 * **FR-10:** System przy dodawaniu zakupu musi oferować szybki wybór (np. 30, 60, 90 szt.) oraz pole do wpisania niestandardowej liczby.
-* **FR-10a:** System musi udostępniać endpoint i UI do dodawania zapasu leku (Dodaj Zapas) — użytkownik wybiera lek i podaje liczbę jednostek do dodania.
+* **FR-10a:** System musi udostępniać endpoint `POST /api/medications/{id}/stock` i UI do dodawania zapasu leku — użytkownik podaje liczbę jednostek do dodania.
+* **FR-10b:** Uzupełnianie zapasów odbywa się jednym przyciskiem „Uzupełnij zapasy" w nagłówku listy leków (nie per wiersz). W trybie uzupełniania przy każdym leku dostępne są: chip `+1 opak. (+N)` (gdy znane jest `Opakowanie (szt.)`) oraz opcja „Inna ilość". Zmiany dla wielu leków są zbierane bez natychmiastowego zapisu; podsumowanie wypisuje każdy lek razem z dodaną ilością (bez sumy wszystkich tabletek). Jedno kliknięcie „Zapisz zmiany" zapisuje wszystkie wybrane zmiany; „Odrzuć"/„Zakończ uzupełnianie" porzuca niezapisane zmiany.
 * **FR-11:** System musi codziennie przeliczać przewidywaną datę wyczerpania zapasu dla każdego leku (Aktualny stan / Suma dawek dziennych).
 * **FR-12:** System musi wysłać powiadomienie ostrzegawcze dokładnie na 14 dni przed przewidywaną datą wyczerpania zapasu leku. Harmonogram przypomnień slotowych działa w strefie czasowej `Europe/Warsaw`.
 
@@ -62,17 +67,21 @@ Aplikacja dziedziczy wymagania z dokumentu [`SHARED-NFR.md`](./SHARED-NFR.md).
 * **NFR-S7 (Routing):** W deployu jako pojedynczej usługi backend musi obsługiwać bezpośrednie wejścia na trasy SPA (`/`, `/login`, `/slot/{slotName}`, `/audit-log`) przez `index.html`. Niezalogowany dostęp do tych tras jest dozwolony (przekierowanie do logowania odbywa się w kliencie), natomiast `/api/**` pozostaje chronione.
 * **NFR-S8 (Izolacja danych):** Każdy endpoint operujący na zasobie identyfikowanym przez ID musi weryfikować, że zasób należy do zalogowanego użytkownika, przed jakąkolwiek modyfikacją i zapisem zdarzenia audytowego. Próba dostępu do cudzego zasobu musi zwracać `404`, aby nie ujawniać jego istnienia.
 * **NFR-S9 (Zależności):** Produkcyjne zależności frontendu muszą być wolne od znanych podatności (`npm audit --omit=dev` = 0). Pozostałe podatności wyłącznie w narzędziach dev są dopuszczalne, jeśli ich naprawa wymaga obniżenia wersji lub zmiany łamiącej.
+* **NFR-S10 (UX i spolszczenie):** Cały interfejs jest w języku polskim (bez mieszanki PL/EN). Najważniejsza jest lista leków; formularz dodawania jest ukryty na końcu pod „+ Dodaj lek", a rzadkie akcje („Włącz powiadomienia", „Historia", „Wyloguj") są mało eksponowane w dyskretnym pasku na dole. Aplikacja ma favicon i spójne ikony PWA.
 
 ## 6. Makiety (Propozycja)
 
 ### 6.1. Dashboard (Ekran Główny)
 * Nawigacja do slotów: Rano / Wieczór.
-* Lista leków z informacją o pozostałym zapasie (dni/sztuki).
-* Szybki dostęp do dodawania nowego leku.
+* Lista leków jako główna sekcja: nazwa, dawka, opakowanie, pozostały zapas; przycisk „Edytuj" przy każdym leku oraz jeden przycisk „Uzupełnij zapasy" w nagłówku listy.
+* W trybie uzupełniania: `+1 opak. (+N)` / „Inna ilość" przy każdym leku i jedno „Zapisz zmiany" z podsumowaniem listy leków z dodanymi ilościami.
+* Formularz dodawania nowego leku (wszystkie pola widoczne od razu) ukryty na końcu pod „+ Dodaj lek".
+* Dyskretny pasek na dole: „Historia", „Włącz powiadomienia", „Wyloguj".
 
 ### 6.2. Ekran Slotu (Rano / Wieczór)
+* Nagłówek z nazwą slotu i datą („dziś"), status dzisiejszego przyjęcia/pominięcia oraz sekcja „Dziś w tym slocie".
 * Lista leków przypisanych do danego slotu z informacją o dawce i stanie magazynowym.
-* Dwa przyciski akcji na dole ekranu: [Weź] i [Pomiń] — dotyczą całego batcha slotu.
+* Dwa przyciski akcji na dole ekranu: [Weź] i [Pomiń] — dotyczą całego batcha slotu. Po wzięciu/pominięciu dziś właściwy przycisk jest nieaktywny, a dyskretny link przy statusie pozwala powtórzyć akcję.
 * Po kliknięciu [Weź] — stany magazynowe wszystkich leków w slocie są zmniejszane (leki z niewystarczającym stanem pomijane).
 * Po kliknięciu [Pomiń] — nic się nie zmienia w stanach magazynowych, pominięcie jest logowane.
 

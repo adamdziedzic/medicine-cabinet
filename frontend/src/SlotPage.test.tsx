@@ -10,7 +10,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import SlotPage from "./SlotPage.tsx";
-import type { MedicationResponse } from "./api-types.ts";
+import type { AuditLogResponse, MedicationResponse } from "./api-types.ts";
 
 const SLOTS_CONFIG = { Morning: "08:00", Evening: "20:00" };
 
@@ -21,7 +21,9 @@ function mockFetchByUrl(responses: Record<string, unknown>) {
     );
     return Promise.resolve({
       ok: true,
-      json: () => Promise.resolve(match ? match[1] : {}),
+      status: 200,
+      json: () => Promise.resolve(match ? match[1] : []),
+      text: () => Promise.resolve(JSON.stringify(match ? match[1] : [])),
     } as Response);
   });
   global.fetch = fn as unknown as typeof global.fetch;
@@ -74,6 +76,32 @@ const MORNING_MEDS: MedicationResponse[] = [
   },
 ];
 
+const todayAt = (hour: number) => {
+  const date = new Date();
+  date.setHours(hour, 5, 0, 0);
+  return date.toISOString();
+};
+
+const yesterday = () => {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  date.setHours(8, 5, 0, 0);
+  return date.toISOString();
+};
+
+const todayEvent = (
+  eventType: string,
+  timestamp = todayAt(8),
+): AuditLogResponse[] => [
+  {
+    id: "event-1",
+    eventType,
+    slotName: "Morning",
+    description: "Aspirin, Vitamin D",
+    timestamp,
+  },
+];
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -103,7 +131,7 @@ describe("SlotPage", () => {
     await user.click(screen.getByRole("button", { name: /weź/i }));
 
     await waitFor(() => {
-      const postCall = fetchMock.mock.calls.find((call: string[]) =>
+      const postCall = (fetchMock.mock.calls as [string][]).find((call) =>
         call[0]?.toString().includes("/api/actions/take-batch"),
       );
       expect(postCall).toBeTruthy();
@@ -122,7 +150,7 @@ describe("SlotPage", () => {
     await user.click(screen.getByRole("button", { name: /pomiń/i }));
 
     await waitFor(() => {
-      const postCall = fetchMock.mock.calls.find((call: string[]) =>
+      const postCall = (fetchMock.mock.calls as [string][]).find((call) =>
         call[0]?.toString().includes("/api/actions/skip-batch"),
       );
       expect(postCall).toBeTruthy();
@@ -183,5 +211,53 @@ describe("SlotPage", () => {
     await waitFor(() => {
       expect(screen.queryByText("100")).toBeNull();
     });
+  });
+
+  it("should show today's take context and disable primary Take", async () => {
+    mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": MORNING_MEDS,
+      "/api/audit-log": todayEvent("TAKE"),
+    });
+    renderSlotPage("morning");
+    expect(await screen.findByText(/Wzięto dziś o 08:05/)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Wzięto ✓" }).hasAttribute("disabled"),
+    ).toBe(true);
+    expect(screen.getByRole("button", { name: "Weź ponownie" })).toBeTruthy();
+    expect(screen.getByText(/Przyjęcie/)).toBeTruthy();
+  });
+
+  it("should show today's skip context and allow taking anyway", async () => {
+    mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": MORNING_MEDS,
+      "/api/audit-log": todayEvent("SKIP"),
+    });
+    renderSlotPage("morning");
+    expect(await screen.findByText(/Pominięto dziś o 08:05/)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Weź" }).hasAttribute("disabled"),
+    ).toBe(false);
+    expect(
+      screen
+        .getByRole("button", { name: "Pominięto ✓" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    expect(screen.getByRole("button", { name: "Weź mimo to" })).toBeTruthy();
+  });
+
+  it("should not treat yesterday's events as taken today", async () => {
+    mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": MORNING_MEDS,
+      "/api/audit-log": todayEvent("TAKE", yesterday()),
+    });
+    renderSlotPage("morning");
+    await screen.findByText("Aspirin");
+    expect(
+      screen.getByRole("button", { name: "Weź" }).hasAttribute("disabled"),
+    ).toBe(false);
+    expect(screen.queryByText(/wzięto dziś/i)).toBeNull();
   });
 });

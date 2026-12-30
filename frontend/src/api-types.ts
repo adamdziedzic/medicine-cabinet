@@ -28,8 +28,14 @@ export interface AuditLogResponse {
 
 export interface CreateMedicationRequest {
   dosageSchedule?: Record<string, number>;
+  dose?: string;
   /** @minLength 1 */
   name: string;
+  /**
+   * @format int32
+   * @min 1
+   */
+  packageSize?: number;
   /**
    * @format int32
    * @min 0
@@ -42,25 +48,49 @@ export interface DosageSlotResponse {
   quantity?: number;
 }
 
-export interface IssueCreationRequest {
+export interface LoginRequest {
   /** @minLength 1 */
-  title: string;
-}
-
-export interface IssueResponse {
-  id?: string;
-  title?: string;
+  password: string;
 }
 
 export interface MedicationResponse {
   dosageSchedule?: Record<string, DosageSlotResponse>;
+  dose?: string;
   id?: string;
   name?: string;
   /** @format int32 */
+  packageSize?: number;
+  /** @format int32 */
   stock?: number;
+}
+
+export interface PushSubscriptionRequest {
+  /** @minLength 1 */
+  p256dh: string;
+  /** @minLength 1 */
+  auth: string;
+  /** @minLength 1 */
+  endpoint: string;
 }
 
 export interface TakeDoseBatchRequest {
   /** @minLength 1 */
   slotName: string;
+}
+
+export interface UpdateMedicationRequest {
+  dosageSchedule?: Record<string, number>;
+  dose?: string;
+  /** @minLength 1 */
+  name: string;
+  /**
+   * @format int32
+   * @min 1
+   */
+  packageSize?: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  stock?: number;
 }

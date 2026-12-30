@@ -1,12 +1,32 @@
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import dayjs from "dayjs";
+import "dayjs/locale/pl";
 import api from "./api.ts";
-import type { MedicationResponse, TakeDoseBatchRequest } from "./api-types.ts";
+import type {
+  AuditLogResponse,
+  MedicationResponse,
+  TakeDoseBatchRequest,
+} from "./api-types.ts";
+
+dayjs.locale("pl");
 
 const SLOT_LABELS: Record<string, string> = {
   Morning: "Rano",
   Evening: "Wieczór",
 };
+
+const EVENT_LABELS: Record<string, string> = {
+  TAKE: "Przyjęcie",
+  SKIP: "Pominięcie",
+  PURCHASE: "Zakup",
+  EDIT: "Edycja",
+};
+
+function eventDescription(description?: string): string {
+  if (!description) return "";
+  return description.replace(/^(Przyjęto|Pominięto) leki w slocie [^:]+: /, "");
+}
 
 function formatPills(quantity: number): string {
   if (quantity === 1) return "tabletka";
@@ -40,6 +60,22 @@ export default function SlotPage() {
       api.url("/api/medications").get().json<MedicationResponse[]>(),
   });
 
+  const auditLogQuery = useQuery({
+    queryKey: ["audit-log"],
+    queryFn: () => api.url("/api/audit-log").get().json<AuditLogResponse[]>(),
+  });
+
+  const todayEvents = (auditLogQuery.data ?? []).filter(
+    (event) =>
+      event.slotName === capitalizedSlotName &&
+      (event.eventType === "TAKE" || event.eventType === "SKIP") &&
+      event.timestamp &&
+      dayjs(event.timestamp).isSame(dayjs(), "day"),
+  );
+  const takenToday = todayEvents.some((e) => e.eventType === "TAKE");
+  const skippedToday = todayEvents.some((e) => e.eventType === "SKIP");
+  const latestEvent = todayEvents[todayEvents.length - 1];
+
   const slotMedications = (medicationsQuery.data ?? []).filter(
     (med) => med.dosageSchedule && capitalizedSlotName in med.dosageSchedule,
   );
@@ -72,8 +108,10 @@ export default function SlotPage() {
         context.client.setQueryData(["medications"], onMutateResult.previous);
       }
     },
-    onSettled: (_, _2, _3, _4, context) =>
-      context.client.invalidateQueries({ queryKey: ["medications"] }),
+    onSettled: (_, _2, _3, _4, context) => {
+      context.client.invalidateQueries({ queryKey: ["medications"] });
+      context.client.invalidateQueries({ queryKey: ["audit-log"] });
+    },
   });
 
   const skipBatchMutation = useMutation({
@@ -82,8 +120,10 @@ export default function SlotPage() {
         .url("/api/actions/skip-batch")
         .post(request)
         .json<MedicationResponse[]>(),
-    onSettled: (_, _2, _3, _4, context) =>
-      context.client.invalidateQueries({ queryKey: ["medications"] }),
+    onSettled: (_, _2, _3, _4, context) => {
+      context.client.invalidateQueries({ queryKey: ["medications"] });
+      context.client.invalidateQueries({ queryKey: ["audit-log"] });
+    },
   });
 
   if (slotsQuery.isLoading) {
@@ -99,20 +139,76 @@ export default function SlotPage() {
   const batchRequest: TakeDoseBatchRequest = {
     slotName: capitalizedSlotName,
   };
+  const isBusy = takeBatchMutation.isPending || skipBatchMutation.isPending;
 
   return (
-    <main className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Link
-          to="/"
-          className="text-slate-400 hover:text-slate-200 transition-colors"
-        >
-          &larr; Wróć
-        </Link>
-        <h2 className="text-xl font-semibold text-slate-100">
-          Slot: {slotLabel}
-        </h2>
+    <main className="space-y-5">
+      <div>
+        <div className="flex items-center gap-4">
+          <Link
+            to="/"
+            className="text-slate-400 hover:text-slate-200 transition-colors"
+          >
+            &larr; Wróć
+          </Link>
+          <h2 className="text-xl font-semibold text-slate-100">{slotLabel}</h2>
+        </div>
+        <p className="text-sm text-slate-400 mt-1 ml-9">
+          {dayjs().format("dddd, D MMMM YYYY")} · dziś
+        </p>
       </div>
+
+      {latestEvent && latestEvent.timestamp && (
+        <div
+          className={`rounded-xl px-4 py-3 border ${
+            latestEvent.eventType === "TAKE"
+              ? "bg-emerald-500/10 border-emerald-500/35"
+              : "bg-slate-500/10 border-slate-500/35"
+          }`}
+        >
+          <div
+            className={`font-semibold text-sm ${
+              latestEvent.eventType === "TAKE"
+                ? "text-emerald-300"
+                : "text-slate-200"
+            }`}
+          >
+            {latestEvent.eventType === "TAKE"
+              ? "✓ Wzięto dziś o "
+              : "— Pominięto dziś o "}
+            {dayjs(latestEvent.timestamp).format("HH:mm")}
+          </div>
+          <div className="flex gap-3 mt-2 text-xs text-slate-400">
+            {takenToday && (
+              <button
+                onClick={() => takeBatchMutation.mutate(batchRequest)}
+                disabled={isBusy}
+                className="underline underline-offset-2 hover:text-slate-200"
+              >
+                Weź ponownie
+              </button>
+            )}
+            {latestEvent.eventType === "SKIP" && !takenToday && (
+              <button
+                onClick={() => takeBatchMutation.mutate(batchRequest)}
+                disabled={isBusy}
+                className="underline underline-offset-2 hover:text-slate-200"
+              >
+                Weź mimo to
+              </button>
+            )}
+            {skippedToday && (
+              <button
+                onClick={() => skipBatchMutation.mutate(batchRequest)}
+                disabled={isBusy}
+                className="underline underline-offset-2 hover:text-slate-200"
+              >
+                Pomiń ponownie
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {medicationsQuery.isLoading && (
         <p className="text-slate-400">Ładowanie leków...</p>
@@ -144,6 +240,11 @@ export default function SlotPage() {
                         ({dosage.quantity} {formatPills(dosage.quantity ?? 0)})
                       </span>
                     )}
+                    {med.dose && (
+                      <span className="ml-2 text-xs text-slate-500">
+                        {med.dose}
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm text-slate-300">
@@ -166,25 +267,61 @@ export default function SlotPage() {
           <div className="flex gap-4">
             <button
               onClick={() => takeBatchMutation.mutate(batchRequest)}
-              disabled={
-                takeBatchMutation.isPending || skipBatchMutation.isPending
-              }
-              className="flex-1 rounded-xl bg-emerald-600 px-4 py-3 text-white font-semibold shadow-lg shadow-emerald-600/25 hover:bg-emerald-500 active:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50 transition-colors"
+              disabled={isBusy || takenToday}
+              className={`flex-1 rounded-xl px-4 py-3 font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-900 ${
+                takenToday
+                  ? "bg-slate-800 text-slate-400 border border-slate-600"
+                  : "bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-500 active:bg-emerald-700"
+              }`}
             >
-              Weź
+              {takenToday ? "Wzięto ✓" : "Weź"}
             </button>
             <button
               onClick={() => skipBatchMutation.mutate(batchRequest)}
-              disabled={
-                takeBatchMutation.isPending || skipBatchMutation.isPending
-              }
-              className="flex-1 rounded-xl bg-slate-600 px-4 py-3 text-white font-semibold shadow-lg hover:bg-slate-500 active:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50 transition-colors"
+              disabled={isBusy || skippedToday}
+              className={`flex-1 rounded-xl px-4 py-3 font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-2 focus:ring-offset-slate-900 ${
+                skippedToday
+                  ? "bg-slate-800 text-slate-400 border border-slate-600"
+                  : "bg-slate-600 text-white shadow-lg hover:bg-slate-500 active:bg-slate-700"
+              }`}
             >
-              Pomiń
+              {skippedToday ? "Pominięto ✓" : "Pomiń"}
             </button>
           </div>
         </>
       )}
+
+      <div className="bg-slate-800/60 border border-slate-700 rounded-2xl px-4 py-3">
+        <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wide mb-2">
+          Dziś w tym slocie
+        </h3>
+        {todayEvents.length === 0 ? (
+          <p className="text-sm text-slate-400">Brak wpisów na dziś.</p>
+        ) : (
+          <ul className="space-y-2">
+            {todayEvents.map((event, index) => (
+              <li
+                key={event.id ?? index}
+                className="flex items-baseline gap-3 text-xs text-slate-300"
+              >
+                <span className="text-slate-500 whitespace-nowrap">
+                  {event.timestamp
+                    ? dayjs(event.timestamp).format("HH:mm")
+                    : ""}
+                </span>
+                <span>
+                  <span className="font-semibold text-emerald-300">
+                    {EVENT_LABELS[event.eventType ?? ""] ?? event.eventType}
+                  </span>
+                  {eventDescription(event.description)
+                    ? ` · ${eventDescription(event.description)}`
+                    : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </main>
   );
 }

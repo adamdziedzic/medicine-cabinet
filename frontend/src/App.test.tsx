@@ -73,11 +73,13 @@ describe("App", () => {
 
   it("navigates to morning slot page", async () => {
     renderApp("/slot/morning");
-    expect(await screen.findByText("Slot: Rano")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Rano" })).toBeTruthy();
   });
 
   it("navigates to evening slot page", async () => {
     renderApp("/slot/evening");
-    expect(await screen.findByText("Slot: Wieczór")).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: "Wieczór" }),
+    ).toBeTruthy();
   });
 });

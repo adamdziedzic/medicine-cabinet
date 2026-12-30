@@ -2,6 +2,12 @@
 
 ## Status Migracji
 
+**Poprawki UX: walidacja, Dawka/Opakowanie, edycja, zbiorcze zapasy, kontekst dnia (✅ DONE)**
+- Backend: migracja `V2__medication_details.sql` (`dose`, `package_size`); pola w `Medication`, `CreateMedicationCommand`, `CreateMedicationRequest`, `MedicationResponse`, `MedicationEntity`/`MedicationMapper`; nowy `UpdateMedicationUseCase` + `PUT /api/medications/{id}` z kontrolą właściciela i unikalności nazwy
+- Frontend: współdzielony `MedicationForm` (wszystkie pola od razu, „Dawka", „Opakowanie (szt.)", puste/`0` w slotach = nieplanowane); edycja inline w `MedicationList`; jeden przycisk „Uzupełnij zapasy" z chipem `+1 opak.`, „Inna ilość", zbieraniem zmian dla wielu leków i jednym „Zapisz zmiany" (podsumowanie bez sumy tabletek); `SlotPage` z kontekstem dnia, statusem z audytu i sekcją „Dziś w tym slocie"
+- Testy TDD: `MedicationTest`, `UpdateMedicationUseCaseTest`, `MedicationControllerTest`, `AddMedicationForm.test.tsx`, `MedicationList.test.tsx`, `SlotPage.test.tsx`, `App.test.tsx`; zaktualizowano `api-types.ts`; `npm run lint`, `npm run test -- --run` i `./gradlew build` przechodzą
+- Zaktualizowano `SPEC.md` (FR-6a–6c, FR-9a–9b, FR-10b, NFR-S10, makiety)
+
 **Spolszczenie UI, układ dashboardu i favicon (✅ DONE)**
 - Frontend: pełne spolszczenie widoków (dashboard, lista leków, formularz, slot, historia, stany ładowania/puste/błędy); klucze slotów API (`Morning/Evening`) bez zmian
 - Dashboard: lista leków jako główna sekcja; formularz dodawania zwijany pod „+ Dodaj lek”; jednorazowe/rzadkie akcje (powiadomienia/wyloguj/historia) przeniesione do dyskretnego paska na dole
