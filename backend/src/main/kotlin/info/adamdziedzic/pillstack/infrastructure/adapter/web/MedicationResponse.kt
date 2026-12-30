@@ -12,7 +12,8 @@ data class MedicationResponse(
     val stock: Int,
     val dosageSchedule: Map<String, DosageSlotResponse> = emptyMap(),
     val dose: String? = null,
-    val packageSize: Int? = null
+    val packageSize: Int? = null,
+    val daysRemaining: Int? = null
 ) {
     companion object {
         fun fromDomain(medication: Medication): MedicationResponse {
@@ -24,7 +25,12 @@ data class MedicationResponse(
                     slotName to DosageSlotResponse(quantity = dosage.quantity)
                 }.toMap(),
                 dose = medication.dose,
-                packageSize = medication.packageSize
+                packageSize = medication.packageSize,
+                daysRemaining = if (medication.calculateDailyConsumption() == 0) {
+                    null
+                } else {
+                    medication.calculateDaysRemaining()
+                }
             )
         }
     }

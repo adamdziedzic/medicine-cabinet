@@ -81,6 +81,29 @@ class MedicationControllerTest {
 
     @Test
     @WithMockUser(username = TEST_USER_ID)
+    fun `should expose days remaining based on daily consumption`() {
+        val medication = Medication(
+            id = MedicationId.random(), userId = userId, name = "Aspirin", stock = 30,
+            dosageSchedule = mapOf("Morning" to Dosage(2))
+        )
+        whenever(listMedicationsUseCase.listMedications(userId)).thenReturn(listOf(medication))
+        mockMvc.perform(get("/api/medications"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].daysRemaining").value(15))
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER_ID)
+    fun `should return null days remaining when no dosage schedule`() {
+        val medication = Medication(MedicationId.random(), userId, "Aspirin", 30)
+        whenever(listMedicationsUseCase.listMedications(userId)).thenReturn(listOf(medication))
+        mockMvc.perform(get("/api/medications"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].daysRemaining").value(org.hamcrest.Matchers.nullValue()))
+    }
+
+    @Test
+    @WithMockUser(username = TEST_USER_ID)
     fun `should create medication`() {
         whenever(createMedicationUseCase.createMedication(any())).thenReturn(aMedication("Aspirin", 100))
         mockMvc.perform(post("/api/medications").with(csrf())

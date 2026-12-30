@@ -2,6 +2,7 @@ package info.adamdziedzic.pillstack.application
 
 import info.adamdziedzic.pillstack.domain.model.*
 import info.adamdziedzic.pillstack.domain.port.`in`.UpdateMedicationCommand
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
@@ -47,6 +48,22 @@ class UpdateMedicationUseCaseTest {
         assertEquals("500 mg", result.dose)
         assertEquals(30, result.packageSize)
         assertEquals(existing.id, result.id)
+    }
+
+    @Test
+    fun `should record edit event with stock change`() {
+        val existing = aMedication(stock = 10)
+        `when`(medicationRepository.findById(existing.id)).thenReturn(existing)
+        `when`(medicationRepository.findAllByUserId(userId)).thenReturn(listOf(existing))
+        `when`(medicationRepository.save(any())).thenAnswer { it.getArgument(0) as Medication }
+
+        service.updateMedication(UpdateMedicationCommand(userId, existing.id, "Aspirin", 40))
+
+        val captor = org.mockito.kotlin.argumentCaptor<RecordEventCommand>()
+        verify(recordEventUseCase).record(captor.capture())
+        assertEquals(EventType.EDIT, captor.firstValue.eventType)
+        assertTrue(captor.firstValue.description.contains("10"))
+        assertTrue(captor.firstValue.description.contains("40"))
     }
 
     @Test

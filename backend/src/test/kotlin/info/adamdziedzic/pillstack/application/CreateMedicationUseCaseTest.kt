@@ -3,6 +3,7 @@ package info.adamdziedzic.pillstack.application
 import info.adamdziedzic.pillstack.domain.model.*
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.CreateMedicationUseCase
+import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventCommand
 import info.adamdziedzic.pillstack.domain.port.`in`.RecordEventUseCase
 import info.adamdziedzic.pillstack.domain.port.out.MedicationRepository
 import info.adamdziedzic.pillstack.domain.port.out.TimeSlotConfigurationRepository
@@ -73,6 +74,21 @@ class CreateMedicationUseCaseTest {
         assertEquals(Dosage(1), result.dosageSchedule["Morning"])
         assertEquals(Dosage(2), result.dosageSchedule["Evening"])
         assertEquals(3, result.calculateDailyConsumption())
+    }
+
+    @Test
+    fun `should record creation event in audit log`() {
+        val userId = UserId.random()
+        val command = CreateMedicationCommand(userId = userId, name = "Aspirin", stock = 30)
+        `when`(medicationRepository.save(any())).thenAnswer { it.getArgument(0) as Medication }
+
+        medicationManagementService.createMedication(command)
+
+        val captor = argumentCaptor<RecordEventCommand>()
+        verify(recordEventUseCase).record(captor.capture())
+        assertEquals(userId, captor.firstValue.userId)
+        assertEquals(EventType.CREATE, captor.firstValue.eventType)
+        assertTrue(captor.firstValue.description.contains("Aspirin"))
     }
 
     @Test

@@ -50,7 +50,15 @@ class MedicationManagementService(
             packageSize = command.packageSize
         )
         
-        return medicationRepository.save(medication)
+        val saved = medicationRepository.save(medication)
+
+        recordEventUseCase.record(RecordEventCommand(
+            userId = command.userId,
+            eventType = EventType.CREATE,
+            description = "Dodano lek ${saved.name} (zapas ${saved.stock} szt.)"
+        ))
+
+        return saved
     }
 
     override fun updateMedication(command: UpdateMedicationCommand): Medication {
@@ -74,7 +82,20 @@ class MedicationManagementService(
             dose = command.dose,
             packageSize = command.packageSize
         )
-        return medicationRepository.save(updated)
+        val saved = medicationRepository.save(updated)
+
+        val description = if (saved.stock != existing.stock) {
+            "Zmieniono lek ${saved.name}: zapas ${existing.stock} → ${saved.stock} szt."
+        } else {
+            "Zmieniono lek ${saved.name}"
+        }
+        recordEventUseCase.record(RecordEventCommand(
+            userId = command.userId,
+            eventType = EventType.EDIT,
+            description = description
+        ))
+
+        return saved
     }
 
     override fun takeDoseBatch(command: TakeDoseBatchCommand): List<Medication> {
