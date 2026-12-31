@@ -51,7 +51,7 @@ export default function LoginPage() {
           type="password"
           autoComplete="current-password"
           {...register("password", { required: "Hasło jest wymagane" })}
-          className="w-full rounded-lg bg-slate-700/50 border border-slate-600 px-4 py-2.5 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+          className="w-full rounded-lg bg-slate-700/50 border border-slate-600 px-4 py-2.5 text-base text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           placeholder="Wpisz hasło"
         />
         {formState.errors.password && (

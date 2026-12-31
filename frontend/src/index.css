@@ -1,1 +1,51 @@
 @import "tailwindcss";
+
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.animate-medication-enter {
+  animation: medication-enter 280ms ease-out both;
+}
+
+.animate-add-medication-close {
+  animation: add-medication-close 240ms ease-in both;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@keyframes medication-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes add-medication-close {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 48rem;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    max-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-medication-enter,
+  .animate-add-medication-close {
+    animation-duration: 1ms;
+  }
+}

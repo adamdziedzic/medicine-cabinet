@@ -173,7 +173,7 @@ export default function MedicationList() {
           return (
             <li
               key={medId}
-              className={`bg-slate-700/50 border rounded-xl px-4 py-3 transition-colors ${
+              className={`animate-medication-enter bg-slate-700/50 border rounded-xl px-4 py-3 transition-colors ${
                 pendingAmounts.length > 0
                   ? "border-emerald-500/50"
                   : "border-slate-600"
@@ -299,7 +299,7 @@ export default function MedicationList() {
                             [medId]: e.target.value,
                           }))
                         }
-                        className="w-24 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
+                        className="w-24 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-base text-slate-100 focus:border-indigo-400 focus:outline-none"
                       />
                       <button
                         onClick={() => {

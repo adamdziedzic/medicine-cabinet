@@ -7,7 +7,11 @@ import {
   type MedicationFormValues,
 } from "./medicationFormHelpers.ts";
 
-export default function AddMedicationForm() {
+export default function AddMedicationForm({
+  onCreated,
+}: {
+  onCreated?: () => void;
+}) {
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -26,6 +30,7 @@ export default function AddMedicationForm() {
     onSuccess: () => {
       setServerError(null);
       queryClient.invalidateQueries({ queryKey: ["medications"] });
+      onCreated?.();
     },
     onError: (error: Error) => {
       try {

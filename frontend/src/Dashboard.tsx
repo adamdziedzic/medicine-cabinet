@@ -7,6 +7,16 @@ import LogoutButton from "./LogoutButton.tsx";
 
 export default function Dashboard() {
   const [showAddForm, setShowAddForm] = useState(false);
+  const [closingAddForm, setClosingAddForm] = useState(false);
+
+  function closeAddForm() {
+    setClosingAddForm(true);
+  }
+
+  function finishClosingAddForm() {
+    setShowAddForm(false);
+    setClosingAddForm(false);
+  }
 
   return (
     <main className="space-y-6">
@@ -33,23 +43,38 @@ export default function Dashboard() {
         <MedicationList />
         <div className="mt-5 border-t border-slate-700 pt-4">
           {showAddForm ? (
-            <div className="space-y-3">
+            <div
+              data-testid="add-medication-panel"
+              aria-hidden={closingAddForm}
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget && closingAddForm) {
+                  finishClosingAddForm();
+                }
+              }}
+              className={`space-y-3 ${
+                closingAddForm ? "animate-add-medication-close" : ""
+              }`}
+            >
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-semibold text-slate-100">
                   Nowy lek
                 </h3>
                 <button
-                  onClick={() => setShowAddForm(false)}
+                  onClick={closeAddForm}
+                  disabled={closingAddForm}
                   className="text-sm text-slate-400 hover:text-slate-200 transition-colors"
                 >
                   Zamknij
                 </button>
               </div>
-              <AddMedicationForm />
+              <AddMedicationForm onCreated={closeAddForm} />
             </div>
           ) : (
             <button
-              onClick={() => setShowAddForm(true)}
+              onClick={() => {
+                setClosingAddForm(false);
+                setShowAddForm(true);
+              }}
               className="w-full rounded-xl border border-dashed border-slate-600 px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-700/40 hover:text-slate-100 transition-colors"
             >
               + Dodaj lek

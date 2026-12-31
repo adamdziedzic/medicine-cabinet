@@ -33,7 +33,7 @@ const numberRegister = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+  "w-full rounded-lg border border-slate-600 bg-slate-700/50 px-3 py-2 text-base text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 const labelClass = "block text-xs font-medium text-slate-400 mb-1";
 
 type MedicationFormProps = {

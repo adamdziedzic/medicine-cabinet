@@ -7,6 +7,13 @@
 - Testy helperów frontendowych oraz testy metadanych przypomnienia backendu; frontendowy build i lint przechodzą
 - Zaktualizowano `SPEC.md` i instrukcję testu push
 
+**Zamykanie formularza z animacją i blokada poziomego przewijania (✅ DONE)**
+- Po dodaniu leku formularz zamyka się animacją, a karta leku pojawia się na liście z animacją; błędy zapisu nie zamykają formularza
+- Animacje respektują ustawienie ograniczenia ruchu; ręczne zamknięcie formularza również jest animowane
+- Pola formularzy używają tekstu 16 px, aby zapobiec auto-zoomowi iOS; poziomy overflow jest ucinany bez ograniczania przewijania pionowego
+- Testy regresyjne dashboardu i formularza; `npm run test -- --run` (43 testy), `npm run lint` i `npm run build` przechodzą
+- Zaktualizowano wymagania UX w `SPEC.md`
+
 ## Status Migracji
 
 **Polskie nazwy slotów i przypomnienia o 09:00 / 21:00 (✅ DONE)**
