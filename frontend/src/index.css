@@ -50,3 +50,93 @@ body,
     animation-duration: 1ms;
   }
 }
+
+.slot-medication-list {
+  list-style: none;
+}
+
+.slot-medication-row + .slot-medication-row {
+  border-top: 1px solid rgb(71 85 105 / 70%);
+}
+
+.slot-action-area {
+  position: relative;
+  height: 3.25rem;
+}
+
+.slot-action-result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.slot-action-button {
+  position: absolute;
+  top: 0;
+  width: calc(50% - 0.5rem);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  transition:
+    width 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+.slot-action-button-take {
+  left: 0;
+}
+
+.slot-action-button-skip {
+  right: 0;
+}
+
+.slot-action-button-result {
+  z-index: 2;
+  width: 100%;
+  border: 1px solid;
+  border-radius: 0.75rem;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.slot-action-area-complete .slot-action-button:not(.slot-action-button-result) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slot-action-result-take {
+  background: rgb(16 185 129 / 10%);
+  border-color: rgb(16 185 129 / 30%);
+  color: #6ee7b7;
+}
+
+.slot-action-result-skip {
+  background: rgb(71 85 105 / 20%);
+  border-color: rgb(148 163 184 / 35%);
+  color: #cbd5e1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-action-button {
+    transition-duration: 1ms;
+  }
+}

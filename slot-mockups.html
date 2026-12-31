@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Makiety widoku slotu</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+      }
+
+      main {
+        width: min(100%, 980px);
+        margin: auto;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      h2 {
+        margin-top: 36px;
+        font-size: 1.2rem;
+      }
+
+      .muted,
+      .dose {
+        color: #94a3b8;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+        gap: 16px;
+      }
+
+      .option,
+      .demo {
+        padding: 18px;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        background: #1e293b;
+      }
+
+      .option h3,
+      .demo h3 {
+        margin-bottom: 14px;
+        font-size: 1rem;
+      }
+
+      .divided-list,
+      .plain-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .divided-list li,
+      .plain-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 0;
+      }
+
+      .divided-list li + li {
+        border-top: 1px solid #334155;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 12px 8px;
+        text-align: left;
+      }
+
+      th {
+        color: #94a3b8;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      td:last-child,
+      th:last-child {
+        text-align: right;
+      }
+
+      tbody tr {
+        border-top: 1px solid #334155;
+      }
+
+      .plain-list li {
+        padding: 15px 0;
+      }
+
+      .plain-list li + li {
+        margin-top: 4px;
+      }
+
+      .med-name {
+        font-weight: 600;
+      }
+
+      .dose strong {
+        color: #f1f5f9;
+      }
+
+      .demo {
+        margin-bottom: 14px;
+      }
+
+      .status-shelf {
+        min-height: 58px;
+        margin-bottom: 12px;
+      }
+
+      .status {
+        display: flex;
+        min-height: 52px;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border: 1px solid #05966980;
+        border-radius: 12px;
+        background: #10b9811a;
+        color: #6ee7b7;
+        font-weight: 650;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      .status.visible {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .status.skip-result {
+        border-color: #94a3b859;
+        background: #47556955;
+        color: #cbd5e1;
+      }
+
+      .action-slot {
+        display: grid;
+        min-height: 58px;
+      }
+
+      .action-buttons,
+      .action-slot > .status {
+        grid-area: 1 / 1;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 12px;
+      }
+
+      button {
+        min-height: 48px;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 12px;
+        background: #059669;
+        color: white;
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #10b981;
+      }
+
+      button.skip {
+        background: #475569;
+      }
+
+      button.skip:hover {
+        background: #64748b;
+      }
+
+      .action-buttons button {
+        flex: 1;
+      }
+
+      .demo[data-kind="grow"] .action-slot {
+        position: relative;
+        display: block;
+        height: 58px;
+        min-height: 58px;
+      }
+
+      .demo[data-kind="grow"] .action-buttons {
+        position: relative;
+        display: block;
+        height: 100%;
+      }
+
+      .demo[data-kind="grow"] .action-buttons button {
+        position: absolute;
+        top: 0;
+        width: calc(50% - 6px);
+        height: 100%;
+        transition:
+          width 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 180ms ease,
+          background-color 180ms ease;
+      }
+
+      .demo[data-kind="grow"] [data-action="take"] {
+        left: 0;
+      }
+
+      .demo[data-kind="grow"] [data-action="skip"] {
+        right: 0;
+      }
+
+      .demo[data-kind="grow"] .action-buttons button.result {
+        z-index: 2;
+        width: 100%;
+        border: 1px solid #10b98180;
+        background: #10b9811a;
+        color: #6ee7b7;
+        overflow: hidden;
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      .demo[data-kind="grow"] .action-buttons button.result.skip-result {
+        border-color: #94a3b859;
+        background: #47556955;
+        color: #cbd5e1;
+      }
+
+      .demo[data-kind="grow"] .action-buttons button.dismissed {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .reset {
+        min-height: auto;
+        margin-top: 10px;
+        padding: 6px 0;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 0.85rem;
+        text-decoration: underline;
+      }
+
+      .reset:hover {
+        background: transparent;
+        color: #e2e8f0;
+      }
+
+      .flight {
+        position: fixed;
+        z-index: 20;
+        margin: 0;
+        pointer-events: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 1ms !important;
+          transition-duration: 1ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <p class="muted">Widok slotu · Rano · 09:00</p>
+      <h1>Lista leków</h1>
+
+      <section class="grid" aria-label="Warianty listy leków">
+        <article class="option">
+          <h3>1. Wspólny panel z separatorami</h3>
+          <ul class="divided-list">
+            <li>
+              <span class="med-name">Aspirin</span
+              ><span class="dose"><strong>2</strong> tabletki</span>
+            </li>
+            <li>
+              <span class="med-name">Witamina D</span
+              ><span class="dose"><strong>1</strong> tabletka</span>
+            </li>
+            <li>
+              <span class="med-name">Magnez</span
+              ><span class="dose"><strong>2</strong> tabletki</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="option">
+          <h3>2. Układ tabelaryczny</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Lek</th>
+                <th>Dawka</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="med-name">Aspirin</td>
+                <td>2 tabletki</td>
+              </tr>
+              <tr>
+                <td class="med-name">Witamina D</td>
+                <td>1 tabletka</td>
+              </tr>
+              <tr>
+                <td class="med-name">Magnez</td>
+                <td>2 tabletki</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="option">
+          <h3>3. Prosta lista typograficzna</h3>
+          <ul class="plain-list">
+            <li>
+              <span class="med-name">Aspirin</span
+              ><span class="dose"><strong>2</strong> tabletki</span>
+            </li>
+            <li>
+              <span class="med-name">Witamina D</span
+              ><span class="dose"><strong>1</strong> tabletka</span>
+            </li>
+            <li>
+              <span class="med-name">Magnez</span
+              ><span class="dose"><strong>2</strong> tabletki</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <h2>Animacje po naciśnięciu „Weź” lub „Pomiń”</h2>
+
+      <section aria-label="Warianty animacji">
+        <article class="demo" data-kind="inline">
+          <h3>1. Przemiana w miejscu — układ nie zmienia położenia</h3>
+          <div class="action-slot">
+            <div class="action-buttons">
+              <button data-action="take">Weź</button>
+              <button class="skip" data-action="skip">Pomiń</button>
+            </div>
+            <div class="status"></div>
+          </div>
+          <button class="reset">Resetuj demonstrację</button>
+        </article>
+
+        <article class="demo" data-kind="travel">
+          <h3>2. Przelot przycisku do ramki u góry</h3>
+          <div class="status-shelf"><div class="status"></div></div>
+          <div class="action-slot">
+            <div class="action-buttons">
+              <button data-action="take">Weź</button>
+              <button class="skip" data-action="skip">Pomiń</button>
+            </div>
+          </div>
+          <button class="reset">Resetuj demonstrację</button>
+        </article>
+
+        <article class="demo" data-kind="grow">
+          <h3>3. Przycisk rozwija się w pełnoszeroki status</h3>
+          <div class="action-slot">
+            <div class="action-buttons">
+              <button data-action="take">Weź</button>
+              <button class="skip" data-action="skip">Pomiń</button>
+            </div>
+          </div>
+          <button class="reset">Resetuj demonstrację</button>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+      function resultText(action) {
+        return action === "take"
+          ? "✓  Wzięto dziś o 09:04"
+          : "—  Pominięto dziś o 09:04";
+      }
+
+      function setStatus(status, action) {
+        status.textContent = resultText(action);
+        status.classList.toggle("skip-result", action === "skip");
+      }
+
+      function fadeActions(demo) {
+        const actions = demo.querySelector(".action-buttons");
+        actions.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: reducedMotion.matches ? 1 : 220,
+          fill: "forwards",
+        }).onfinish = () => {
+          actions.style.visibility = "hidden";
+        };
+      }
+
+      function animateInPlace(demo, action) {
+        const status = demo.querySelector(".status");
+        setStatus(status, action);
+        status.classList.add("visible");
+        status.animate(
+          [
+            { opacity: 0, transform: "translateY(5px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: reducedMotion.matches ? 1 : 260, fill: "forwards" },
+        );
+        fadeActions(demo);
+      }
+
+      function animateTravel(demo, button, action) {
+        const status = demo.querySelector(".status");
+        const from = button.getBoundingClientRect();
+        const to = status.getBoundingClientRect();
+        const clone = button.cloneNode(true);
+
+        clone.classList.add("flight");
+        if (action === "skip") clone.classList.add("skip");
+        clone.style.left = `${from.left}px`;
+        clone.style.top = `${from.top}px`;
+        clone.style.width = `${from.width}px`;
+        clone.style.height = `${from.height}px`;
+        document.body.append(clone);
+        button.style.visibility = "hidden";
+
+        clone.animate(
+          [
+            {
+              transform: "translate(0, 0)",
+              width: `${from.width}px`,
+              height: `${from.height}px`,
+            },
+            {
+              transform: `translate(${to.left - from.left}px, ${to.top - from.top}px)`,
+              width: `${to.width}px`,
+              height: `${to.height}px`,
+            },
+          ],
+          {
+            duration: reducedMotion.matches ? 1 : 520,
+            easing: "cubic-bezier(.2,.8,.2,1)",
+            fill: "forwards",
+          },
+        ).onfinish = () => {
+          clone.remove();
+          setStatus(status, action);
+          status.classList.add("visible");
+          status.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: reducedMotion.matches ? 1 : 180,
+            fill: "forwards",
+          });
+          fadeActions(demo);
+        };
+      }
+
+      function animateGrow(demo, button, action) {
+        const otherButton = demo.querySelector(
+          `[data-action="${action === "take" ? "skip" : "take"}"]`,
+        );
+        button.textContent = resultText(action);
+        button.classList.add("result");
+        if (action === "skip") button.classList.add("skip-result");
+        button.setAttribute("role", "status");
+        button.setAttribute("aria-live", "polite");
+        button.disabled = true;
+        otherButton.classList.add("dismissed");
+        otherButton.setAttribute("aria-hidden", "true");
+        otherButton.disabled = true;
+      }
+
+      document.querySelectorAll(".demo").forEach((demo) => {
+        demo.querySelectorAll("[data-action]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (demo.dataset.kind === "travel") {
+              animateTravel(demo, button, button.dataset.action);
+            } else if (demo.dataset.kind === "grow") {
+              animateGrow(demo, button, button.dataset.action);
+            } else {
+              animateInPlace(demo, button.dataset.action);
+            }
+          });
+        });
+
+        demo.querySelector(".reset").addEventListener("click", () => {
+          const actions = demo.querySelector(".action-buttons");
+          const status = demo.querySelector(".status");
+          actions.getAnimations().forEach((animation) => animation.cancel());
+          status?.getAnimations().forEach((animation) => animation.cancel());
+          actions.style.visibility = "";
+          actions.style.opacity = "";
+          status?.classList.remove("visible", "skip-result");
+          if (status) {
+            status.style.marginLeft = "";
+            status.textContent = "";
+          }
+          demo.querySelectorAll("[data-action]").forEach((button) => {
+            button.classList.remove("result", "skip-result", "dismissed");
+            button.removeAttribute("role");
+            button.removeAttribute("aria-live");
+            button.removeAttribute("aria-hidden");
+            button.disabled = false;
+            button.textContent =
+              button.dataset.action === "take" ? "Weź" : "Pomiń";
+            button.style.visibility = "";
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

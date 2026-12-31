@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
@@ -30,6 +31,10 @@ function formatPills(quantity: number): string {
 
 export default function SlotPage() {
   const { slotName } = useParams({ from: "/slot/$slotName" });
+  const [completedAction, setCompletedAction] = useState<{
+    eventType: "TAKE" | "SKIP";
+    timestamp: string;
+  } | null>(null);
 
   const slotsQuery = useQuery({
     queryKey: ["slots"],
@@ -65,6 +70,10 @@ export default function SlotPage() {
       (first, second) =>
         dayjs(second.timestamp).valueOf() - dayjs(first.timestamp).valueOf(),
     )[0];
+  const recentCompletedAction =
+    completedAction && dayjs(completedAction.timestamp).isSame(dayjs(), "day")
+      ? completedAction
+      : null;
 
   const slotMedications = (medicationsQuery.data ?? []).filter(
     (med) => med.dosageSchedule && capitalizedSlotName in med.dosageSchedule,
@@ -93,6 +102,11 @@ export default function SlotPage() {
       );
       return { previous };
     },
+    onSuccess: () =>
+      setCompletedAction({
+        eventType: "TAKE",
+        timestamp: new Date().toISOString(),
+      }),
     onError: (_, _2, onMutateResult, context) => {
       if (onMutateResult?.previous) {
         context.client.setQueryData(["medications"], onMutateResult.previous);
@@ -110,6 +124,11 @@ export default function SlotPage() {
         .url("/api/actions/skip-batch")
         .post(request)
         .json<MedicationResponse[]>(),
+    onSuccess: () =>
+      setCompletedAction({
+        eventType: "SKIP",
+        timestamp: new Date().toISOString(),
+      }),
     onSettled: (_, _2, _3, _4, context) => {
       context.client.invalidateQueries({ queryKey: ["medications"] });
       context.client.invalidateQueries({ queryKey: ["audit-log"] });
@@ -130,6 +149,7 @@ export default function SlotPage() {
     slotName: capitalizedSlotName,
   };
   const isBusy = takeBatchMutation.isPending || skipBatchMutation.isPending;
+  const actionCompleted = recentCompletedAction !== null;
 
   return (
     <main className="space-y-5 pt-14">
@@ -150,28 +170,6 @@ export default function SlotPage() {
         </div>
       </div>
 
-      {latestEvent && latestEvent.timestamp && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`w-full rounded-xl px-4 py-3 border flex items-center gap-2 font-semibold text-sm ${
-            latestEvent.eventType === "TAKE"
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
-              : "bg-slate-500/10 border-slate-500/30 text-slate-200"
-          }`}
-        >
-          <span aria-hidden="true">
-            {latestEvent.eventType === "TAKE" ? "✓" : "—"}
-          </span>
-          <span>
-            {latestEvent.eventType === "TAKE"
-              ? "Wzięto dziś o "
-              : "Pominięto dziś o "}
-            {dayjs(latestEvent.timestamp).format("HH:mm")}
-          </span>
-        </div>
-      )}
-
       {medicationsQuery.isLoading && (
         <p className="text-slate-400">Ładowanie leków...</p>
       )}
@@ -184,13 +182,13 @@ export default function SlotPage() {
 
       {slotMedications.length > 0 && (
         <>
-          <ul className="space-y-3">
+          <ul className="slot-medication-list rounded-xl border border-slate-600 bg-slate-700/40 px-4">
             {slotMedications.map((med) => {
               const dosage = med.dosageSchedule?.[capitalizedSlotName];
               return (
                 <li
                   key={med.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-slate-700/50 border border-slate-600 px-4 py-3"
+                  className="slot-medication-row flex items-center justify-between gap-3 py-3"
                 >
                   <span className="min-w-0 break-words font-medium text-slate-100">
                     {med.name}
@@ -208,24 +206,108 @@ export default function SlotPage() {
             })}
           </ul>
 
-          {!latestEvent && (
-            <div className="flex gap-4">
-              <button
-                onClick={() => takeBatchMutation.mutate(batchRequest)}
-                disabled={isBusy}
-                className="flex-1 rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white shadow-lg shadow-emerald-600/25 transition-colors hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50"
+          <div
+            data-testid="slot-action-area"
+            className={`slot-action-area ${
+              actionCompleted ? "slot-action-area-complete" : ""
+            }`}
+          >
+            {latestEvent?.timestamp && !actionCompleted ? (
+              <div
+                role="status"
+                aria-live="polite"
+                data-action={latestEvent.eventType === "TAKE" ? "take" : "skip"}
+                className={`slot-action-result ${
+                  latestEvent.eventType === "TAKE"
+                    ? "slot-action-result-take"
+                    : "slot-action-result-skip"
+                }`}
               >
-                Weź
-              </button>
-              <button
-                onClick={() => skipBatchMutation.mutate(batchRequest)}
-                disabled={isBusy}
-                className="flex-1 rounded-xl bg-slate-600 px-4 py-3 font-semibold text-white shadow-lg transition-colors hover:bg-slate-500 active:bg-slate-700 disabled:opacity-50"
-              >
-                Pomiń
-              </button>
-            </div>
-          )}
+                <span aria-hidden="true">
+                  {latestEvent.eventType === "TAKE" ? "✓" : "—"}
+                </span>
+                <span>
+                  {latestEvent.eventType === "TAKE"
+                    ? "Wzięto dziś o "
+                    : "Pominięto dziś o "}
+                  {dayjs(latestEvent.timestamp).format("HH:mm")}
+                </span>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  role={
+                    recentCompletedAction?.eventType === "TAKE"
+                      ? "status"
+                      : undefined
+                  }
+                  aria-live={
+                    recentCompletedAction?.eventType === "TAKE"
+                      ? "polite"
+                      : undefined
+                  }
+                  aria-hidden={recentCompletedAction?.eventType === "SKIP"}
+                  data-action="take"
+                  onClick={() => takeBatchMutation.mutate(batchRequest)}
+                  disabled={isBusy || actionCompleted}
+                  tabIndex={actionCompleted ? -1 : undefined}
+                  className={`slot-action-button slot-action-button-take ${
+                    recentCompletedAction?.eventType === "TAKE"
+                      ? "slot-action-button-result slot-action-result-take"
+                      : "rounded-xl bg-emerald-600 font-semibold text-white shadow-lg shadow-emerald-600/25 transition-colors hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50"
+                  }`}
+                >
+                  {recentCompletedAction?.eventType === "TAKE" ? (
+                    <>
+                      <span aria-hidden="true">✓</span>
+                      <span>
+                        Wzięto dziś o{" "}
+                        {dayjs(recentCompletedAction.timestamp).format("HH:mm")}
+                      </span>
+                    </>
+                  ) : (
+                    "Weź"
+                  )}
+                </button>
+                <button
+                  type="button"
+                  role={
+                    recentCompletedAction?.eventType === "SKIP"
+                      ? "status"
+                      : undefined
+                  }
+                  aria-live={
+                    recentCompletedAction?.eventType === "SKIP"
+                      ? "polite"
+                      : undefined
+                  }
+                  aria-hidden={recentCompletedAction?.eventType === "TAKE"}
+                  data-action="skip"
+                  onClick={() => skipBatchMutation.mutate(batchRequest)}
+                  disabled={isBusy || actionCompleted}
+                  tabIndex={actionCompleted ? -1 : undefined}
+                  className={`slot-action-button slot-action-button-skip ${
+                    recentCompletedAction?.eventType === "SKIP"
+                      ? "slot-action-button-result slot-action-result-skip"
+                      : "rounded-xl bg-slate-600 font-semibold text-white shadow-lg transition-colors hover:bg-slate-500 active:bg-slate-700 disabled:opacity-50"
+                  }`}
+                >
+                  {recentCompletedAction?.eventType === "SKIP" ? (
+                    <>
+                      <span aria-hidden="true">—</span>
+                      <span>
+                        Pominięto dziś o{" "}
+                        {dayjs(recentCompletedAction.timestamp).format("HH:mm")}
+                      </span>
+                    </>
+                  ) : (
+                    "Pomiń"
+                  )}
+                </button>
+              </>
+            )}
+          </div>
         </>
       )}
     </main>

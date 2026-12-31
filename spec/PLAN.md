@@ -24,6 +24,12 @@
 - Testy rotacji, limitu absolutnego, odporności znacznika na modyfikację i etykiety; `:backend:test`, 43 testy frontendowe, lint i build przechodzą
 - Zaktualizowano `SPEC.md` (FR-1c, FR-1d, NFR-S10)
 
+**Spójna lista leków slotu i animacja statusu w miejscu akcji (✅ DONE)**
+- Leki slotu renderują się we wspólnym panelu z separatorami zamiast osobnych kart
+- Po udanej akcji wybrany przycisk rozwija się w status w tym samym obszarze; TAKE zielony, SKIP szary; animacja zmienia szerokość bez skalowania tekstu i trwa 600 ms
+- Testy sprawdzają układ listy, położenie/status akcji oraz zachowanie tego samego przycisku w animacji; 46 testów frontendowych, lint i build przechodzą
+- Zaktualizowano `SPEC.md` (FR-9a, NFR-S10)
+
 ## Status Migracji
 
 **Polskie nazwy slotów i przypomnienia o 09:00 / 21:00 (✅ DONE)**

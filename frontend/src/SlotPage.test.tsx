@@ -119,6 +119,21 @@ describe("SlotPage", () => {
     expect(screen.queryByText("Melatonin")).toBeNull();
   });
 
+  it("should display medications as one shared list with dividers", async () => {
+    mockFetchByUrl({
+      "/api/slots": SLOTS_CONFIG,
+      "/api/medications": MORNING_MEDS,
+    });
+    renderSlotPage("morning");
+
+    const list = await screen.findByRole("list");
+    const rows = Array.from(list.querySelectorAll("li"));
+    expect(list.className).toContain("slot-medication-list");
+    expect(rows).toHaveLength(2);
+    expect(rows[0].className).toContain("slot-medication-row");
+    expect(rows[0].className).not.toContain("rounded-xl");
+  });
+
   it("should keep back navigation fixed at the top-left while content scrolls", async () => {
     mockFetchByUrl({
       "/api/slots": SLOTS_CONFIG,
@@ -197,7 +212,13 @@ describe("SlotPage", () => {
     });
     renderSlotPage("morning");
     expect(await screen.findByText(/Wzięto dziś o 08:05/)).toBeTruthy();
-    expect(screen.getByRole("status").className).toContain("w-full");
+    const status = screen.getByRole("status");
+    expect(status.className).toContain("slot-action-result-take");
+    expect(status.closest("[data-testid='slot-action-area']")).toBeTruthy();
+    expect(
+      screen.getByRole("list").compareDocumentPosition(status) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: /weź/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /pomiń/i })).toBeNull();
     expect(screen.queryByText("Dziś w tym slocie")).toBeNull();
@@ -211,9 +232,77 @@ describe("SlotPage", () => {
     });
     renderSlotPage("morning");
     expect(await screen.findByText(/Pominięto dziś o 08:05/)).toBeTruthy();
-    expect(screen.getByRole("status").className).toContain("w-full");
+    const status = screen.getByRole("status");
+    expect(status.className).toContain("slot-action-result-skip");
+    expect(status.closest("[data-testid='slot-action-area']")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /weź/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /pomiń/i })).toBeNull();
+  });
+
+  it("should animate the take button into the completed status after success", async () => {
+    let batchTaken = false;
+    global.fetch = vi.fn((url: string) => {
+      const requestUrl = url.toString();
+      if (requestUrl.includes("/api/actions/take-batch")) batchTaken = true;
+      const data = requestUrl.includes("/api/slots")
+        ? SLOTS_CONFIG
+        : requestUrl.includes("/api/medications")
+          ? MORNING_MEDS
+          : requestUrl.includes("/api/audit-log")
+            ? batchTaken
+              ? todayEvent("TAKE")
+              : []
+            : [];
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(data),
+        text: () => Promise.resolve(JSON.stringify(data)),
+      } as Response);
+    }) as unknown as typeof global.fetch;
+    renderSlotPage("morning");
+
+    const user = userEvent.setup();
+    const takeButton = await screen.findByRole("button", { name: "Weź" });
+    await user.click(takeButton);
+
+    const status = await screen.findByRole("status");
+    expect(status).toBe(takeButton);
+    expect(status.className).toContain("slot-action-button-result");
+    expect(status.getAttribute("data-action")).toBe("take");
+  });
+
+  it("should morph the skip button into a gray status after success", async () => {
+    let batchSkipped = false;
+    global.fetch = vi.fn((url: string) => {
+      const requestUrl = url.toString();
+      if (requestUrl.includes("/api/actions/skip-batch")) batchSkipped = true;
+      const data = requestUrl.includes("/api/slots")
+        ? SLOTS_CONFIG
+        : requestUrl.includes("/api/medications")
+          ? MORNING_MEDS
+          : requestUrl.includes("/api/audit-log")
+            ? batchSkipped
+              ? todayEvent("SKIP")
+              : []
+            : [];
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(data),
+        text: () => Promise.resolve(JSON.stringify(data)),
+      } as Response);
+    }) as unknown as typeof global.fetch;
+    renderSlotPage("morning");
+
+    const user = userEvent.setup();
+    const skipButton = await screen.findByRole("button", { name: "Pomiń" });
+    await user.click(skipButton);
+
+    const status = await screen.findByRole("status");
+    expect(status).toBe(skipButton);
+    expect(status.className).toContain("slot-action-result-skip");
+    expect(status.getAttribute("data-action")).toBe("skip");
   });
 
   it("should not treat yesterday's events as taken today", async () => {
