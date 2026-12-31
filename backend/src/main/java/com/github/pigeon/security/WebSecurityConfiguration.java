@@ -21,6 +21,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.rememberme.RememberMeAuthenticationFilter;
 import org.springframework.security.web.authentication.RememberMeServices;
 import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
@@ -34,6 +35,7 @@ class WebSecurityConfiguration {
             HttpSecurity http,
             Environment environment,
             RememberMeServices rememberMeServices,
+            RememberMeCookiePolicy rememberMeCookiePolicy,
             @Value("${pillstack.remember-me.key:dev-only-key}") String rememberMeKey
     ) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable);
@@ -43,8 +45,13 @@ class WebSecurityConfiguration {
         );
         http.logout(logout -> logout
                 .logoutRequestMatcher(new AntPathRequestMatcher("/api/auth/logout", "POST"))
+                .addLogoutHandler(rememberMeCookiePolicy)
                 .logoutSuccessHandler((request, response, authentication) ->
                         response.setStatus(HttpServletResponse.SC_OK))
+        );
+        http.addFilterAfter(
+                new RememberMeActivityFilter(rememberMeServices, rememberMeCookiePolicy),
+                RememberMeAuthenticationFilter.class
         );
         if (environment.matchesProfiles("dev")) {
             http.authorizeHttpRequests(authorizeHttpRequests -> authorizeHttpRequests
@@ -104,6 +111,18 @@ class WebSecurityConfiguration {
             cookie.setAttribute("SameSite", "Lax");
         });
         return services;
+    }
+
+    @Bean
+    RememberMeCookiePolicy rememberMeCookiePolicy(
+            @Value("${pillstack.remember-me.key:dev-only-key}") String rememberMeKey,
+            @Value("${pillstack.cookies.secure:false}") boolean secureCookies
+    ) {
+        return new RememberMeCookiePolicy(
+                rememberMeKey,
+                secureCookies,
+                RememberMeCookiePolicy.MAX_LIFETIME_SECONDS
+        );
     }
 
     @Bean

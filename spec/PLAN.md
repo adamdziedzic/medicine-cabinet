@@ -14,6 +14,16 @@
 - Testy regresyjne dashboardu i formularza; `npm run test -- --run` (43 testy), `npm run lint` i `npm run build` przechodzą
 - Zaktualizowano wymagania UX w `SPEC.md`
 
+**Poprawka etykiety „Inna liczba” (✅ DONE)**
+- Zmieniono etykietę i nazwę dostępną przy niestandardowym uzupełnianiu zapasu; zaktualizowano test widoku i wymaganie FR-10b
+
+**Kroczące logowanie remember-me i blokada overscroll (✅ DONE)**
+- Każde uwierzytelnione żądanie odnawia 30-dniowy remember-me cookie; podpisany czas pierwotnego logowania wymusza ponowne logowanie po 180 dniach, także po restarcie backendu
+- Wylogowanie usuwa znacznik maksymalnego czasu, a ciasteczka zachowują `HttpOnly`, `SameSite=Lax` i konfigurację `Secure`
+- `overscroll-behavior-y: none` zatrzymuje przeciąganie poza górną i dolną krawędź bez blokowania zwykłego scrollowania
+- Testy rotacji, limitu absolutnego, odporności znacznika na modyfikację i etykiety; `:backend:test`, 43 testy frontendowe, lint i build przechodzą
+- Zaktualizowano `SPEC.md` (FR-1c, FR-1d, NFR-S10)
+
 ## Status Migracji
 
 **Polskie nazwy slotów i przypomnienia o 09:00 / 21:00 (✅ DONE)**

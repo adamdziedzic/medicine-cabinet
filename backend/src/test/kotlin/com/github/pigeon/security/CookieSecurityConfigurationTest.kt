@@ -38,5 +38,6 @@ class CookieSecurityConfigurationTest {
         val cookie = response.getCookie("remember-me")!!
         assertThat(cookie.secure).isTrue()
         assertThat(cookie.getAttribute("SameSite")).isEqualTo("Lax")
+        assertThat(cookie.maxAge).isEqualTo(30 * 24 * 60 * 60)
     }
 }

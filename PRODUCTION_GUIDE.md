@@ -70,8 +70,8 @@ Click on your app service (not the database) → **Variables** tab.
 | `SPRING_PROFILES_ACTIVE` | `prod` | Spring profile (also set in the Dockerfile) |
 | `PILLSTACK_OWNER_EMAIL` | `yourname@gmail.com` | The only account; created automatically at startup |
 | `PILLSTACK_OWNER_PASSWORD` | your passphrase | Password used by `POST /api/auth/login` (stored as BCrypt hash in memory) |
-| `PILLSTACK_REMEMBER_ME_KEY` | long random string | Secret used to sign the 30-day remember-me cookie; changing it logs everyone out |
-| `PILLSTACK_COOKIES_SECURE` | `true` (prod) | Adds `Secure` to `JSESSIONID` and `remember-me`; set `false` only for local HTTP |
+| `PILLSTACK_REMEMBER_ME_KEY` | long random string | Secret used to sign remember-me cookies; changing it logs everyone out |
+| `PILLSTACK_COOKIES_SECURE` | `true` (prod) | Adds `Secure` to `JSESSIONID`, `remember-me` and the absolute-login cookie; set `false` only for local HTTP |
 | `VAPID_PUBLIC_KEY` | `BDd3_hVL9fZi...` | From step 1 |
 | `VAPID_PRIVATE_KEY` | `3KzvKMwJF...` | From step 1 |
 
@@ -171,6 +171,7 @@ Expected: `{"status":"UP"}`
 2. Ensure `SPRING_PROFILES_ACTIVE=prod` is set (the Dockerfile sets this by default)
 3. Check that `POST /api/auth/login` is accessible without auth
 4. Remember-me cookies are signed with `PILLSTACK_REMEMBER_ME_KEY`; changing it invalidates existing sessions
+5. Remember-me renews its 30-day inactivity window on authenticated requests and requires a fresh login after 180 days from the original login
 
 ### Push notifications not working
 
@@ -205,8 +206,8 @@ Expected: `{"status":"UP"}`
 | `DATABASE_PASSWORD` | No | from URL | Database password |
 | `PILLSTACK_OWNER_EMAIL` | Yes | `adam@example.com` (dev only) | The only account allowed to log in |
 | `PILLSTACK_OWNER_PASSWORD` | Yes | `dev-only-password` (dev only) | Owner login password |
-| `PILLSTACK_REMEMBER_ME_KEY` | Yes | `dev-only-key` (dev only) | Secret signing the 30-day remember-me cookie |
-| `PILLSTACK_COOKIES_SECURE` | No | `true` in prod, `false` in dev | Adds `Secure` and `SameSite=Lax` to session and remember-me cookies |
+| `PILLSTACK_REMEMBER_ME_KEY` | Yes | `dev-only-key` (dev only) | Secret signing remember-me and absolute-login cookies |
+| `PILLSTACK_COOKIES_SECURE` | No | `true` in prod, `false` in dev | Adds `Secure` and `SameSite=Lax` to session, remember-me and absolute-login cookies |
 | `VAPID_PUBLIC_KEY` | No (required for push) | — | Web push VAPID public key |
 | `VAPID_PRIVATE_KEY` | No (required for push) | — | Web push VAPID private key |
 | `PORT` | No | `8080` | HTTP port (set by Railway) |

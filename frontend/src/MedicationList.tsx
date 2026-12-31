@@ -273,7 +273,7 @@ export default function MedicationList() {
                       </button>
                     )}
                     <button
-                      aria-label={`Podać inną ilość dla ${med.name}`}
+                      aria-label={`Podać inną liczbę dla ${med.name}`}
                       onClick={() =>
                         setCustomOpen((prev) => ({
                           ...prev,
@@ -282,7 +282,7 @@ export default function MedicationList() {
                       }
                       className="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-2"
                     >
-                      Inna ilość
+                      Inna liczba
                     </button>
                   </div>
                   {customOpen[medId] && (
@@ -291,7 +291,7 @@ export default function MedicationList() {
                         type="number"
                         min={1}
                         placeholder="szt."
-                        aria-label={`Inna ilość dla ${med.name}`}
+                        aria-label={`Inna liczba dla ${med.name}`}
                         value={customAmount[medId] ?? ""}
                         onChange={(e) =>
                           setCustomAmount((prev) => ({

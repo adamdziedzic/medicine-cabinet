@@ -127,9 +127,9 @@ describe("MedicationList", () => {
 
     await user.click(screen.getByRole("button", { name: "+1 opak. (+30)" }));
     await user.click(
-      screen.getByRole("button", { name: "Podać inną ilość dla Magnez" }),
+      screen.getByRole("button", { name: "Podać inną liczbę dla Magnez" }),
     );
-    await user.type(screen.getByLabelText("Inna ilość dla Magnez"), "14");
+    await user.type(screen.getByLabelText("Inna liczba dla Magnez"), "14");
     await user.click(screen.getByRole("button", { name: "Ustaw" }));
 
     const summaryLine = (text: string) =>
