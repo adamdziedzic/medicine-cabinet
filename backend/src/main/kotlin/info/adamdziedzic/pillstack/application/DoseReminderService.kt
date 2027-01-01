@@ -22,10 +22,17 @@ class DoseReminderService(
 
     override fun sendRemindersForSlot(slotName: String) {
         val configs = timeSlotConfigurationRepository.findAll()
-        log.info("Sending {} slot reminders to {} users", slotName, configs.size)
+        var subscriptionCount = 0
+        var sentCount = 0
+        var failedCount = 0
+        var usersWithoutSubscriptions = 0
+        val failureTypes = mutableMapOf<String, Int>()
 
         for (config in configs) {
             val subscriptions = pushSubscriptionRepository.findAllByUserId(config.userId)
+            subscriptionCount += subscriptions.size
+            if (subscriptions.isEmpty()) usersWithoutSubscriptions++
+
             for (subscription in subscriptions) {
                 try {
                     sendNotificationPort.send(
@@ -34,10 +41,23 @@ class DoseReminderService(
                         "Czas na dawkę! Otwórz aplikację, aby potwierdzić.",
                         mapOf("slot" to slotName)
                     )
+                    sentCount++
                 } catch (e: Exception) {
-                    log.error("Failed to send push to {} for user {}", subscription.endpoint, config.userId, e)
+                    failedCount++
+                    failureTypes.merge(e.javaClass.simpleName, 1, Int::plus)
                 }
             }
         }
+
+        log.info(
+            "{} reminder dispatch totals: users={} subscriptions={} sent={} failed={} usersWithoutSubscriptions={} failureTypes={}",
+            slotName,
+            configs.size,
+            subscriptionCount,
+            sentCount,
+            failedCount,
+            usersWithoutSubscriptions,
+            failureTypes
+        )
     }
 }

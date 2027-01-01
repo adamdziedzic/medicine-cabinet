@@ -1,5 +1,11 @@
 # Plan Implementacji PillStack - TDD & Architektura Heksagonalna
 
+**Diagnostyka wysyłki przypomnień Push (✅ DONE)**
+- Po każdym slocie logowane są łączne liczby użytkowników, subskrypcji, wysyłek zakończonych sukcesem/błędem oraz użytkowników bez subskrypcji
+- Błędy grupowane są według typu wyjątku; endpointy i identyfikatory użytkowników nie trafiają do logów
+- Testy obejmują brak subskrypcji oraz mieszaną wysyłkę zakończoną sukcesem i błędem
+- Zaktualizowano `SPEC.md` i instrukcję sprawdzania logów produkcyjnych
+
 **Akcje i nawigacja powiadomień slotowych (✅ DONE)**
 - Push przypomnienia niesie klucz slotu; kliknięcie treści otwiera `/slot/morning` lub `/slot/evening`
 - Akcje „Weź”/„Pomiń” z service workera wywołują odpowiednie API batcha z ciasteczkami sesji; przy błędzie otwierają ekran slotu

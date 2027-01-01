@@ -179,6 +179,11 @@ Expected: `{"status":"UP"}`
 2. Check browser console for service worker registration errors
 3. Ensure the app is served over HTTPS (Railway provides this by default)
 4. On iOS, add the app to the home screen and enable notifications in the app
+5. Inspect scheduled reminder diagnostics in Railway:
+   ```sh
+   railway logs --since 24h --lines 100 --filter "reminder dispatch totals"
+   ```
+   Each summary reports `users`, `subscriptions`, `sent`, `failed`, `usersWithoutSubscriptions`, and `failureTypes`; no push endpoints or user IDs are logged.
 
 ---
 

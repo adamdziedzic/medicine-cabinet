@@ -1,5 +1,8 @@
 package info.adamdziedzic.pillstack.application
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import info.adamdziedzic.pillstack.domain.model.PushSubscription
 import info.adamdziedzic.pillstack.domain.model.PushSubscriptionId
 import info.adamdziedzic.pillstack.domain.model.TimeSlotConfiguration
@@ -12,11 +15,14 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
+import org.slf4j.LoggerFactory
 import org.mockito.kotlin.any
+import org.mockito.kotlin.doThrow
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.assertj.core.api.Assertions.assertThat
 import java.time.Instant
 import java.time.LocalTime
 
@@ -87,6 +93,38 @@ class DoseReminderServiceTest {
     }
 
     @Test
+    fun `should log when configured users have no push subscriptions`() {
+        val userId = UserId.random()
+        whenever(timeSlotConfigurationRepository.findAll()).thenReturn(listOf(aConfig(userId)))
+        whenever(pushSubscriptionRepository.findAllByUserId(userId)).thenReturn(emptyList())
+
+        val messages = captureServiceLogs { service.sendRemindersForSlot("Morning") }
+
+        assertThat(messages).contains(
+            "Morning reminder dispatch totals: users=1 subscriptions=0 sent=0 failed=0 usersWithoutSubscriptions=1 failureTypes={}"
+        )
+    }
+
+    @Test
+    fun `should count failed and successful notification sends`() {
+        val userId = UserId.random()
+        val failedSubscription = aSubscription(userId)
+        val successfulSubscription = aSubscription(userId)
+        whenever(timeSlotConfigurationRepository.findAll()).thenReturn(listOf(aConfig(userId)))
+        whenever(pushSubscriptionRepository.findAllByUserId(userId))
+            .thenReturn(listOf(failedSubscription, successfulSubscription))
+        doThrow(IllegalStateException())
+            .whenever(sendNotificationPort)
+            .send(eq(failedSubscription), any(), any(), any())
+
+        val messages = captureServiceLogs { service.sendRemindersForSlot("Morning") }
+
+        assertThat(messages).contains(
+            "Morning reminder dispatch totals: users=1 subscriptions=2 sent=1 failed=1 usersWithoutSubscriptions=0 failureTypes={IllegalStateException=1}"
+        )
+    }
+
+    @Test
     fun `should send to multiple users with subscriptions`() {
         val user1 = UserId.random()
         val user2 = UserId.random()
@@ -100,5 +138,21 @@ class DoseReminderServiceTest {
 
         verify(sendNotificationPort).send(eq(sub1), any(), any(), any())
         verify(sendNotificationPort).send(eq(sub2), any(), any(), any())
+    }
+
+    private fun captureServiceLogs(action: () -> Unit): List<String> {
+        val logger = LoggerFactory.getLogger(DoseReminderService::class.java) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply {
+            context = logger.loggerContext
+            start()
+        }
+        logger.addAppender(appender)
+        try {
+            action()
+            return appender.list.map { it.formattedMessage }
+        } finally {
+            logger.detachAppender(appender)
+            appender.stop()
+        }
     }
 }
